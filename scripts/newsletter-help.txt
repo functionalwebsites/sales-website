@@ -1,0 +1,27 @@
+Newsletter storage
+==================
+The sales Cloudflare Pages site uses a dedicated NEWSLETTER KV binding.
+The signup handler stores the normalized email, signup source, consent text,
+and signup timestamp. Addresses are single opt-in (not verified by email).
+The public API accepts signups only; there is no public list/download endpoint.
+
+Export for manual emailing:
+  node scripts/export-newsletter.mjs
+
+Requires an authenticated Wrangler session. Outputs private, git-ignored files:
+  other-files/newsletter/emails.txt
+  other-files/newsletter/subscribers.json
+
+Use BCC for group emails so recipients cannot see each other's addresses.
+Include an instruction to reply to unsubscribe in each message. Before sending,
+handle unsubscribe requests and export a fresh list.
+
+To remove a subscriber, find their key in subscribers.json, then open Cloudflare
+Storage & databases > KV > NEWSLETTER and delete that subscriber key.
+Use the namespace ID in wrangler.toml if the displayed name differs.
+KV updates may take up to 60 seconds to propagate; allow time before exporting.
+Do not manually delete other namespaces or token records.
+
+Cloudflare Email Service supports transactional email, not marketing campaigns.
+Storage here does not send any emails. For automated campaigns, export/import
+into a marketing service with unsubscribe and bounce management.

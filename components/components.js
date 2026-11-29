@@ -722,6 +722,24 @@ footer {
       <a class="footer-action-button footer-pay-button" href="https://functionalwebsites.com/pay">Pay</a>
     </div>
   </div>
+  <section class="footer-newsletter" aria-labelledby="footer-newsletter-heading">
+    <div>
+      <h2 id="footer-newsletter-heading">Stay in the loop</h2>
+      <p>Website tips, new tools, and Functional Websites updates.</p>
+    </div>
+    <form class="newsletter-form" data-newsletter-form action="/api/newsletter" method="post" aria-label="Footer email list signup">
+        <label for="footer-newsletter-email">Email address</label>
+        <div class="newsletter-fields">
+          <input id="footer-newsletter-email" name="email" type="email" autocomplete="email" maxlength="254" required aria-describedby="footer-newsletter-note">
+          <button type="submit">Sign me up</button>
+        </div>
+        <input type="hidden" name="source" value="footer">
+        <div class="newsletter-trap" aria-hidden="true"><label>Leave this empty<input name="company" type="text" tabindex="-1" autocomplete="off"></label></div>
+        <p class="newsletter-note" id="footer-newsletter-note">By signing up, you agree to receive emails from Functional Websites. To unsubscribe anytime, email <a href="mailto:cooper@functionalwebsites.com?subject=Unsubscribe">cooper@functionalwebsites.com</a>.</p>
+        <p class="newsletter-status" role="status" aria-live="polite" aria-atomic="true"></p>
+        <noscript><p>Enable JavaScript to sign up here.</p></noscript>
+      </form>
+  </section>
   <div class="footer-local">
     <div class="footer-home">
       <a class="footer-hometown" href="https://functionalwebsites.com/huntington-beach-web-design/">Based in Surf City, USA</a>
@@ -946,6 +964,11 @@ footer {
     const phoneScript = document.createElement('script');
     phoneScript.src = '/components/phone-contact.js';
     document.head.append(phoneScript);
+    if (document.querySelector('[data-newsletter-form]') || document.querySelector('#footer-placeholder')?.shadowRoot?.querySelector('[data-newsletter-form]')) {
+      const newsletterScript = document.createElement('script');
+      newsletterScript.src = '/components/newsletter.js';
+      document.head.append(newsletterScript);
+    }
     // Sales navigation focuses on services and quotes.
   }
 

@@ -1427,6 +1427,28 @@
     </div>
   </section>
 
+  <section class="newsletter-home" aria-labelledby="newsletter-heading">
+    <div class="newsletter-panel">
+      <div class="newsletter-copy">
+        <p class="newsletter-kicker">The Functional Websites email list</p>
+        <h2 id="newsletter-heading">A little website know-how in your inbox.</h2>
+        <p>Practical tips for your business website, new tools, and updates from Functional Websites. Stay in the loop without another feed to check.</p>
+      </div>
+      <form class="newsletter-form" data-newsletter-form action="/api/newsletter" method="post" aria-label="Homepage email list signup">
+        <label for="home-newsletter-email">Email address</label>
+        <div class="newsletter-fields">
+          <input id="home-newsletter-email" name="email" type="email" autocomplete="email" maxlength="254" required aria-describedby="home-newsletter-note">
+          <button type="submit">Sign me up</button>
+        </div>
+        <input type="hidden" name="source" value="homepage">
+        <div class="newsletter-trap" aria-hidden="true"><label>Leave this empty<input name="company" type="text" tabindex="-1" autocomplete="off"></label></div>
+        <p class="newsletter-note" id="home-newsletter-note">By signing up, you agree to receive emails from Functional Websites. To unsubscribe anytime, email <a href="mailto:cooper@functionalwebsites.com?subject=Unsubscribe">cooper@functionalwebsites.com</a>.</p>
+        <p class="newsletter-status" role="status" aria-live="polite" aria-atomic="true"></p>
+        <noscript><p>Enable JavaScript to sign up here.</p></noscript>
+      </form>
+    </div>
+  </section>
+
   <div id="footer-placeholder"></div>
   <script src="/components/components.js" defer></script>
 </body>

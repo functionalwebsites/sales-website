@@ -1,0 +1,47 @@
+/* Offer page and the matching section on Services. */
+.clone-page { max-width: 1200px; margin: auto; padding: 60px 24px 80px; }
+.clone-page p, .clone-pitch p, .clone-explainer p { font-size: 1rem; line-height: 1.75; }
+.clone-page p { margin-bottom: 18px; }
+.clone-page h1 { font-size: clamp(2.4rem, 5vw, 4.3rem); line-height: 1.08; letter-spacing: -.04em; margin-bottom: 24px; }
+.clone-page h2, .clone-pitch h3 { font-size: clamp(1.6rem, 3vw, 2.35rem); line-height: 1.2; margin-bottom: 20px; }
+.clone-page h3 { font-size: 1.2rem; line-height: 1.4; }
+.clone-hero { display: grid; grid-template-columns: 1.5fr 1fr; gap: 56px; align-items: center; padding: 24px 0 64px; }
+.clone-kicker { font-size: .875rem !important; font-weight: 700; text-transform: uppercase; color: var(--fw-rust); }
+.clone-lead { max-width: 650px; }
+.clone-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin: 24px 0; }
+.clone-actions .btn, .clone-page .btn { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; text-align: center; white-space: normal; padding: 14px 20px; font-size: 1rem; }
+.clone-price { padding: 28px; border: 3px solid var(--fw-ink); border-radius: var(--fw-radius); box-shadow: var(--fw-shadow); background: var(--fw-gold); }
+.clone-price > strong { display: block; font-size: clamp(4rem, 9vw, 6.5rem); line-height: 1; margin-bottom: 8px; }
+.clone-price > span { display: block; margin-bottom: 28px; }
+.clone-price dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; border-top: 1px solid var(--fw-ink); padding: 14px 0; }
+.clone-price dd, .clone-math dd { margin: 0; font-weight: 700; }
+.clone-page .clone-small, .clone-pitch .clone-small { font-size: .875rem; line-height: 1.65; margin: 16px 0 0; }
+.clone-savings { padding: 36px; background: var(--fw-panel); border: 3px solid var(--fw-ink); display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px 48px; }
+.clone-savings > .clone-small { grid-column: 1 / -1; }
+.clone-math > div { padding: 16px 0; border-bottom: 1px solid var(--fw-ink); }
+.clone-math dd { font-size: 1.6rem; margin-top: 8px; }
+.clone-contact { padding: 56px 0 36px; }
+.clone-contact > p { max-width: 760px; }
+.clone-details { scroll-margin-top: 110px; }
+.clone-detail-row { display: grid; grid-template-columns: 1fr 2fr; gap: 40px; padding: 28px 0; border-top: 2px solid var(--fw-ink); }
+.clone-detail-row p:last-child { margin-bottom: 0; }
+.clone-close { margin-top: 36px; padding: 32px; border: 3px solid var(--fw-ink); background: var(--fw-panel); }
+.clone-pitch { max-width: 920px; margin: 0 auto 36px; }
+.clone-explainer { margin-top: 36px; }
+.clone-explainer .service-description, .clone-explainer .service-features li { font-size: 1rem; }
+.clone-page a:not(.btn), .clone-pitch a:not(.btn) { text-underline-offset: 4px; }
+.clone-page a:focus-visible, .clone-pitch a:focus-visible { outline: 3px solid var(--fw-denim); outline-offset: 5px; }
+.clone-skip { position: fixed; top: -100px; left: 16px; z-index: 1000; padding: 16px; color: var(--fw-ink); background: var(--fw-paper); }
+.clone-skip:focus { top: 16px; }
+@media(max-width: 768px) {
+  .clone-hero, .clone-savings, .clone-detail-row { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .clone-page { padding-top: 32px; }
+  .clone-savings, .clone-price, .clone-close { padding: 24px; }
+  .clone-actions { align-items: stretch; }
+  .clone-actions .btn { flex: 1 1 200px; }
+}
+.clone-explainer > h3 { margin-bottom: 16px; font-size: 1.5rem; }
+.clone-explainer > p { max-width: 850px; margin-bottom: 28px; }
+.clone-explainer .clone-note p + p { margin-top: 16px; }
+.clone-explainer .service-cta { display: block; text-align: center; text-decoration: none; }
+.clone-explainer .service-cta:focus-visible { outline: 3px solid var(--fw-denim); outline-offset: 5px; }

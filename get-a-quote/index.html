@@ -405,7 +405,7 @@
                   <label for="service">Service</label>
                   <select id="service" name="service" required>
                     <option value="" selected disabled>Choose a service</option>
-                    <option value="simple-clone">Simple clone - copy my website exactly</option>
+                    <option value="simple-clone">Basic clone - $300 as-is website copy</option>
                     <option value="new-static-site">New static website</option>
                     <option value="rebuild-existing-site">Rebuild or clone an existing site</option>
                     <option value="custom-templates-blocks">Custom builder templates or blocks</option>
@@ -434,7 +434,7 @@
               <fieldset class="quote-checks">
                 <legend>What should be included?</legend>
                 <div class="quote-check-grid">
-                  <label class="quote-check"><input type="checkbox" name="easyToEdit" value="yes"> Make it easy to edit after cloning</label>
+                  <label class="quote-check"><input type="checkbox" name="easyToEdit" value="yes"> Organize the cloned code for easier editing (extra work)</label>
                   <label class="quote-check"><input type="checkbox" name="features" value="contact-form"> Contact form</label>
                   <label class="quote-check"><input type="checkbox" name="features" value="blog"> Blog/articles</label>
                   <label class="quote-check"><input type="checkbox" name="features" value="payments"> Payments or checkout</label>
@@ -576,7 +576,7 @@
         const pages = Number(data.pages || 1);
         const features = data.features || [];
         if (data.service === 'simple-clone' && !data.easyToEdit) {
-          return { tier: 'simple-clone', label: 'Simple website clone', hoursLow: null, hoursHigh: null, priceLow: 500 };
+          return { tier: 'simple-clone', label: 'Simple website clone', hoursLow: null, hoursHigh: null, priceLow: 300 };
         }
 
         let score = 0;
@@ -619,7 +619,7 @@
         if (estimate.tier === 'simple-clone') {
           hours.textContent = 'Flat Rate';
           price.textContent = money(estimate.priceLow);
-          summary.textContent = 'Simple exact static copy. Making the site easy to edit changes this into a larger rebuild estimate.';
+          summary.textContent = 'As-is static copy: $300. Edits and feature setup are extra at $150/hour. Code cleanup changes this into a larger estimate.';
           workList.innerHTML = itemizedWork(estimate).map(item => `<li>${item}</li>`).join('');
           return;
         }
@@ -639,6 +639,9 @@
 
       const params = new URLSearchParams(window.location.search);
       const requestedService = params.get('service');
+      if (requestedService === 'simple-clone' && params.get('easyToEdit') === 'yes') {
+        form.elements.easyToEdit.checked = true;
+      }
       if (allowedServices.has(requestedService)) {
         form.elements.service.value = requestedService;
       }

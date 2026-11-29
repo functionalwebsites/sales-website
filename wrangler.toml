@@ -4,3 +4,7 @@ pages_build_output_dir = "dist/sales"
 [[kv_namespaces]]
 binding = "TOKENS"
 id = "b4f95aa5ad3745f29be8eda6c7902f14"
+
+[[kv_namespaces]]
+binding = "NEWSLETTER"
+id = "b021fd31c3b747b29fa2365b19b1002b"

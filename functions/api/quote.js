@@ -38,9 +38,9 @@ function estimateQuote(data) {
       label: 'Simple website clone',
       hoursLow: null,
       hoursHigh: null,
-      priceLow: 500,
+      priceLow: 300,
       priceHigh: null,
-      summary: 'Flat $500 for a simple exact static copy of your existing website.',
+      summary: 'Flat $300 for an as-is static copy. Edits and feature setup are extra at $150/hour.',
     };
   }
 
@@ -101,7 +101,7 @@ function estimateQuote(data) {
 
 function serviceLabel(value) {
   return {
-    'simple-clone': 'Simple clone - copy my website exactly',
+    'simple-clone': 'Basic clone - $300 as-is website copy',
     'new-static-site': 'New static website',
     'rebuild-existing-site': 'Rebuild or clone an existing site',
     'custom-templates-blocks': 'Custom builder templates or blocks',
@@ -208,7 +208,7 @@ function itemizedWork(estimate) {
 
 function estimateText(estimate) {
   if (estimate.tier === 'simple-clone') {
-    return `${estimate.label}: flat ${money(estimate.priceLow)} for a simple exact static copy. This does not include reorganizing the site to be easy to edit.`;
+    return `${estimate.label}: flat ${money(estimate.priceLow)} for an as-is static copy. Edits, code cleanup, and feature setup are extra at $150/hour.`;
   }
 
   if (estimate.hoursHigh) {
