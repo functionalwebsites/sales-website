@@ -236,7 +236,8 @@ function useLibraryTemplateForNewProject(id) {
   openNewProjectModal();
   const select = document.getElementById('new-project-template');
   const value = `library:${id}`;
-  if (select.querySelector(`option[value="${value}"]`)) select.value = value;
+  if ([...select.options].some(option => option.value === value)) select.value = value;
+  syncNewProjectTemplateColors();
 }
 
 function exportLibraryBundle() {

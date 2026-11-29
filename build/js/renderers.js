@@ -127,7 +127,7 @@ function renderMailtoFormBlock(block, sel, p, opts) {
     <form id="${escAttr(formId)}" data-fw-mailto-form style="display:flex;flex-direction:column;gap:${opts.siteContentGap};">
       ${fieldsHtml}
       <p style="margin:0;color:#666;font-size:13px;line-height:1.6;">${recipient ? '<em>Submitting opens your email app with a pre-filled message. Review it, then hit send.</em>' : 'This form is not available yet. Please contact the business directly.'}</p>
-      <button type="submit" ${recipient ? '' : 'disabled aria-disabled="true"'} style="background:${p.btnBg||'#7c6af7'};color:${p.btnColor||'#fff'};padding:12px;border-radius:${opts.siteButtonRadius};font-weight:600;font-size:15px;border:none;cursor:${recipient ? 'pointer' : 'not-allowed'};${recipient ? '' : 'opacity:.6;'}">${escapeHtml(p.submitText||'Send Message')}</button>
+      <button type="submit" ${recipient ? '' : 'disabled aria-disabled="true"'} style="background:${p.btnBg||'#b9482e'};color:${p.btnColor||'#fff'};padding:12px;border-radius:${opts.siteButtonRadius};font-weight:600;font-size:15px;border:none;cursor:${recipient ? 'pointer' : 'not-allowed'};${recipient ? '' : 'opacity:.6;'}">${escapeHtml(p.submitText||'Send Message')}</button>
     </form>
     <div id="${escAttr(formId)}-thanks" style="display:none;text-align:center;">
       <p style="font-weight:700;margin:0 0 8px;">${escapeHtml(config.successTitle)}</p>
@@ -231,7 +231,7 @@ function _renderBlockInner(block, editing = false, ctx = null) {
       const linkHtml = allLinks.map(l => {
         const isButton = Boolean(l.asButton);
         const styles = isButton
-          ? `color:${brand.btnPrimaryText || brand.accentText || '#ffffff'};background:${brand.btnPrimary || brand.accent || '#7c6af7'};border:1px solid ${brand.btnPrimary || brand.accent || '#7c6af7'};border-radius:6px;padding:10px 16px;text-decoration:none;font-weight:600;display:inline-flex;align-items:center;justify-content:center;`
+          ? `color:${brand.btnPrimaryText || brand.accentText || '#ffffff'};background:${brand.btnPrimary || brand.accent || '#b9482e'};border:1px solid ${brand.btnPrimary || brand.accent || '#b9482e'};border-radius:6px;padding:10px 16px;text-decoration:none;font-weight:600;display:inline-flex;align-items:center;justify-content:center;`
           : `color:${nc.linkColor||'#333'};text-decoration:none;font-weight:500;`;
         return `<a href="${escAttr(l.href || '#')}" data-nav-link="true" style="${styles}">${escapeHtmlForTextarea(l.label || 'Link')}</a>`;
       }).join('');
@@ -267,13 +267,13 @@ function _renderBlockInner(block, editing = false, ctx = null) {
       const heroOverlayOpacity = Math.min(1, Math.max(0, Number(p.overlayOpacity || 0) || 0));
       const heroImage = resolveImageAsset(p.bgImage, pd);
       const heroBg = heroImage
-        ? `linear-gradient(rgba(${hexToRgb(p.overlayColor||'#000000')}, ${heroOverlayOpacity}), rgba(${hexToRgb(p.overlayColor||'#000000')}, ${heroOverlayOpacity})), ${p.bgColor||'#7c6af7'} url('${escCssUrl(heroImage)}') ${p.bgPosition||'center'} / ${p.bgSize||'cover'} no-repeat`
-        : (p.bgColor||'#7c6af7');
+        ? `linear-gradient(rgba(${hexToRgb(p.overlayColor||'#000000')}, ${heroOverlayOpacity}), rgba(${hexToRgb(p.overlayColor||'#000000')}, ${heroOverlayOpacity})), ${p.bgColor||'#b9482e'} url('${escCssUrl(heroImage)}') ${p.bgPosition||'center'} / ${p.bgSize||'cover'} no-repeat`
+        : (p.bgColor||'#b9482e');
       return `<section ${sel} style="background:${heroBg};color:${p.textColor||'#fff'};padding:${p.padding || 'calc(var(--site-section-padding-y, 72px) + 28px) 24px'};min-height:${p.minHeight||'auto'};display:flex;align-items:center;justify-content:center;">
   <div style="width:100%;max-width:${p.contentWidth||siteSectionWidth};text-align:${heroAlign};display:flex;flex-direction:column;align-items:${heroFlexAlign};margin:0 auto;position:relative;z-index:1;">
     <h1${editing ? inlineEditAttrs(block, 'heading') : ''} style="font-family:${siteHeadingFont};font-size:calc(clamp(28px,5vw,56px) * var(--site-heading-scale, 1));font-weight:800;margin:0 0 16px;">${p.heading||'Welcome'}</h1>
-    <p${editing ? inlineEditAttrs(block, 'subheading') : ''} style="font-size:clamp(14px,2vw,20px);margin:0 0 32px;opacity:0.85;">${p.subheading||''}</p>
-    ${p.buttonText ? `<a href="${p.buttonHref||'#'}"${editing ? inlineEditAttrs(block, 'buttonText') : ''} style="background:${p.btnBg||'#fff'};color:${p.btnColor||'#7c6af7'};padding:14px 32px;border-radius:${siteButtonRadius};font-weight:600;font-size:${siteBodySize};text-decoration:none;display:inline-block;">${p.buttonText}</a>` : ''}
+    <p${editing ? inlineEditAttrs(block, 'subheading') : ''} style="font-size:clamp(14px,2vw,20px);margin:0 0 32px;">${p.subheading||''}</p>
+    ${p.buttonText ? `<a href="${p.buttonHref||'#'}"${editing ? inlineEditAttrs(block, 'buttonText') : ''} style="background:${p.btnBg||'#fff'};color:${p.btnColor||'#b9482e'};padding:14px 32px;border-radius:${siteButtonRadius};font-weight:600;font-size:${siteBodySize};text-decoration:none;display:inline-block;">${p.buttonText}</a>` : ''}
   </div>
 </section>`;
     }
@@ -314,7 +314,7 @@ function _renderBlockInner(block, editing = false, ctx = null) {
       const pad = sizes[p.size||'medium'];
       const radius = p.rounded ? siteButtonRadius : '0';
       return `<div ${sel} style="padding:12px 24px;text-align:${p.align||'center'};">
-  <a href="${p.href||'#'}"${editing ? inlineEditAttrs(block, 'text') : ''} style="background:${p.bgColor||'#7c6af7'};color:${p.textColor||'#fff'};padding:${pad};border-radius:${radius};font-weight:${p.fontWeight||'600'};font-style:${p.fontStyle||'normal'};text-decoration:none;display:inline-block;font-size:${siteBodySize};">${p.text||'Button'}</a>
+  <a href="${p.href||'#'}"${editing ? inlineEditAttrs(block, 'text') : ''} style="background:${p.bgColor||'#b9482e'};color:${p.textColor||'#fff'};padding:${pad};border-radius:${radius};font-weight:${p.fontWeight||'600'};font-style:${p.fontStyle||'normal'};text-decoration:none;display:inline-block;font-size:${siteBodySize};">${p.text||'Button'}</a>
 </div>`;
     }
     case 'section': {
@@ -418,10 +418,10 @@ function _renderBlockInner(block, editing = false, ctx = null) {
 </section>`;
     }
     case 'cta': {
-      return `<section ${sel} style="background:${p.bgColor||'#7c6af7'};color:${p.textColor||'#fff'};padding:${p.padding||siteSectionPadding};text-align:${p.align||'center'};">
+      return `<section ${sel} style="background:${p.bgColor||'#b9482e'};color:${p.textColor||'#fff'};padding:${p.padding||siteSectionPadding};text-align:${p.align||'center'};">
   <h2${editing ? inlineEditAttrs(block, 'heading') : ''} style="font-family:${siteHeadingFont};font-size:calc(2.2em * var(--site-heading-scale, 1));font-weight:${p.fontWeight||'700'};font-style:${p.fontStyle||'normal'};margin:0 0 12px;">${p.heading||'Ready to get started?'}</h2>
-  <p${editing ? inlineEditAttrs(block, 'subheading') : ''} style="font-size:1.1em;margin:0 0 32px;opacity:0.85;">${p.subheading||''}</p>
-  <a href="${p.buttonHref||'#'}"${editing ? inlineEditAttrs(block, 'buttonText') : ''} style="background:${p.btnBg||'#fff'};color:${p.btnColor||'#7c6af7'};padding:14px 36px;border-radius:${siteButtonRadius};font-weight:600;font-size:${siteBodySize};text-decoration:none;display:inline-block;">${p.buttonText||'Get Started'}</a>
+  <p${editing ? inlineEditAttrs(block, 'subheading') : ''} style="font-size:1.1em;margin:0 0 32px;">${p.subheading||''}</p>
+  <a href="${p.buttonHref||'#'}"${editing ? inlineEditAttrs(block, 'buttonText') : ''} style="background:${p.btnBg||'#fff'};color:${p.btnColor||'#b9482e'};padding:14px 36px;border-radius:${siteButtonRadius};font-weight:600;font-size:${siteBodySize};text-decoration:none;display:inline-block;">${p.buttonText||'Get Started'}</a>
 </section>`;
     }
     case 'footer': {

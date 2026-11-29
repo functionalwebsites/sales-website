@@ -196,7 +196,7 @@ html { scroll-behavior: smooth; }
 body { margin: 0; font-family: var(--site-font-family, system-ui, sans-serif); font-size: var(--site-body-size, 16px); line-height: var(--site-line-height, 1.6); background: var(--color-page-bg, #fff); color: var(--color-text-dark, #111); }
 img, svg, video, canvas { max-width: 100%; height: auto; }
 a { color: inherit; }
-:focus-visible { outline: 3px solid var(--color-accent, #7c6af7); outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--color-accent, #b9482e); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }`;
 }
 

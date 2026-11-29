@@ -1,9 +1,12 @@
 // Site builder app. Loaded by build/index.html in dependency order.
 function openModal(id) {
   document.getElementById(id).classList.remove('hidden');
+  if (id === 'modal-new-project') onWebsiteSetupOpen();
 }
 function closeModal(id) {
+  if (id === 'modal-new-project' && setupCreating) return;
   document.getElementById(id).classList.add('hidden');
+  if (id === 'modal-new-project') onWebsiteSetupClose();
 }
 function openHelpDocs() {
   openModal('modal-help-docs');
@@ -86,12 +89,11 @@ function showBuilderDialog(options = {}) {
 // Close modal on overlay click
 document.querySelectorAll('.modal-overlay').forEach(overlay => {
   overlay.addEventListener('click', e => {
-    if (e.target === overlay) overlay.classList.add('hidden');
+    if (e.target === overlay) closeModal(overlay.id);
   });
 });
 
 // Enter key in modals
-document.getElementById('new-project-name').addEventListener('keydown', e => { if (e.key==='Enter') createProject(); });
 document.getElementById('rename-input').addEventListener('keydown', e => { if (e.key==='Enter') confirmRename(); });
 document.getElementById('new-page-name').addEventListener('keydown', e => { if (e.key==='Enter') confirmAddPage(); });
 
@@ -163,6 +165,7 @@ document.addEventListener('DOMContentLoaded', async function init() {
   applyBuilderPanelState();
   initBuilderPanelResizers();
   initProFeatures();
+  initWebsiteSetup();
   await ProjectStorage.init();
   refreshDesignRecipes();
   loadProjects();
@@ -193,7 +196,7 @@ document.addEventListener('DOMContentLoaded', async function init() {
       if (STATE.currentProjectId) redo();
     }
     if (e.key==='Escape') {
-      document.querySelectorAll('.modal-overlay:not(.hidden)').forEach(m => m.classList.add('hidden'));
+      document.querySelectorAll('.modal-overlay:not(.hidden)').forEach(m => closeModal(m.id));
     }
   });
 

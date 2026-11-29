@@ -1132,9 +1132,9 @@ const BRAND_COLORS = [
   { key: 'textDark',         label: 'Text (Dark)',            cssVar: '--color-text-dark',         default: '#111111' },
   { key: 'textMuted',        label: 'Text (Muted)',           cssVar: '--color-text-muted',        default: '#666666' },
   { key: 'textLight',        label: 'Text (Light)',           cssVar: '--color-text-light',        default: '#ffffff' },
-  { key: 'accent',           label: 'Brand Accent',           cssVar: '--color-accent',            default: '#7c6af7' },
+  { key: 'accent',           label: 'Brand Accent',           cssVar: '--color-accent',            default: '#b9482e' },
   { key: 'accentText',       label: 'Accent Text',            cssVar: '--color-accent-text',       default: '#ffffff' },
-  { key: 'btnPrimary',       label: 'Button Primary',         cssVar: '--color-btn-primary',       default: '#7c6af7' },
+  { key: 'btnPrimary',       label: 'Button Primary',         cssVar: '--color-btn-primary',       default: '#b9482e' },
   { key: 'btnPrimaryText',   label: 'Button Primary Text',    cssVar: '--color-btn-primary-text',  default: '#ffffff' },
   { key: 'btnSecondary',     label: 'Button Secondary',       cssVar: '--color-btn-secondary',     default: '#f0f0f0' },
   { key: 'btnSecondaryText', label: 'Button Secondary Text',  cssVar: '--color-btn-secondary-text',default: '#333333' },
@@ -1203,7 +1203,7 @@ function applyTemplate(data, template) {
   if (template === 'landing') {
     p.blocks = [
       mkBlock('nav', {}),
-      mkBlock('hero', { heading: 'Welcome to My Website', subheading: 'Build something amazing today.', buttonText: 'Get Started', buttonHref: '#', bgColor: data.brand?.accent || '#7c6af7', textColor: '#ffffff' }),
+      mkBlock('hero', { heading: 'Welcome to My Website', subheading: 'Build something amazing today.', buttonText: 'Get Started', buttonHref: '#', bgColor: data.brand?.accent || '#b9482e', textColor: '#ffffff' }),
       mkBlock('features', {}),
       mkBlock('cta', {}),
       mkBlock('footer', {}),
@@ -1434,11 +1434,11 @@ function mkBlock(type, props = {}) {
   const projectBrandName = _projectNameContext || _projectData?.brandName || _projectData?.name || 'My Site';
   const defaults = {
     nav: { navbarId: 'main' },
-    hero: { heading: 'Welcome', subheading: 'Your tagline here.', buttonText: 'Learn More', buttonHref: '#', bgColor: brand.accent || '#7c6af7', textColor: '#ffffff', btnBg: '#ffffff', btnColor: brand.accent || '#7c6af7', minHeight: 'auto', contentWidth: '', padding: '', align: 'center', bgImage: '', bgSize: 'cover', bgPosition: 'center', overlayColor: '#000000', overlayOpacity: '0' },
+    hero: { heading: 'Welcome', subheading: 'Your tagline here.', buttonText: 'Learn More', buttonHref: '#', bgColor: brand.accent || '#b9482e', textColor: '#ffffff', btnBg: '#ffffff', btnColor: brand.accent || '#b9482e', minHeight: 'auto', contentWidth: '', padding: '', align: 'center', bgImage: '', bgSize: 'cover', bgPosition: 'center', overlayColor: '#000000', overlayOpacity: '0' },
     heading: { text: 'Section Title', level: 'h2', align: 'left', color: '#111111' },
     text: { content: '<p>Add your text content here. Click to edit.</p>', align: 'left', color: '#333333' },
     image: { src: '', alt: 'Image', width: '100%', height: 'auto', aspectRatio: '', fit: 'contain', align: 'center', rounded: true, caption: '' },
-    button: { text: 'Click Here', href: '#', bgColor: brand.accent || '#7c6af7', textColor: '#ffffff', align: 'center', size: 'medium', rounded: true },
+    button: { text: 'Click Here', href: '#', bgColor: brand.accent || '#b9482e', textColor: '#ffffff', align: 'center', size: 'medium', rounded: true },
     section: { bgColor: '#ffffff', padding: '', maxWidth: '', content: '<h2>Section Title</h2>\n<p>Add your section content here.</p>' },
     columns2: { bgColor: '#ffffff', padding: '', col1: '<p>Column 1 content</p>', col2: '<p>Column 2 content</p>', gap: '', verticalAlign: 'top' },
     columns3: { bgColor: '#ffffff', padding: '', col1: '<p>Column 1</p>', col2: '<p>Column 2</p>', col3: '<p>Column 3</p>', gap: '', verticalAlign: 'top' },
@@ -1454,9 +1454,9 @@ function mkBlock(type, props = {}) {
       { icon: '✦', title: 'Beautiful', desc: 'Stunning designs out of the box.' },
       { icon: '◈', title: 'Secure', desc: 'Built with security in mind.' },
     ]},
-    cta: { bgColor: brand.accent || '#7c6af7', textColor: '#ffffff', padding: '', heading: 'Ready to get started?', subheading: 'Join thousands of happy users today.', buttonText: 'Get Started Free', buttonHref: '#', btnBg: '#ffffff', btnColor: brand.accent || '#7c6af7' },
+    cta: { bgColor: brand.accent || '#b9482e', textColor: '#ffffff', padding: '', heading: 'Ready to get started?', subheading: 'Join thousands of happy users today.', buttonText: 'Get Started Free', buttonHref: '#', btnBg: '#ffffff', btnColor: brand.accent || '#b9482e' },
     footer: { bgColor: brand.dark || '#1a1a1a', textColor: '#aaaaaa', linkColor: '#cccccc', brand: projectBrandName, tagline: 'Building the web.', copyright: `© ${new Date().getFullYear()} ${projectBrandName}. All rights reserved.` },
-    form: { bgColor: '#f8f8f8', padding: '', title: 'Contact Us', introText: '', submitText: 'Prepare Email', action: '', mailtoEmail: '', subjectTemplate: 'New message from {{name}}', successTitle: 'Your email draft is ready', successMessage: 'Review the message in your email app, then press Send. Your message has not been sent automatically.', btnBg: brand.accent || '#7c6af7', btnColor: '#ffffff', fields: [
+    form: { bgColor: '#f8f8f8', padding: '', title: 'Contact Us', introText: '', submitText: 'Prepare Email', action: '', mailtoEmail: '', subjectTemplate: 'New message from {{name}}', successTitle: 'Your email draft is ready', successMessage: 'Review the message in your email app, then press Send. Your message has not been sent automatically.', btnBg: brand.accent || '#b9482e', btnColor: '#ffffff', fields: [
       { id: 'name', label: 'Full Name', type: 'text', required: true, placeholder: 'Your name' },
       { id: 'email', label: 'Email Address', type: 'email', required: true, placeholder: 'your@email.com' },
       { id: 'phone', label: 'Phone Number', type: 'tel', required: false, placeholder: '' },

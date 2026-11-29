@@ -1059,6 +1059,7 @@ select:hover {
 .social-preview img { width:100%;aspect-ratio:1200/630;object-fit:cover;display:block; }.social-preview>div { padding:14px; }.social-placeholder { background:var(--bg3);aspect-ratio:1200/630;display:grid;place-items:center; }
 .selection-tools { border-bottom:1px solid var(--border);padding:10px; }.selection-tools button { margin:2px; }.props-section details summary { cursor:pointer;padding:12px 0;font-weight:600; }
 </style>
+<link rel="stylesheet" href="/build/setup.css">
 </head>
 <body class="builder-light">
 
@@ -1415,111 +1416,69 @@ select:hover {
 <!-- ==================== MODALS ==================== -->
 <!-- New Project Modal -->
 <div id="modal-new-project" class="modal-overlay hidden">
-  <div class="modal">
-    <div class="modal-title">Create New Website</div>
-    <div class="modal-storage-warning">
-      Websites are saved in this browser only. They will not appear on other devices or browsers, and clearing browser data can delete them. Download a ZIP backup when the site matters. <a href="https://functionalwebsites.com/docs/" target="_blank" rel="noopener">Read the docs</a>.
+  <div class="modal setup-modal" role="dialog" aria-modal="true" aria-labelledby="setup-title" aria-describedby="setup-description" tabindex="-1">
+    <div class="setup-header">
+      <div><h2 id="setup-title">Set up your website</h2><p id="setup-description">Pick a starting point and make it yours. Everything can be changed later.</p></div>
+      <div class="setup-skip"><button type="button" class="btn btn-secondary" data-setup-create onclick="createProject({scratch:true})">Start from scratch</button><span>Skip setup. Open one empty page.</span></div>
+      <button type="button" class="btn btn-secondary setup-close" aria-label="Close website setup" onclick="closeModal('modal-new-project')">×</button>
     </div>
-    <div class="field">
-      <label class="label">Website Name</label>
-      <input class="input" id="new-project-name" type="text" placeholder="My Awesome Site">
+    <div class="setup-body">
+      <form id="website-setup-form" class="setup-fields" onsubmit="event.preventDefault();createProject()">
+        <fieldset class="setup-group"><legend>Your website</legend>
+          <div class="setup-row">
+            <div class="field"><label class="label" for="new-project-name">Website name</label><input class="input" id="new-project-name" type="text" placeholder="My new website" maxlength="100"></div>
+            <div class="field"><label class="label" for="new-project-brand-name">Brand name <span>(optional)</span></label><input class="input" id="new-project-brand-name" type="text" placeholder="Same as website name" maxlength="100"></div>
+          </div>
+          <div class="field"><label class="label" for="new-project-description">Short site description</label><textarea class="input" id="new-project-description" rows="2" placeholder="What you do and who you help" maxlength="500"></textarea></div>
+          <div class="setup-row">
+            <div class="field"><label class="label" for="new-project-author">Author / business</label><input class="input" id="new-project-author" type="text" placeholder="Your name or business" maxlength="100"></div>
+            <div class="field"><label class="label" for="new-project-logo">Logo <span>(optional)</span></label><input class="input" id="new-project-logo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif,image/avif,image/x-icon"></div>
+          </div>
+          <label class="setup-checkbox"><input type="checkbox" id="new-project-logo-favicon" checked> Use the logo as the browser tab icon</label>
+          <p id="setup-logo-status" class="setup-hint" role="status"></p>
+        </fieldset>
+        <fieldset class="setup-group"><legend>Starting point</legend>
+          <div class="field"><label class="label" for="new-project-template">Template</label><select class="input" id="new-project-template" onchange="syncNewProjectTemplateColors()"><option value="guided">Guided Starter</option><option value="blank">Empty site</option><option value="landing">Landing Page</option><option value="blog">Blog / Article</option><option value="portfolio">Portfolio</option><option value="docs">Documentation</option></select></div>
+          <p id="new-project-template-note" class="setup-hint">The guided starter builds pages around your site's purpose.</p>
+          <div id="setup-guided-fields">
+            <div class="setup-row">
+              <div class="field"><label class="label" for="new-project-business-type">Site purpose</label><select class="input" id="new-project-business-type"><option value="local-service">Local Service</option><option value="saas">SaaS / App</option><option value="portfolio">Portfolio</option><option value="restaurant">Restaurant</option><option value="ecommerce">Product / Shop</option><option value="nonprofit">Nonprofit</option><option value="custom">Other</option></select></div>
+              <div class="field"><label class="label" for="new-project-tone">Writing tone</label><select class="input" id="new-project-tone"><option value="clear">Clear</option><option value="premium">Premium</option><option value="friendly">Friendly</option><option value="bold">Bold</option></select></div>
+            </div>
+            <div class="setup-row">
+              <div class="field"><label class="label" for="new-project-primary-cta">Main button text</label><input class="input" id="new-project-primary-cta" type="text" placeholder="Request Service" maxlength="60"></div>
+              <div class="field"><label class="label" for="new-project-location">Location / audience</label><input class="input" id="new-project-location" type="text" placeholder="Huntington Beach" maxlength="100"></div>
+            </div>
+          </div>
+          <details class="setup-extras"><summary>Included Pro templates &amp; blocks</summary><p data-pro-extras-status role="status" aria-live="polite" class="setup-hint"></p><button type="button" class="btn btn-secondary btn-sm" data-pro-extras-restore hidden onclick="initProExtras(true)">Restore Pro extras</button></details>
+        </fieldset>
+        <fieldset class="setup-group"><legend>Colors &amp; type</legend>
+          <div class="setup-colors">
+            <div><label class="label" for="new-project-accent">Accent</label><input class="input" id="new-project-accent" type="color" value="#b9482e"></div>
+            <div><label class="label" for="new-project-page-bg">Page</label><input class="input" id="new-project-page-bg" type="color" value="#ffffff"></div>
+            <div><label class="label" for="new-project-section-bg">Sections</label><input class="input" id="new-project-section-bg" type="color" value="#f8f8f8"></div>
+            <div><label class="label" for="new-project-text-dark">Text</label><input class="input" id="new-project-text-dark" type="color" value="#111111"></div>
+          </div>
+          <div class="field"><label class="label" for="new-project-type-style">Type style</label><select class="input" id="new-project-type-style"><option value="template">Template default</option><option value="clean">Clean sans serif</option><option value="editorial">Serif headings</option><option value="mono">Monospace</option></select></div>
+          <p id="setup-contrast-note" class="setup-hint" role="status"></p>
+        </fieldset>
+        <fieldset class="setup-group" id="setup-homepage-fields"><legend>Homepage copy</legend>
+          <div class="field"><label class="label" for="new-project-headline">Main headline <span>(optional)</span></label><input class="input" id="new-project-headline" type="text" placeholder="Use the starter headline" maxlength="160"></div>
+          <div class="field"><label class="label" for="new-project-intro">Introduction <span>(optional)</span></label><textarea class="input" id="new-project-intro" rows="2" placeholder="Add a short introduction below your headline" maxlength="600"></textarea></div>
+          <p class="setup-hint">Leave these empty to use the template's copy.</p>
+        </fieldset>
+      </form>
+      <aside class="setup-preview" aria-label="Website preview">
+        <div class="setup-preview-heading"><h3>Live preview</h3><div class="setup-devices" role="group" aria-label="Preview size"><button type="button" class="btn btn-secondary" data-setup-device="desktop" aria-pressed="true" onclick="setSetupPreviewDevice('desktop')">Desktop</button><button type="button" class="btn btn-secondary" data-setup-device="phone" aria-pressed="false" onclick="setSetupPreviewDevice('phone')">Phone</button></div></div>
+        <div class="field"><label class="label" for="setup-preview-page">Preview page</label><select class="input" id="setup-preview-page" onchange="renderSetupPreviewPage()"></select></div>
+        <div class="setup-preview-stage" id="setup-preview-stage"><iframe id="setup-preview-frame" title="New website layout preview" sandbox="" tabindex="-1"></iframe><p id="setup-preview-empty" hidden>An empty page, ready for your first block.</p></div>
+        <p class="setup-hint">Preview updates as you type. Links are inactive.</p>
+        <p id="setup-preview-status" class="setup-hint" role="status" aria-live="polite"></p>
+      </aside>
     </div>
-    <div class="field">
-      <label class="label">Brand Name</label>
-      <input class="input" id="new-project-brand-name" type="text" placeholder="Defaults to website name">
-    </div>
-    <div class="field">
-      <label class="label">Author / Business Name</label>
-      <input class="input" id="new-project-author" type="text" placeholder="Jane Doe Studio">
-    </div>
-    <div class="field">
-      <label class="label">Default Description</label>
-      <textarea class="input" id="new-project-description" rows="3" placeholder="Short description used for SEO and social sharing"></textarea>
-    </div>
-    <div class="field">
-      <label class="label">Logo</label>
-      <input class="input" id="new-project-logo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif,image/avif,image/x-icon">
-      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:8px;" class="label">
-        <input type="checkbox" id="new-project-logo-favicon" checked>
-        Use logo as favicon
-      </label>
-      <div class="text-muted text-sm" style="margin-top:6px;">Logo is added to the project image library, nav, and exported assets. Favicon export generates PNG icons and a web manifest.</div>
-    </div>
-    <div class="field">
-      <label class="label">Starting Brand Colors</label>
-      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
-        <div>
-          <label class="label">Accent</label>
-          <input class="input" id="new-project-accent" type="color" value="#7c6af7" style="padding:4px;height:38px;">
-        </div>
-        <div>
-          <label class="label">Page Background</label>
-          <input class="input" id="new-project-page-bg" type="color" value="#ffffff" style="padding:4px;height:38px;">
-        </div>
-        <div>
-          <label class="label">Section Background</label>
-          <input class="input" id="new-project-section-bg" type="color" value="#f8f8f8" style="padding:4px;height:38px;">
-        </div>
-        <div>
-          <label class="label">Text Color</label>
-          <input class="input" id="new-project-text-dark" type="color" value="#111111" style="padding:4px;height:38px;">
-        </div>
-      </div>
-    </div>
-    <div class="field">
-      <label class="label">Template</label>
-      <select class="input" id="new-project-template" onchange="syncNewProjectTemplateColors()">
-        <option value="guided">Guided Starter</option>
-        <option value="blank">Blank</option>
-        <option value="landing">Landing Page</option>
-        <option value="blog">Blog / Article</option>
-        <option value="portfolio">Portfolio</option>
-        <option value="docs">Documentation</option>
-      </select>
-    </div>
-    <div id="new-project-template-note" class="text-muted text-sm" style="margin-top:-4px;margin-bottom:8px;">
-      Pro templates appear here automatically. You can also import your own templates in the Custom Library.
-    </div>
-    <p class="text-muted text-sm" data-pro-extras-status role="status" aria-live="polite"></p>
-    <button type="button" class="btn btn-secondary btn-sm" data-pro-extras-restore hidden onclick="initProExtras(true)">Restore Pro extras</button>
-    <div class="field">
-      <label class="label">Site Brief</label>
-      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
-        <div>
-          <label class="label">Business Type</label>
-          <select class="input" id="new-project-business-type">
-            <option value="local-service">Local Service</option>
-            <option value="saas">SaaS / App</option>
-            <option value="portfolio">Portfolio</option>
-            <option value="restaurant">Restaurant</option>
-            <option value="ecommerce">Product / Shop</option>
-            <option value="nonprofit">Nonprofit</option>
-            <option value="custom">Custom / Blank</option>
-          </select>
-        </div>
-        <div>
-          <label class="label">Primary CTA</label>
-          <input class="input" id="new-project-primary-cta" type="text" placeholder="Book a Call">
-        </div>
-        <div>
-          <label class="label">Location / Audience</label>
-          <input class="input" id="new-project-location" type="text" placeholder="Austin, TX or founders">
-        </div>
-        <div>
-          <label class="label">Tone</label>
-          <select class="input" id="new-project-tone">
-            <option value="clear">Clear</option>
-            <option value="premium">Premium</option>
-            <option value="friendly">Friendly</option>
-            <option value="bold">Bold</option>
-          </select>
-        </div>
-      </div>
-      <div class="text-muted text-sm" style="margin-top:8px;">Guided starters create page structure, starter copy, CTAs, nav links, and editable sections from this brief.</div>
-    </div>
-    <div class="modal-actions">
-      <button class="btn btn-secondary" onclick="closeModal('modal-new-project')">Cancel</button>
-      <button class="btn btn-primary" onclick="createProject()">Create Website</button>
+    <div class="setup-footer">
+      <div><p id="setup-page-summary" role="status">Creates 4 editable pages.</p><p class="setup-hint">Saved in this browser. Export a ZIP to keep a backup.</p><p id="setup-error" role="alert" hidden></p></div>
+      <div class="setup-footer-actions"><button type="button" class="btn btn-secondary" onclick="closeModal('modal-new-project')">Cancel</button><button type="submit" form="website-setup-form" class="btn btn-primary" id="setup-create-button" data-setup-create>Create website</button></div>
     </div>
   </div>
 </div>
@@ -1883,6 +1842,7 @@ select:hover {
 <script src="/build/js/site-settings.js"></script>
 <script src="/build/js/design-tools.js"></script>
 <script src="/build/js/project-storage.js"></script>
+<script src="/build/js/project-setup.js"></script>
 <script src="/build/js/app.js"></script>
 <script>
   (() => {

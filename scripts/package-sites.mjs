@@ -115,6 +115,8 @@ const productVersion = createHash('sha256')
   .update(canvasScript).update(await readFile(join(root, 'funweb/download.js')))
   .update(await readFile(join(root, 'build/js/pro-extras.js')))
   .update(await readFile(join(root, 'build/js/app.js')))
+  .update(await readFile(join(root, 'build/js/project-setup.js')))
+  .update(await readFile(join(root, 'build/setup.css')))
   .update(await readFile(join(root, 'build/index.html')))
   .update((await Promise.all(PRO_EXTRA_FILES.map(path => readFile(join(root, path), 'utf8')))).join('\n'))
   .update(components).update(header).update(footer)
@@ -142,6 +144,7 @@ async function unifyProductPages(dir) {
       html = html.replace(/src="(\/build\/js\/[^"?]+\.js)"/g, `src="$1?v=${productVersion}"`);
     }
     html = html.replaceAll('href="/">Open the builder', 'href="https://build.funweb.dev/">Open the builder');
+    html = html.replace('href="/build/setup.css"', `href="/build/setup.css?v=${productVersion}"`);
     html = html.replace('name="color-scheme" content="only light"', 'name="color-scheme" content="dark"');
     html = html.replaceAll('fun(web)', 'fun(Web)').replaceAll('Funweb', 'fun(Web)');
     html = html.replace(/<header class="topbar">[\s\S]*?<\/header>/g, '<div id="header-placeholder"></div>');

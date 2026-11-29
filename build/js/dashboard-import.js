@@ -111,24 +111,8 @@ function renderDashboard() {
 // PROJECT CRUD
 // ============================================================
 function openNewProjectModal() {
-  document.getElementById('new-project-name').value = '';
-  document.getElementById('new-project-brand-name').value = '';
-  document.getElementById('new-project-author').value = '';
-  document.getElementById('new-project-description').value = '';
-  document.getElementById('new-project-logo').value = '';
-  document.getElementById('new-project-logo-favicon').checked = true;
-  document.getElementById('new-project-business-type').value = 'local-service';
-  document.getElementById('new-project-primary-cta').value = '';
-  document.getElementById('new-project-location').value = '';
-  document.getElementById('new-project-tone').value = 'clear';
-  document.getElementById('new-project-accent').value = '#7c6af7';
-  document.getElementById('new-project-page-bg').value = '#ffffff';
-  document.getElementById('new-project-section-bg').value = '#f8f8f8';
-  document.getElementById('new-project-text-dark').value = '#111111';
-  renderNewProjectTemplateOptions();
-  document.getElementById('new-project-template').value = 'guided';
+  resetWebsiteSetup();
   openModal('modal-new-project');
-  setTimeout(()=>document.getElementById('new-project-name').focus(),100);
 }
 
 function openGithubImportModal() {
@@ -145,63 +129,37 @@ function triggerExistingSiteUpload() {
   input.click();
 }
 
-async function createProject() {
-  const name = document.getElementById('new-project-name').value.trim() || 'Untitled Site';
-  const brandName = document.getElementById('new-project-brand-name').value.trim() || name;
-  const author = document.getElementById('new-project-author').value.trim();
-  const description = document.getElementById('new-project-description').value.trim();
-  const template = document.getElementById('new-project-template').value;
-  const siteBrief = getNewProjectSiteBrief();
-  const logoFile = document.getElementById('new-project-logo')?.files?.[0] || null;
-  const useLogoAsFavicon = document.getElementById('new-project-logo-favicon')?.checked !== false;
-  const id = uid();
-  const brandSetup = {
-    accent: document.getElementById('new-project-accent').value,
-    pageBg: document.getElementById('new-project-page-bg').value,
-    sectionBg: document.getElementById('new-project-section-bg').value,
-    textDark: document.getElementById('new-project-text-dark').value,
-    btnPrimary: document.getElementById('new-project-accent').value
-  };
-  let data = createBlankProjectData(name, { brandName, author, description, brand: brandSetup });
-  if (template.startsWith('library:')) {
-    const libraryId = template.slice('library:'.length);
-    const templateEntry = getLibraryData().pageTemplates.find(item => item.id === libraryId);
-    if (!templateEntry) {
-      toast('That custom template is no longer installed.', 'error');
-      return;
-    }
-    data = applyLibraryProjectTemplate(data, templateEntry, brandSetup);
-  } else if (template === 'guided') {
-    _brandContext = data.brand;
-    _projectNameContext = data.brandName;
-    data = applySiteBriefStarter(data, siteBrief);
-    _brandContext = null;
-    _projectNameContext = '';
-  } else {
-    _brandContext = data.brand;
-    _projectNameContext = data.brandName;
-    data = applyTemplate(data, template);
-    _brandContext = null;
-    _projectNameContext = '';
+async function createProject(options = {}) {
+  if (setupCreating) return;
+  setupCreating = true;
+  const buttons = document.querySelectorAll('#modal-new-project button');
+  const previousDisabled = [...buttons].map(button => button.disabled);
+  buttons.forEach(button => { button.disabled = true; });
+  const errorNode = document.getElementById('setup-error');
+  errorNode.hidden = true;
+  let createdId = null;
+  try {
+    const scratch = options.scratch === true;
+    const data = buildWebsiteSetupProject(scratch ? {} : readWebsiteSetup(), scratch);
+    const logoFile = scratch ? null : document.getElementById('new-project-logo').files[0];
+    if (logoFile) await applyProjectLogoFile(data, logoFile, document.getElementById('new-project-logo-favicon').checked);
+    const id = uid();
+    saveProjectData(id, data);
+    STATE.projects.push({ id, name: data.name, created: Date.now(), modified: Date.now() });
+    saveProjectsMeta();
+    createdId = id;
+  } catch (error) {
+    errorNode.textContent = error.message || 'The website could not be created. Please try again.';
+    errorNode.hidden = false;
+  } finally {
+    setupCreating = false;
+    buttons.forEach((button, index) => { button.disabled = previousDisabled[index]; });
   }
-
-  if (logoFile) {
-    try {
-      await applyProjectLogoFile(data, logoFile, useLogoAsFavicon);
-    } catch (error) {
-      toast(`Logo upload failed: ${error.message}`, 'error');
-      return;
-    }
+  if (createdId) {
+    closeModal('modal-new-project');
+    toast('Website created!', 'success');
+    openEditor(createdId);
   }
-
-  const meta = { id, name, created: Date.now(), modified: Date.now() };
-  STATE.projects.push(meta);
-  saveProjectsMeta();
-  saveProjectData(id, data);
-
-  closeModal('modal-new-project');
-  toast('Website created!', 'success');
-  openEditor(id);
 }
 
 function readFileAsDataURL(file) {
@@ -384,6 +342,7 @@ function syncNewProjectTemplateColors() {
   document.getElementById('new-project-template-note').textContent = template
     ? `${template.description} Template colors are loaded above; you can adjust them before creating your site.`
     : 'Choose a starter or import a website template from the Custom Library.';
+  queueWebsiteSetupPreview();
 }
 
 function renderNewProjectTemplateOptions() {
@@ -394,7 +353,7 @@ function renderNewProjectTemplateOptions() {
 
   let html = `
     <option value="guided">Guided Starter</option>
-    <option value="blank">Blank</option>
+    <option value="blank">Empty site</option>
     <option value="landing">Landing Page</option>
     <option value="blog">Blog / Article</option>
     <option value="portfolio">Portfolio</option>
@@ -413,7 +372,8 @@ function renderNewProjectTemplateOptions() {
   }
 
   select.innerHTML = html;
-  if (select.querySelector(`option[value="${builtInValue}"]`)) select.value = builtInValue;
+  if ([...select.options].some(option => option.value === builtInValue)) select.value = builtInValue;
+  if (typeof queueWebsiteSetupPreview === 'function') queueWebsiteSetupPreview();
 }
 
 function getNewProjectSiteBrief() {

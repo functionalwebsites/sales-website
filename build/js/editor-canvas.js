@@ -1354,7 +1354,7 @@ function getCanvasMicroPropsConfig(blockId) {
       bgSizeOptions: bgSizes,
       bgSize: p.bgSize || 'cover',
       bgColorKey: 'bgColor',
-      bgColor: p.bgColor || '#7c6af7',
+      bgColor: p.bgColor || '#b9482e',
     };
   }
   if (block.type === 'cta') {
@@ -1365,7 +1365,7 @@ function getCanvasMicroPropsConfig(blockId) {
       fontStyle: p.fontStyle || 'normal',
       align: p.align || 'center',
       bgColorKey: 'bgColor',
-      bgColor: p.bgColor || '#7c6af7',
+      bgColor: p.bgColor || '#b9482e',
     };
   }
   if (block.type === 'cards' || block.type === 'features' || block.type === 'testimonialWall') {

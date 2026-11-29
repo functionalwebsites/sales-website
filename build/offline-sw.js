@@ -20,6 +20,8 @@ const FW_BUILDER_ASSETS = [
   '/build/js/deploy/github.js',
   '/build/js/deploy/cloudflare.js',
   '/build/js/app.js',
+  '/build/js/project-setup.js',
+  '/build/setup.css',
   '/build/js/site-settings.js',
   '/build/js/design-tools.js',
   '/build/js/project-storage.js',
