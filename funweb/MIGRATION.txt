@@ -33,7 +33,7 @@ Updating
 Source ownership
   build/: builder application and Free/Pro pricing
   funweb/: builder-specific navigation, middleware and Cloudflare config
-  docs/, tools/, marketplace/: builder resources
+  docs/, tools/: builder resources; Pro extras install inside the builder
   index.html, pricing/, services/: sales content
   functions/: sales backend, including shared billing and token validation
   components/, styles/, img/: shared source assets

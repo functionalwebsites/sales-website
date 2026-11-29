@@ -1,0 +1,19 @@
+/* Editor controls only. This stylesheet never enters exported websites. */
+.block-controls, .column-controls, .micro-props {
+  background:#191b1d; color:#eeeae2; border:1px dashed #777b7f;
+  border-radius:0; box-shadow:none;
+}
+.block-ctrl-btn, .micro-props button, .micro-props select, .micro-props input[type="color"] {
+  min-width:32px; min-height:32px; background:#101112; color:#eeeae2;
+  border:1px solid #777b7f; border-radius:0; box-shadow:none; font-size:14px;
+}
+.block-ctrl-btn:hover, .micro-props button:hover, .micro-props select:hover,
+.micro-props input[type="color"]:hover, .micro-props .active {
+  background:#25282b; color:#eeeae2; border-color:#7cff6b; transform:none; box-shadow:none;
+}
+.block-ctrl-danger, .block-ctrl-danger:hover { background:#ed947b; color:#101112; }
+.micro-props-divider { background:#777b7f; }
+:is(.block-controls,.column-controls,.micro-props) :is(button,select,input):focus-visible {
+  outline:2px solid #7cff6b; outline-offset:2px;
+}
+.block-resize-y::after, .column-width-handle::after { box-shadow:none; }

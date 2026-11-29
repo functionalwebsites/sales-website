@@ -170,6 +170,8 @@ document.addEventListener('DOMContentLoaded', async function init() {
   if (!restoreProjectFromUrl()) {
     renderDashboard();
   }
+  // Fetch in the background so a slow connection never blocks existing projects.
+  void initProExtras();
 
   // Keyboard shortcuts
   document.addEventListener('keydown', e => {

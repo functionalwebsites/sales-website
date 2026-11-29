@@ -164,7 +164,7 @@ function renderTemplatesSection() {
   }
 
   if (!html) {
-    html = `<div class="library-empty">Save your own blocks or import a downloadable pack to add premium custom blocks here.</div>`;
+    html = `<div class="library-empty">Included Pro blocks appear here automatically. You can also save or import your own blocks.</div>`;
   }
   section.innerHTML = html;
 }

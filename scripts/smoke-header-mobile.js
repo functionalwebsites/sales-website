@@ -21,7 +21,6 @@ const PAGES = [
   '/pricing/',
   '/services/',
   '/hosting/',
-  '/marketplace/',
   '/docs/getting-started/',
   '/docs/github/',
   '/build/',

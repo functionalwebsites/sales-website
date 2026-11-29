@@ -11,7 +11,7 @@ const DOCS_ROUTES = new Set([
   'getting-started',
   'github'
 ]);
-const PRO_MARKETPLACE_ASSET_PATHS = new Set([
+const PRO_EXTRA_ASSET_PATHS = new Set([
   '/build/blocks/testimonial-wall-block.json',
   '/build/blocks/youtube-embed-block.json',
   '/build/templates/plumber-website-template.json'
@@ -21,6 +21,10 @@ export async function onRequest(context) {
   const url = new URL(context.request.url);
 
   if (isInvoicePath(url.pathname)) return protectInvoice(context);
+
+  if (url.pathname === '/marketplace' || url.pathname.startsWith('/marketplace/')) {
+    return Response.redirect('https://build.funweb.dev/', 308);
+  }
 
   // The sample article is an unpublished writing template, not a public post.
   if (/^\/blog\/hello-world(?:\/index\.html|\/)?$/.test(url.pathname)) {
@@ -33,7 +37,7 @@ export async function onRequest(context) {
     return Response.redirect(url.toString(), 308);
   }
 
-  if (PRO_MARKETPLACE_ASSET_PATHS.has(url.pathname)) {
+  if (PRO_EXTRA_ASSET_PATHS.has(url.pathname)) {
     return new Response('Not found', { status: 404 });
   }
 

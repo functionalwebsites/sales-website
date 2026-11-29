@@ -1,7 +1,7 @@
-// Run with: node scripts/smoke-marketplace.mjs
+// Run with: node scripts/smoke-pro-library.mjs
 // Exercises real pack data and renderer / download code without live tokens or emails.
 import assert from 'node:assert/strict';
-import { readFile, access } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import { onRequest as download } from '../functions/api/marketplace/download.js';
 const root = new URL('../', import.meta.url);
@@ -106,28 +106,3 @@ for (const itemId of ['testimonial-wall', 'youtube-embed', 'plumber-template']) 
 }
 console.log('PASS authorized pack downloads and invalid-token rejection (mock credentials)');
 
-const marketplace = await read('marketplace/index.html');
-const script = marketplace.match(/<script>\s*(const PRO_TOKEN_KEY[\s\S]*?)<\/script>/)[1];
-const elements = new Map();
-let downloads = 0;
-const node = () => ({style:{},textContent:'',className:'',innerHTML:'',addEventListener(){},appendChild(){},removeChild(){},click(){downloads++;}});
-const document = {getElementById:id => {if(!elements.has(id)) elements.set(id,node());return elements.get(id);},querySelectorAll:()=>[],createElement:node,body:node()};
-storage.clear();
-const market = vm.createContext({document, localStorage, console, URL, setTimeout:fn=>fn(), prompt:()=>null, fetch:async(_,options)=>request(JSON.parse(options.body))});
-vm.runInContext(script,market);
-assert.equal(vm.runInContext('marketplaceData.items.length',market),3);
-for(const preview of vm.runInContext('marketplaceData.items.map(i=>i.preview)',market)) await access(new URL(preview.slice(1),root));
-await market.handleItemClick('testimonial-wall');
-assert.equal(elements.get('marketplace-status').textContent,'Download canceled.');
-assert.equal(downloads,0);
-storage.set('fw_pro_token',token);
-vm.runInContext('proValidated = true',market);
-await market.handleItemClick('testimonial-wall');
-assert.equal(downloads,1);
-assert.match(elements.get('marketplace-status').textContent,/download started/);
-storage.set('fw_pro_token','invalid-token-that-is-long');
-await market.handleItemClick('testimonial-wall');
-assert.equal(downloads,1);
-assert.match(elements.get('marketplace-status').textContent,/Download failed/);
-assert.equal(vm.runInContext('proValidated',market),false);
-console.log('PASS catalog / preview assets, cancellation, successful download, and expired-token feedback');

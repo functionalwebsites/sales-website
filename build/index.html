@@ -1083,12 +1083,7 @@ select:hover {
       </div>
     </div>
   </header>
-<aside id="domain-move" aria-label="Funweb resources" style="padding:0.75rem 1rem;border-bottom:2px solid currentColor;line-height:1.6;flex-shrink:0;max-height:25vh;overflow:auto">
-<nav aria-label="Workshop resources" style="display:flex;gap:1rem;flex-wrap:wrap"><a href="https://funweb.dev/docs/">Docs</a><a href="https://funweb.dev/tools/">Tools</a><a href="https://funweb.dev/marketplace/">Marketplace</a><a href="https://funweb.dev/pricing/">Free &amp; Pro</a></nav>
-<details><summary style="cursor:pointer">Moving to funweb.dev? Bring your projects with you.</summary>
-<p>Open the old builder in the browser where you made your projects, export each as a ZIP, then use Upload Existing Site on Funweb. Browser projects and saved settings do not move between domains. Keep your backups; re-enter your Pro token on Funweb.</p>
-<a href="https://build.functionalwebsites.com/">Open the old builder</a> · <a href="https://functionalwebsites.com/build/">Recover projects saved on the sales domain</a> · <a href="https://funweb.dev/">Open Funweb</a>
-</details></aside>
+
   <div class="pro-banner" id="pro-banner" data-visible="false">
     <div class="pro-banner-copy">
       <strong>Build faster with Pro</strong>
@@ -1483,8 +1478,10 @@ select:hover {
       </select>
     </div>
     <div id="new-project-template-note" class="text-muted text-sm" style="margin-top:-4px;margin-bottom:8px;">
-      Install custom website templates from the Custom Library to offer premium starter sites.
+      Pro templates appear here automatically. You can also import your own templates in the Custom Library.
     </div>
+    <p class="text-muted text-sm" data-pro-extras-status role="status" aria-live="polite"></p>
+    <button type="button" class="btn btn-secondary btn-sm" data-pro-extras-restore hidden onclick="initProExtras(true)">Restore Pro extras</button>
     <div class="field">
       <label class="label">Site Brief</label>
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
@@ -1686,8 +1683,10 @@ select:hover {
       </div>
     </div>
     <div class="text-muted text-sm" style="line-height:1.6;margin-bottom:12px;">
-      Install downloadable block packs and website templates, or export your own packs to sell and share.
+      Pro templates and blocks are added automatically. Import your own packs, or export your library to keep and share.
     </div>
+    <p class="text-muted text-sm" data-pro-extras-status role="status" aria-live="polite"></p>
+    <button type="button" class="btn btn-secondary btn-sm" data-pro-extras-restore hidden onclick="initProExtras(true)">Restore Pro extras</button>
     <input type="file" id="library-import-input" accept=".json,.fwlib,.fwpack,application/json" style="display:none" onchange="importLibraryPack(this)">
     <div class="library-stat-grid">
       <div class="library-stat"><strong id="library-template-count">0</strong><span>Custom Website Templates</span></div>
@@ -1875,6 +1874,7 @@ select:hover {
 <script src="/build/js/props-panel.js"></script>
 <script src="/build/js/image-library.js"></script>
 <script src="/build/js/library.js"></script>
+<script src="/build/js/pro-extras.js"></script>
 <script src="/build/js/export.js"></script>
 <script src="/build/js/settings.js"></script>
 <script src="/build/js/deploy/ui.js"></script>

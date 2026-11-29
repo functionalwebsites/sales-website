@@ -1,0 +1,54 @@
+fun(Web) Pro — your local copy
+
+1. Unzip the entire funweb-pro folder somewhere you will keep it.
+2. Open index.html in a current desktop browser. The editor, fonts and scripts
+   are included in that file. No installation or Pro activation is needed.
+3. For more predictable browser storage, run "python3 serve.py" (macOS/Linux)
+   or "py serve.py" (Windows), then open http://localhost:8787/.
+   This optional method requires Python 3 already installed. Keep using the
+   same browser and address: file:// and localhost have separate project storage.
+
+Bring your work with you
+
+- In the online builder, download a ZIP backup of each website.
+- Open the local copy and choose Upload Existing Site to import each ZIP.
+- Export your custom library bundle separately and import it in the local copy.
+- Existing online browser projects do not move into this copy automatically.
+- Included Pro templates and blocks are added automatically. Choose the
+  RapidFlow Plumbing template when creating a site, or open the Custom Library
+  for Testimonial Wall and YouTube Embed. No separate imports are needed.
+- If you delete an included item, use Restore Pro extras in the Custom Library
+  to add it back. This keeps any existing customizations.
+
+What works without funweb.dev
+
+Creating and editing sites, built-in starters, custom blocks and templates,
+library imports/exports, previews of local content, and website ZIP exports.
+This downloaded version has Pro enabled. It has no expiry or activation check.
+Keep the whole folder, including the notices, in your own backups.
+
+What still needs internet
+
+Publishing to GitHub or Cloudflare, remote images/fonts, videos, payments,
+contact-form services and other third-party integrations. Those services have
+their own accounts, rules and APIs and may change. ZIP export gives you a way
+to upload your website manually if a direct publishing integration stops working.
+Online docs and new downloads require those sites to remain available.
+The templates and blocks built into this copy remain on your computer.
+
+Keep backups
+
+Projects are saved in this browser, not inside index.html. Browser storage can
+be cleared, blocked or evicted. A copied app folder is not a project backup.
+Download website ZIPs and custom library bundles regularly and store them safely.
+Direct file opening works in tested browsers but browser storage rules vary;
+use the optional local server if your browser blocks file-based storage.
+
+This copy is a snapshot and does not update itself. New versions require a new
+download. Future browser/OS changes can affect older software.
+No passwords, API credentials, personal data or customer Pro tokens are bundled.
+
+Use and third-party notices
+
+Copyright Functional Websites. The third-party notices in this folder apply
+to their respective code and fonts.

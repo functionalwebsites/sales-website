@@ -696,7 +696,6 @@ footer {
     <div class="footer-section">
       <h4>Build it yourself</h4>
       <a href="https://funweb.dev/">Builder</a>
-      <a href="https://funweb.dev/marketplace">Marketplace</a>
     </div>
     <div class="footer-section">
       <h4>Services</h4>

@@ -1,4 +1,4 @@
-const FW_BUILDER_CACHE = 'fw-builder-offline-2026-11-22-domain-split';
+const FW_BUILDER_CACHE = 'fw-builder-offline-2026-11-29-pro-extras';
 const FW_IS_ROOT_WORKER = new URL(self.location.href).pathname === '/sw.js';
 
 const FW_BUILDER_ASSETS = [
@@ -13,6 +13,7 @@ const FW_BUILDER_ASSETS = [
   '/build/js/props-panel.js',
   '/build/js/image-library.js',
   '/build/js/library.js',
+  '/build/js/pro-extras.js',
   '/build/js/export.js',
   '/build/js/settings.js',
   '/build/js/deploy/ui.js',

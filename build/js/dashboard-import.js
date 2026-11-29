@@ -409,7 +409,7 @@ function renderNewProjectTemplateOptions() {
     html += `</optgroup>`;
     note.textContent = 'Installed premium or imported templates appear here and can be used like built-in starters.';
   } else {
-    note.textContent = 'Install custom website templates from the Custom Library to offer premium starter sites.';
+    note.textContent = 'Pro templates appear here automatically. You can also import your own templates in the Custom Library.';
   }
 
   select.innerHTML = html;
