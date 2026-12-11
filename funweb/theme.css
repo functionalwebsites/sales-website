@@ -51,7 +51,7 @@
   .site-component .header .logo-gear { fill:#eeeae2 !important; }
   .site-component .header .logo-text { color:#eeeae2 !important; }
   .site-component .header .nav-links a {
-    background:transparent !important; color:#b8b3aa !important; border:3px solid transparent !important;
+    background:transparent !important; color:#b8b3aa !important; border:3px dashed transparent !important;
     transform:none !important;
   }
   .site-component .header .nav-links a:hover,.site-component .header .nav-links a[aria-current="page"] { background:#191b1d !important; color:#eeeae2 !important; border:3px dashed #ed947b !important; }

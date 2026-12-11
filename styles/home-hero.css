@@ -12,7 +12,7 @@ html[data-theme-lock="light"] { color-scheme: only light; }
 .shop-board {
   padding: clamp(22px, 4vw, 44px) clamp(20px, 5vw, 60px) 20px;
   color: var(--fw-ink);
-  background: repeating-linear-gradient(0deg, transparent 0 7px, #10100d06 7px 8px), var(--fw-paper);
+  background: repeating-linear-gradient(0deg, transparent 0 7px, var(--paint-10100d06,#10100d06) 7px 8px), var(--fw-paper);
   border: var(--fw-border-width) solid var(--fw-ink);
   border-radius: var(--fw-radius);
   box-shadow: var(--fw-shadow);

@@ -29,11 +29,11 @@
       font-display: swap;
     }
     :root {
-      --ink: #10100d;
-      --paper: #f5efe0;
-      --panel: #ebe2ce;
-      --rust: #b9482e;
-      --muted: #625d50;
+      --ink: var(--paint-10100d,#10100d);
+      --paper: var(--paint-f5efe0,#f5efe0);
+      --panel: var(--paint-ebe2ce,#ebe2ce);
+      --rust: var(--paint-b9482e,#b9482e);
+      --muted: var(--paint-625d50,#625d50);
       --line: 3px solid var(--ink);
       --shadow: 4px 4px 0 var(--ink);
       font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
@@ -46,7 +46,7 @@
         radial-gradient(circle at 11% 14%, rgba(36, 77, 103, 0.16), transparent 19rem),
         radial-gradient(circle at 88% 10%, rgba(185, 72, 46, 0.18), transparent 20rem),
         repeating-linear-gradient(0deg, rgba(16, 16, 13, 0.035) 0 1px, transparent 1px 7px),
-        linear-gradient(180deg, #d8cfba 0%, #eee5d2 42%, #d2c6ad 100%);
+        linear-gradient(180deg, var(--paint-d8cfba,#d8cfba) 0%, var(--paint-eee5d2,#eee5d2) 42%, var(--paint-d2c6ad,#d2c6ad) 100%);
       line-height: 1.6;
     }
     .topbar {
@@ -114,8 +114,8 @@
     }
     .nav .build-shortcut,
     .nav a[href="/build/"] {
-      background: #7cff6b;
-      color: #10100d;
+      background: var(--paint-7cff6b,#7cff6b);
+      color: var(--paint-10100d,#10100d);
     }
     .build-shortcut {
       position: relative;
@@ -147,7 +147,7 @@
       opacity: 1;
       transform: translateY(0);
     }
-    .nav a:hover, .button:hover, .menu-toggle:hover { background: var(--rust); color: #fff; transform: translate(1px, 1px); box-shadow: 3px 3px 0 var(--ink); }
+    .nav a:hover, .button:hover, .menu-toggle:hover { background: var(--rust); color: var(--paint-fff,#fff); transform: translate(1px, 1px); box-shadow: 3px 3px 0 var(--ink); }
     .menu-toggle {
       width: 42px;
       height: 42px;
@@ -275,8 +275,8 @@
         align-items: center;
         justify-content: center;
         padding: 8px 14px;
-        background: #7cff6b;
-        color: #10100d;
+        background: var(--paint-7cff6b,#7cff6b);
+        color: var(--paint-10100d,#10100d);
         border: 1px solid var(--ink);
         border-radius: 4px;
         box-shadow: var(--shadow);
@@ -329,6 +329,8 @@
       }
     }
   </style>
+<link rel="stylesheet" href="/styles/appearance.css">
+<script src="/components/appearance.js"></script>
 </head>
 <body>
   <header class="topbar">

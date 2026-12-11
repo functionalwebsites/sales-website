@@ -9,13 +9,13 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root{
-      --green:#7CFF6B;
-      --ink:#080808;
-      --paper:#f7f3e8;
-      --paper-edge:#d7d1c0;
-      --soft:#cfc8b7;
-      --muted:#706d63;
-      --panel:#efeadc;
+      --green:var(--paint-7cff6b,#7CFF6B);
+      --ink:var(--paint-080808,#080808);
+      --paper:var(--paint-f7f3e8,#f7f3e8);
+      --paper-edge:var(--paint-d7d1c0,#d7d1c0);
+      --soft:var(--paint-cfc8b7,#cfc8b7);
+      --muted:var(--paint-706d63,#706d63);
+      --panel:var(--paint-efeadc,#efeadc);
       --shadow: 10px 10px 0 rgba(0,0,0,.92);
       --mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
     }
@@ -30,7 +30,7 @@
         radial-gradient(circle at 12% 10%, rgba(124,255,107,.23), transparent 18rem),
         radial-gradient(circle at 90% 12%, rgba(0,0,0,.15), transparent 20rem),
         repeating-linear-gradient(0deg, rgba(0,0,0,.035) 0 1px, transparent 1px 5px),
-        #d8d0bc;
+        var(--paint-d8d0bc,#d8d0bc);
       overflow-x:hidden;
     }
 
@@ -157,7 +157,7 @@
       place-items:center;
       background:
         repeating-linear-gradient(90deg, rgba(0,0,0,.055) 0 1px, transparent 1px 9px),
-        #bfb6a2;
+        var(--paint-bfb6a2,#bfb6a2);
       border:3px solid var(--ink);
       padding:26px;
       overflow:hidden;
@@ -198,7 +198,7 @@
     }
     .empty[hidden]{display:none !important;}
     .actions{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px;}
-    .fine{font-size:11px; line-height:1.5; color:#4b473f; margin-top:12px; font-weight:700;}
+    .fine{font-size:11px; line-height:1.5; color:var(--paint-4b473f,#4b473f); margin-top:12px; font-weight:700;}
     .pill{display:inline-block; border:2px solid var(--ink); background:var(--paper); padding:3px 6px; margin:2px; font-size:10px; font-weight:900;}
 
     @media (min-width:901px){
@@ -257,6 +257,8 @@
       .actions{grid-template-columns:1fr}
     }
   </style>
+<link rel="stylesheet" href="/styles/appearance.css">
+<script src="/components/appearance.js"></script>
 </head>
 <body>
   <div class="wrap">

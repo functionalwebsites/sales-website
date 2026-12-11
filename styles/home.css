@@ -1,0 +1,44 @@
+/* Business-first homepage, using the shared Functional Websites buttons and palette. */
+.home-skip { position:fixed; top:-100px; left:16px; z-index:1000; padding:16px; background:var(--fw-paper); color:var(--fw-ink); border:3px solid var(--fw-ink); }
+.home-skip:focus { top:16px; }
+.home-section { max-width:1160px; margin:auto; padding:56px 24px; }
+.home-section h2 { font-size:clamp(1.7rem,3vw,2.5rem); line-height:1.2; letter-spacing:-.04em; margin-bottom:20px; }
+.home-section p { font-size:1rem; line-height:1.75; margin-bottom:18px; }
+.home-section .home-kicker { font-size:.875rem; color:var(--fw-rust); font-weight:700; margin-bottom:16px; }
+.home-section .home-small { font-size:.875rem; color:var(--text2); margin:20px 0 0; }
+.hero.home-hero { min-height:0; padding:40px 24px 48px; }
+.home-hero .shop-board { min-height:0; }
+.home-hero h1.shop-title { font-size:clamp(2.5rem,6vw,4.5rem) !important; margin:24px 0 16px; }
+.home-hero .ownership-lead { font-size:clamp(1.125rem,2.3vw,1.5rem); color:var(--fw-rust) !important; margin:0 0 16px; font-weight:700; }
+.home-hero .home-hero-note { font-size:1rem; line-height:1.7; max-width:650px; font-weight:400 !important; }
+.home-hero .hero-buttons .btn { min-height:52px; font-size:.9375rem; justify-content:center; text-align:center; }
+.shop-board-top,.shop-board-bottom { font-size:.875rem; letter-spacing:0; text-transform:none; }
+.home-section-heading { max-width:760px; margin-bottom:28px; }
+.home-offer { display:grid; grid-template-columns:1.8fr 1fr; gap:48px; align-items:center; padding:28px 0; border-top:2px solid var(--fw-ink); }
+.home-offer h3 { font-size:1.25rem; margin-bottom:12px; }
+.home-offer p { margin-bottom:0; }
+.home-offer-action { text-align:right; }
+.home-offer-action strong { display:block; font-size:2rem; line-height:1.2; margin:8px 0 16px; color:var(--fw-rust); }
+.home-section .btn { display:inline-flex; align-items:center; justify-content:center; min-height:48px; white-space:normal; text-align:center; }
+.home-about { background:var(--fw-panel-strong); border-block:3px solid var(--fw-ink); }
+.home-about-inner,.home-static { display:grid; grid-template-columns:1fr 1.3fr; gap:64px; }
+.home-text-link { display:inline-block; font-weight:700; text-decoration:underline; text-underline-offset:5px; min-height:44px; padding-block:8px; }
+.home-text-link:hover { color:var(--fw-rust); }
+.home-contact { background:var(--fw-paper); border-block:3px solid var(--fw-ink); }
+.home-contact .home-section { text-align:center; padding-block:40px; }
+.home-contact-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:16px; }
+main .newsletter-home { padding-block:40px; }
+main .newsletter-copy h2 { font-size:1.5rem; }
+main :is(a,button,input,[tabindex]):focus-visible { outline:3px solid var(--fw-denim); outline-offset:5px; }
+@media(max-width:700px) {
+ .hero.home-hero { padding:24px 16px 32px; }
+ .home-hero .shop-board { padding:24px 20px; }
+ .home-hero .shop-board-top,.home-hero .shop-board-bottom { flex-wrap:wrap; font-size:.875rem; }
+ .home-hero .hero-buttons { grid-template-columns:1fr; }
+ .home-section { padding:36px 20px; }
+ .home-offer,.home-about-inner,.home-static { grid-template-columns:1fr; gap:20px; }
+ .home-offer-action { text-align:left; }
+ .home-offer-action .btn { width:100%; }
+ .home-contact-actions { flex-direction:column; }
+}
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }

@@ -19,15 +19,15 @@
   <link rel="stylesheet" href="/styles/docs.css">
   <style>
     :root {
-      --bg: #0f1111;
-      --bg2: #151919;
-      --bg3: #1d2323;
-      --panel: #121616;
-      --border: #2a3333;
-      --text: #ebf2ef;
-      --text2: #a1b0ab;
-      --green: #4ade80;
-      --green-dark: #123021;
+      --bg: var(--paint-0f1111,#0f1111);
+      --bg2: var(--paint-151919,#151919);
+      --bg3: var(--paint-1d2323,#1d2323);
+      --panel: var(--paint-121616,#121616);
+      --border: var(--paint-2a3333,#2a3333);
+      --text: var(--paint-ebf2ef,#ebf2ef);
+      --text2: var(--paint-a1b0ab,#a1b0ab);
+      --green: var(--paint-4ade80,#4ade80);
+      --green-dark: var(--paint-123021,#123021);
       --radius: 18px;
       --shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
     }
@@ -37,7 +37,7 @@
     body {
       background:
         radial-gradient(circle at top left, rgba(74, 222, 128, 0.14), transparent 28%),
-        linear-gradient(180deg, #101414 0%, #0c0f0f 100%);
+        linear-gradient(180deg, var(--paint-101414,#101414) 0%, var(--paint-0c0f0f,#0c0f0f) 100%);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       line-height: 1.6;
@@ -196,7 +196,7 @@
 
     .btn-primary {
       background: var(--green);
-      color: #08210f;
+      color: var(--paint-08210f,#08210f);
       border-color: transparent;
     }
 
@@ -287,7 +287,7 @@
       border: 1px solid var(--border);
       border-radius: 20px;
       overflow: hidden;
-      background: #0a0d0d;
+      background: var(--paint-0a0d0d,#0a0d0d);
     }
 
     .snippet-head {
@@ -296,7 +296,7 @@
       justify-content: space-between;
       gap: 12px;
       padding: 14px 16px;
-      background: #111616;
+      background: var(--paint-111616,#111616);
       border-bottom: 1px solid var(--border);
     }
 
@@ -324,7 +324,7 @@
       word-break: break-word;
       font-size: 13px;
       line-height: 1.65;
-      color: #d7ece0;
+      color: var(--paint-d7ece0,#d7ece0);
     }
 
     .cta {
@@ -383,6 +383,8 @@
       }
     }
   </style>
+<link rel="stylesheet" href="/styles/appearance.css">
+<script src="/components/appearance.js"></script>
 </head>
 <body>
   <div id="header-placeholder"></div>

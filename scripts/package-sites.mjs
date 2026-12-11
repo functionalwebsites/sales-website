@@ -16,7 +16,7 @@ async function copy(paths, dest) {
   for (const path of paths) await cp(join(root, path), join(dest, path), { recursive: true });
 }
 // Keep the old builder and docs available during the browser-storage migration.
-await copy(['index.html', 'build', 'blog', 'components', 'copy', 'docs', 'functions', 'get-a-quote', 'hosting', 'huntington-beach-web-design', 'img', 'pay', 'pricing', 'qr', 'services', 'styles', 'tools', 'stripe-checkout.js', 'sitemap.xml', 'sw.js'], sales);
+await copy(['index.html', 'build', 'blog', 'components', 'copy', 'docs', 'functions', 'get-a-quote', 'hosting', 'huntington-beach-web-design', 'img', 'pay', 'pricing', 'qr', 'services', 'static-websites', 'styles', 'tools', 'stripe-checkout.js', 'sitemap.xml', 'sw.js'], sales);
 await mkdir(join(sales, 'build/pricing'), { recursive: true });
 await cp(join(root, 'build/pricing/index.html'), join(sales, 'build/pricing/index.html'));
 await copy(['build', 'docs', 'tools', 'qr', 'styles', 'img', 'components', 'stripe-checkout.js', 'sw.js'], funweb);
@@ -52,6 +52,7 @@ for (const folder of ['docs', 'tools', 'pricing', 'qr']) {
       if (entry.isDirectory()) await brand(path);
       else if (entry.name.endsWith('.html')) {
         let html = await readFile(path, 'utf8');
+    html = html.replace(/<link rel="stylesheet" href="\/styles\/appearance.css">\s*<script src="\/components\/appearance.js"><\/script>\s*/g, '');
         html = html.replaceAll('Functional Websites', 'Funweb').replaceAll('functional(Websites)', 'funweb.dev');
         if (folder === 'tools') {
           html = html.replace(/<header class="topbar">[\s\S]*?<\/header>/, '<div id="header-placeholder" style="height:72px"></div>');
@@ -130,6 +131,7 @@ async function unifyProductPages(dir) {
     }
     if (!entry.name.endsWith('.html')) continue;
     let html = await readFile(path, 'utf8');
+    html = html.replace(/<link rel="stylesheet" href="\/styles\/appearance.css">\s*<script src="\/components\/appearance.js"><\/script>\s*/g, '');
     const pageName = path.slice(funweb.length + 1).replace(/\/index\.html$/, '').replace(/^index\.html$/, 'home');
     html = html.replace('<body', `<body data-funweb-page="${pageName}"`);
     if (pageName === 'build') {

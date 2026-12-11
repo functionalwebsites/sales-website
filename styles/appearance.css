@@ -1,0 +1,13 @@
+@layer sales-controls,sales-ink-dark,sales-dark,sales-ink;
+/* Discreet artwork, with a full keyboard and touch target. */
+@layer sales-controls {
+ .fw-appearance{display:flex!important;align-items:center;gap:2px;width:max-content!important;margin:0 0 0 -12px!important;padding:0!important;border:0!important;border-image:none!important}
+ .site-component .fw-appearance button{display:grid;place-items:center;width:44px;min-width:44px;height:44px;min-height:44px;padding:12px!important;margin:0;border:0!important;border-image:none!important;border-radius:0!important;background:transparent!important;background-image:none!important;color:var(--fw-ink)!important;box-shadow:none!important;cursor:pointer;transform:none!important}
+ .fw-appearance svg{width:18px;height:18px;filter:none!important}
+ .site-component .fw-appearance button:hover{background:var(--fw-panel-strong)!important}
+ .site-component .fw-appearance button:focus-visible{outline:2px solid currentColor!important;outline-offset:-5px!important}
+}
+.ink-logo,.ink-only{display:none!important}
+html[data-site-style=ink] .ink-only,.site-component[data-site-style=ink] .ink-logo{display:block!important}
+html[data-site-style=ink] .original-only,.site-component[data-site-style=ink] .logo-mark>svg{display:none!important}
+.site-component .header .nav-links a,.site-component .header .nav-links a:hover{text-decoration:none!important}

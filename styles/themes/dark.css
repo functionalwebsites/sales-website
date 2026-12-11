@@ -1,0 +1,118 @@
+@layer sales-controls,sales-ink-dark,sales-dark,sales-ink;
+@layer sales-dark{
+:root,:host,.site-component{--paint-10100d06:#eeeae206!important;--paint-10100d:#eeeae2!important;--paint-f5efe0:#191b1d!important;--paint-ebe2ce:#191b1d!important;--paint-dfd2b8:#191b1d!important;--paint-29333a:#eeeae2!important;--paint-b9482e:#ed947b!important;--paint-244d67:#a4c5ec!important;--paint-e2ad30:#b8b3aa!important;--paint-7cff6b:#7cff6b!important;--paint-625d50:#b8b3aa!important;--paint-d8cfba:#191b1d!important;--paint-eee5d2:#191b1d!important;--paint-d2c6ad:#191b1d!important;--paint-ffffff:#191b1d!important;--paint-a7ff9d:#191b1d!important;--paint-d35a3d:#b8b3aa!important;--paint-4ade80:#191b1d!important;--paint-a3ff97:#191b1d!important;--paint-000:#eeeae2!important;--paint-a2ff96:#191b1d!important;--paint-72501f:#b8b3aa!important;--paint-fff0d6:#191b1d!important;--paint-215331:#b8b3aa!important;--paint-dff5df:#191b1d!important;--paint-10100d99:#eeeae299!important;--paint-08210f:#eeeae2!important;--paint-3dc76e:#b8b3aa!important;--paint-edcbbd:#191b1d!important;--paint-cedfcf:#191b1d!important;--paint-cadbe5:#191b1d!important;--paint-d5cde8:#191b1d!important;--paint-fffaf0:#191b1d!important;--paint-0f1111:#eeeae2!important;--paint-151919:#eeeae2!important;--paint-1d2323:#eeeae2!important;--paint-121616:#eeeae2!important;--paint-2a3333:#eeeae2!important;--paint-ebf2ef:#191b1d!important;--paint-a1b0ab:#b8b3aa!important;--paint-123021:#eeeae2!important;--paint-101414:#eeeae2!important;--paint-0c0f0f:#eeeae2!important;--paint-0a0d0d:#eeeae2!important;--paint-111616:#eeeae2!important;--paint-d7ece0:#191b1d!important;--paint-0d1014:#eeeae2!important;--paint-141922:#eeeae2!important;--paint-1b2130:#eeeae2!important;--paint-111722:#eeeae2!important;--paint-293246:#eeeae2!important;--paint-ecf0fb:#191b1d!important;--paint-a4adc0:#b8b3aa!important;--paint-79b8ff:#b8b3aa!important;--paint-0b0f14:#eeeae2!important;--paint-0b1017:#eeeae2!important;--paint-dbe8ff:#191b1d!important;--paint-f3ecd9:#191b1d!important;--paint-fff:#191b1d!important;--paint-b9482e20:#ed947b20!important;--paint-10100d08:#eeeae208!important;--paint-b98454:#b8b3aa!important;--paint-f3eddb:#191b1d!important;--paint-629967:#b8b3aa!important;--paint-0002:#eeeae222!important;--paint-102d2766:#eeeae266!important;--paint-10100d16:#eeeae216!important;--paint-b9482e35:#ed947b35!important;--paint-b8af9c:#b8b3aa!important;--paint-080808:#eeeae2!important;--paint-f7f3e8:#191b1d!important;--paint-d7d1c0:#191b1d!important;--paint-cfc8b7:#191b1d!important;--paint-706d63:#b8b3aa!important;--paint-efeadc:#191b1d!important;--paint-d8d0bc:#191b1d!important;--paint-bfb6a2:#191b1d!important;--paint-4b473f:#b8b3aa!important;}
+:root, :host, .site-component, body.builder-light {
+  color-scheme: dark;
+  --fw-black:#10100d !important; --fw-ink:#eeeae2 !important; --fw-paper:#101112 !important;
+  --fw-panel:#191b1d !important; --fw-panel-strong:#25282b !important; --fw-steel:#b8b3aa !important;
+  --fw-rust:#ed947b !important; --fw-denim:#a4c5ec !important; --fw-gold:#e2ad30 !important; --fw-green:#7cff6b !important; --fw-muted:#b8b3aa !important;
+  --fw-border-width:1px !important; --fw-radius:0px !important; --fw-shadow:none !important; --fw-shadow-sm:none !important; --fw-shadow-lg:none !important; --fw-shadow-color:transparent !important;
+  --fw-texture:none !important; --hero-gradient:#101112 !important;
+  --bg:var(--fw-paper) !important; --bg2:var(--fw-panel) !important; --bg3:var(--fw-panel-strong) !important; --border:#777b7f !important;
+  --text:var(--fw-ink) !important; --text2:var(--fw-muted) !important; --accent:var(--fw-rust) !important; --accent2:var(--fw-denim) !important;
+  --rust:var(--fw-rust) !important; --green:var(--fw-green) !important; --red:#ff9a91 !important; --yellow:#e2ad30 !important;
+  --ink:var(--fw-ink) !important; --paper:var(--fw-paper) !important; --panel:var(--fw-panel) !important; --panel-strong:var(--fw-panel-strong) !important; --muted:var(--fw-muted) !important;
+  --radius:0px !important; --shadow:none !important; --shadow-sm:none !important; --shadow-color:transparent !important; --line:1px dashed var(--border) !important;
+  --fw-button-transition:background-color .15s, color .15s, border-color .15s !important;
+  --fw-card-transition:border-color .15s !important;
+}
+}
+@layer sales-dark {
+  *, *::before, *::after { box-shadow:none !important; text-shadow:none !important; }
+  html, body, .site-component { color-scheme:dark !important; }
+  body { background:#101112 !important; color:#eeeae2 !important; }
+  :is(a,button,input,textarea,select,summary,[tabindex]):focus-visible { outline:2px solid #7cff6b !important; outline-offset:4px !important; }
+  :is(.btn,.cta-button,.service-cta,.pricing-cta,.item-btn,.filter-btn,.copy-btn,.download-actions button,.guide-card a):hover,
+  :is(.feature-card,.pricing-card,.service-card,.item-card,.guide-card,.quick-link):hover,
+  .pricing-card.featured { transform:none !important; }
+  :is(.btn,.cta-button,.service-cta,.pricing-cta,.item-btn,.filter-btn,.copy-btn) { border-radius:0 !important; }
+  :is(.btn-primary,.btn-green,.cta-button.primary,.pricing-cta.primary,.item-btn:not(.secondary),.doc-card .btn-primary,.hero-actions .btn-primary,.guide-card a,.copy-btn) {
+    background:#7cff6b !important; color:#10100d !important; border:1px solid #7cff6b !important;
+  }
+  :is(.btn-primary,.btn-green,.cta-button.primary,.pricing-cta.primary,.item-btn:not(.secondary),.guide-card a,.copy-btn):hover { background:#b3ffa9 !important; color:#10100d !important; }
+  :is(.btn-secondary,.btn-ghost,.item-btn.secondary,.cta-button.secondary,.pricing-cta.secondary,.filter-btn) { background:#191b1d !important; color:#eeeae2 !important; border:1px solid #777b7f !important; }
+  :is(.btn-secondary,.btn-ghost,.item-btn.secondary,.cta-button.secondary,.pricing-cta.secondary,.filter-btn):hover { background:#25282b !important; color:#eeeae2 !important; border-color:#ed947b !important; }
+  :is(.filter-btn.active,.toggle-button.active) { background:#7cff6b !important; color:#10100d !important; }
+  :is(input,textarea,select) { background-color:#101112 !important; color:#eeeae2 !important; border:1px solid #777b7f !important; border-radius:0 !important; }
+  ::placeholder { color:#b8b3aa !important; opacity:1 !important; }
+  :is(input[type="checkbox"],input[type="radio"]) { accent-color:#7cff6b; }
+  :is(.feature-card,.pricing-card,.service-card,.process-step,.faq-item,.item-card,.info-section,.card,.doc-card,.hero-card,.mini-card,.guide-card,.quick-link,.hero-copy,.settings-section,.cta,.qr-panel,.panel) {
+    background:#191b1d !important; color:#eeeae2 !important; border:1px dashed #777b7f !important; border-radius:0 !important;
+  }
+  :is(.hero,.gear-hero) { background:#101112 !important; border-bottom:1px dashed #777b7f !important; }
+  .hero::after { background:none !important; }
+  .gear-hero::before,.gear-hero::after { background:#b9482e !important; opacity:.22 !important; }
+  .comparison-table th { background:#25282b !important; color:#eeeae2 !important; }
+  .site-component .header,.site-component .header::before,.site-component .header-nav { background:#101112 !important; color:#eeeae2 !important; box-shadow:none !important; }
+  /* Keep shared.css header geometry identical to functionalwebsites.com. */
+  .site-component .header { --fw-border-width:3px; }
+  .site-component .header::before { border-bottom:3px dashed #777b7f !important; }
+  .site-component .header .logo-mark svg { display:block !important; width:100% !important; height:100% !important; fill:#ed947b !important; }
+  .site-component .header .logo-globe { fill:#eeeae2 !important; }
+  .site-component .header .logo-gear { fill:#eeeae2 !important; }
+  .site-component .header .logo-text { color:#eeeae2 !important; }
+  .site-component .header .nav-links a {
+    background:transparent !important; color:#b8b3aa !important; border:3px dashed transparent !important;
+    transform:none !important;
+  }
+  .site-component .header .nav-links a:hover,.site-component .header .nav-links a[aria-current="page"] { background:#191b1d !important; color:#eeeae2 !important; border:3px dashed #ed947b !important; }
+  .site-component .header .btn-primary { background:#7cff6b !important; color:#10100d !important; border:3px solid #7cff6b !important; }
+  .site-component .header .menu-toggle { background:#191b1d !important; color:#eeeae2 !important; border:3px dashed #777b7f !important; transform:none !important; }
+  .site-component .header .menu-toggle-bar,.site-component .header .menu-toggle-bar::before,.site-component .header .menu-toggle-bar::after { background:currentColor !important; }
+  .site-component footer { background:#101112 !important; color:#eeeae2 !important; border-top:1px dashed #777b7f !important; }
+  .site-component .footer-section :is(h4,a,p) { color:#b8b3aa !important; }
+  .site-component .footer-section h4 { color:#ed947b !important; }
+  .site-component .footer-section a:hover { color:#7cff6b !important; }
+  @media(max-width:768px) {
+    .site-component .header-nav { border:3px dashed #777b7f !important; }
+  }
+}
+@layer sales-dark {
+ html,body,.site-component{background:#101112!important;color:#eeeae2!important;color-scheme:dark!important}
+ :is(h1,h2,h3,h4,h1 span,h2 span,h3 span,.logo-text,.ownership-lead,.home-kicker,.static-kicker,.services-kicker,.clone-eyebrow,.ink-footer-wordmark){color:#eeeae2!important}
+ :is(p,li,label,legend,.home-hero-note,.home-small,.comparison-footnote,.newsletter-note){color:#b8b3aa!important}
+ :is(.hero,.home-hero,.shop-board,.services-hero,.home-about,.home-contact,.quote-page,.blog-index-hero,.blog-index-inner,.static-hero,#web-design-services,#website-cloning,footer,.header,.header::before){background:#101112!important;background-image:none!important;color:#eeeae2!important}
+ :is(.home-hero,.home-about,.home-contact,.shop-board,.shop-board-bottom,.home-offer,.footer-bottom,.fw-appearance,.header::before){border-color:#777b7f!important;border-image:none!important;border-style:dashed!important}
+ .header::before{border-top:0!important;border-inline:0!important}
+ :is(.feature-card,.service-card,.pricing-card,.question-module,.section-intro-card,.static-note,.newsletter-panel,.clone-plan,.clone-card,.comparison-table-wrap,.blog-card,.doc-card,.tool-card,.quote-hero,.quote-machine,.quote-result,.quote-section,.card,.note-box,.faq-item,.clone-offer-price,.landing-demo,.pay-panel){background:#191b1d!important;color:#eeeae2!important;border:1px dashed #777b7f!important;border-image:none!important;border-radius:0!important}
+ :is(.btn,.service-cta,.pricing-cta,.nav-links>a,.footer-action-button,.fw-phone-button,.mobile-builder-link,.newsletter-fields button,.menu-toggle,.fw-appearance button){background-image:none!important;border-image:none!important;border-radius:0!important;background-color:#191b1d!important;color:#eeeae2!important;border:1px dashed #777b7f!important;transform:none!important;text-decoration:none!important;filter:none!important}
+ :is(.btn-primary,.service-cta,.newsletter-fields button,.pricing-cta.primary,.fw-phone-button,.fw-appearance button[aria-pressed=true]),.site-component .btn.btn-primary,.site-component .mobile-builder-link{background:#7cff6b!important;color:#101112!important;border:1px solid #7cff6b!important}
+ :is(.btn-primary,.service-cta,.newsletter-fields button,.pricing-cta.primary,.fw-phone-button,.fw-appearance button[aria-pressed=true]):hover,.site-component .btn.btn-primary:hover,.site-component .mobile-builder-link:hover{background:#b3ffa9!important;color:#101112!important}
+ :is(.btn-secondary,.nav-links>a,.fw-appearance button):hover{background:#25282b!important;color:#eeeae2!important;border-style:dashed!important;border-color:#ed947b!important}
+ :is(input,textarea,select){background:#101112!important;color:#eeeae2!important;border:1px dashed #777b7f!important;border-image:none!important}
+ ::placeholder{color:#b8b3aa!important}
+ :is(input[type=checkbox],input[type=radio],input[type=range]){accent-color:#7cff6b}
+ .comparison-table th{background:#25282b!important;color:#eeeae2!important}.comparison-table td{background:#191b1d!important;color:#eeeae2!important}
+ .home-offer-action strong,.price,.service-price,.home-text-link{color:#ed947b!important}
+ pre,code{background:#191b1d!important;color:#eeeae2!important}
+ .ink-logo,.ink-wordmark{filter:grayscale(1) invert(1)!important;mix-blend-mode:screen!important}
+ .menu-toggle-bar,.menu-toggle-bar::before,.menu-toggle-bar::after{background:#eeeae2!important}
+ .header-nav{background:#101112!important}
+ .fw-business-status{background:#25282b!important;color:#eeeae2!important}
+ :is(.features-title,.comparison h2,.services-title){background:#191b1d!important;color:#ed947b!important;border:1px dashed #777b7f!important;border-image:none!important}
+ :is(.hero,.gear-hero)::before,:is(.hero,.gear-hero)::after{background:none!important;opacity:0!important}
+ .fw-appearance button:focus-visible{outline:2px solid #7cff6b!important;outline-offset:4px!important}
+}
+
+@layer sales-dark {
+ .site-component[data-site-style=ink] .header .logo-mark>svg{display:none!important}
+ .site-component[data-site-style=ink] .logo-mark{background:transparent!important;filter:none!important}
+ :is(.home-offer,.shop-board-bottom,.footer-bottom,.fw-appearance){border:0!important;border-top:1px dashed #777b7f!important}
+ :is(.home-about,.home-contact){border:0!important;border-block:1px dashed #777b7f!important}
+ .home-hero{border:0!important;border-bottom:1px dashed #777b7f!important}
+ @media(min-width:769px){.fw-appearance{border:0!important}}
+}
+
+@layer sales-dark {
+ /* Dividers retain only their intended edge, never an unpadded full box. */
+ :is(.services-hero,#web-design-services,#website-cloning,.service-features li,.quote-machine-header){border:0!important;border-bottom:1px dashed #777b7f!important;border-image:none!important}
+ .service-features li:last-child{border-bottom:0!important}
+ :is(.clone-offer-savings>div,.clone-note,.clone-explainer){border:0!important;border-top:1px dashed #777b7f!important;border-image:none!important}
+ .service-features li{padding-block:10px}
+ .clone-offer-savings>div{padding-block:16px}
+ .section-intro{border:1px dashed #777b7f!important;border-image:none!important;background:#191b1d!important;color:#eeeae2!important}
+}
+@layer sales-dark {
+ .shop-board{border:1px dashed #777b7f!important;border-image:none!important}
+ .site-component[data-site-style=ink] .logo-mark{background:#101112!important;isolation:isolate}
+}

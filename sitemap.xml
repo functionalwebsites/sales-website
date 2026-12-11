@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://functionalwebsites.com/</loc>
-    <lastmod>2026-05-06</lastmod>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://functionalwebsites.com/pricing/</loc>
@@ -60,4 +60,5 @@
   <url><loc>https://functionalwebsites.com/services/website-templates-for-freelancers/</loc></url>
   <url><loc>https://functionalwebsites.com/huntington-beach-web-design/</loc><lastmod>2026-09-30</lastmod></url>
   <url><loc>https://functionalwebsites.com/services/300-website-clone/</loc></url>
+  <url><loc>https://functionalwebsites.com/static-websites/</loc><lastmod>2026-11-30</lastmod></url>
 </urlset>

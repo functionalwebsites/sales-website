@@ -9,37 +9,37 @@
 
 :root {
   color-scheme: only light;
-      --fw-black: #10100d;
-      --fw-ink: #10100d;
-      --fw-paper: #f5efe0;
-      --fw-panel: #ebe2ce;
-      --fw-panel-strong: #dfd2b8;
-      --fw-muted: #625d50;
-      --fw-rust: #b9482e;
-      --fw-green: #7cff6b;
+      --fw-black: var(--paint-10100d,#10100d);
+      --fw-ink: var(--paint-10100d,#10100d);
+      --fw-paper: var(--paint-f5efe0,#f5efe0);
+      --fw-panel: var(--paint-ebe2ce,#ebe2ce);
+      --fw-panel-strong: var(--paint-dfd2b8,#dfd2b8);
+      --fw-muted: var(--paint-625d50,#625d50);
+      --fw-rust: var(--paint-b9482e,#b9482e);
+      --fw-green: var(--paint-7cff6b,#7cff6b);
       --fw-border-width: 3px;
       --fw-radius: 4px;
-      --fw-shadow-color: #10100d;
-      --fw-shadow: 8px 8px 0 #10100d;
-      --fw-shadow-sm: 4px 4px 0 #10100d;
+      --fw-shadow-color: var(--paint-10100d,#10100d);
+      --fw-shadow: 8px 8px 0 var(--paint-10100d,#10100d);
+      --fw-shadow-sm: 4px 4px 0 var(--paint-10100d,#10100d);
       --fw-button-transition: transform 0.22s ease, box-shadow 0.22s ease, background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
       --fw-card-transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease, border-color 0.3s ease;
       --fw-texture:
         radial-gradient(circle at 11% 14%, rgba(36, 77, 103, 0.16), transparent 19rem),
         radial-gradient(circle at 88% 10%, rgba(185, 72, 46, 0.18), transparent 20rem),
         repeating-linear-gradient(0deg, rgba(16, 16, 13, 0.035) 0 1px, transparent 1px 7px),
-        linear-gradient(180deg, #d8cfba 0%, #eee5d2 42%, #d2c6ad 100%);
-      --bg: var(--fw-paper, #f5efe0) !important;
-      --bg2: var(--fw-panel, #ebe2ce) !important;
-      --bg3: var(--fw-panel-strong, #dfd2b8) !important;
-      --panel: var(--fw-panel, #ebe2ce) !important;
-      --border: var(--fw-ink, #10100d) !important;
-      --text: var(--fw-ink, #10100d) !important;
-      --text2: var(--fw-muted, #625d50) !important;
-      --green: var(--fw-green, #7cff6b) !important;
-      --green-dark: var(--fw-denim, #244d67) !important;
+        linear-gradient(180deg, var(--paint-d8cfba,#d8cfba) 0%, var(--paint-eee5d2,#eee5d2) 42%, var(--paint-d2c6ad,#d2c6ad) 100%);
+      --bg: var(--fw-paper, var(--paint-f5efe0,#f5efe0)) !important;
+      --bg2: var(--fw-panel, var(--paint-ebe2ce,#ebe2ce)) !important;
+      --bg3: var(--fw-panel-strong, var(--paint-dfd2b8,#dfd2b8)) !important;
+      --panel: var(--fw-panel, var(--paint-ebe2ce,#ebe2ce)) !important;
+      --border: var(--fw-ink, var(--paint-10100d,#10100d)) !important;
+      --text: var(--fw-ink, var(--paint-10100d,#10100d)) !important;
+      --text2: var(--fw-muted, var(--paint-625d50,#625d50)) !important;
+      --green: var(--fw-green, var(--paint-7cff6b,#7cff6b)) !important;
+      --green-dark: var(--fw-denim, var(--paint-244d67,#244d67)) !important;
       --radius: var(--fw-radius, 4px) !important;
-      --shadow: var(--fw-shadow, 8px 8px 0 #10100d) !important;
+      --shadow: var(--fw-shadow, 8px 8px 0 var(--paint-10100d,#10100d)) !important;
     }
 
     * {
@@ -61,7 +61,7 @@
 
     ::selection {
       background: var(--fw-rust);
-      color: #ffffff;
+      color: var(--paint-ffffff,#ffffff);
     }
 
     header {
@@ -213,7 +213,7 @@
 
     .btn-primary {
       background: var(--green);
-      color: #08210f;
+      color: var(--paint-08210f,#08210f);
       border-color: transparent;
     }
 
@@ -387,20 +387,20 @@ body {
 .btn {
   border: 1px solid var(--fw-ink, var(--border)) !important;
   border-radius: var(--fw-radius, 4px) !important;
-  box-shadow: var(--fw-shadow-sm, 4px 4px 0 #10100d) !important;
+  box-shadow: var(--fw-shadow-sm, 4px 4px 0 var(--paint-10100d,#10100d)) !important;
   transition: var(--fw-button-transition, transform 0.22s ease, box-shadow 0.22s ease, background-color 0.18s ease, border-color 0.18s ease) !important;
   text-transform: uppercase;
 }
 
 .btn:hover {
   transform: translate(2px, 2px) !important;
-  box-shadow: 2px 2px 0 var(--fw-shadow-color, #10100d) !important;
+  box-shadow: 2px 2px 0 var(--fw-shadow-color, var(--paint-10100d,#10100d)) !important;
 }
 
 .btn-primary,
 .copy-btn {
   background: var(--fw-green, var(--green)) !important;
-  color: var(--fw-black, #10100d) !important;
+  color: var(--fw-black, var(--paint-10100d,#10100d)) !important;
   border-width: var(--fw-border-width, 3px) !important;
 }
 

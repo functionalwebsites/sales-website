@@ -17,7 +17,7 @@
 .landing-lead { color: var(--text2); font-size: 16px; line-height: 1.8; margin-bottom: 26px; }
 .landing-main .btn { display: inline-flex; justify-content: space-between; gap: 24px; padding: 16px 20px; white-space: normal; text-align: left; }
 .hero-footnote { font-size: 11px; color: var(--text2); margin-top: 16px; line-height: 1.7; }
-.landing-art { min-width: 0; margin: 0; padding: 18px; background: repeating-linear-gradient(0deg,transparent 0 7px,#10100d06 7px 8px),var(--fw-panel); border: 3px solid var(--fw-ink); border-radius: var(--fw-radius); box-shadow: var(--fw-shadow); }
+.landing-art { min-width: 0; margin: 0; padding: 18px; background: repeating-linear-gradient(0deg,transparent 0 7px,var(--paint-10100d06,#10100d06) 7px 8px),var(--fw-panel); border: 3px solid var(--fw-ink); border-radius: var(--fw-radius); box-shadow: var(--fw-shadow); }
 .art-topline,.landing-art figcaption { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 10px; font-weight: 700; letter-spacing: .05em; }
 .art-topline { border-bottom: 2px solid var(--fw-ink); padding-bottom: 14px; }
 .landing-art svg { width: 100%; height: auto; display: block; overflow: visible; margin: 14px 0; }
@@ -69,7 +69,7 @@
 .process-grid li { border-top: 3px solid var(--fw-ink); padding-top: 20px; }
 .landing-step-number { display: block; color: var(--fw-rust); font-size: 12px; font-weight: 700; margin-bottom: 20px; }
 .landing-section .estimate-note { margin-top: 32px; font-size: 11px; max-width: 900px; }
-.landing-close { margin-top: 80px; padding: 44px; border: 3px solid var(--fw-ink); border-radius: var(--fw-radius); box-shadow: var(--fw-shadow); background: repeating-linear-gradient(0deg,transparent 0 7px,#10100d06 7px 8px),var(--fw-panel); }
+.landing-close { margin-top: 80px; padding: 44px; border: 3px solid var(--fw-ink); border-radius: var(--fw-radius); box-shadow: var(--fw-shadow); background: repeating-linear-gradient(0deg,transparent 0 7px,var(--paint-10100d06,#10100d06) 7px 8px),var(--fw-panel); }
 .landing-close h2 { max-width: 700px; }
 .landing-close > p:not(.section-number) { max-width: 650px; color: var(--text2); line-height: 1.8; font-size: 15px; margin-bottom: 24px; }
 @media(max-width: 960px) { .landing-hero { gap: 28px; } .landing-art { padding: 12px; } .art-topline,.landing-art figcaption { font-size: 8px; } .landing-delivery { gap: 32px; } }

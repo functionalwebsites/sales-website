@@ -25,18 +25,18 @@
 :root {
   color-scheme: only light;
   --fw-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
-  --fw-black: #10100d;
-  --fw-shadow-color: #10100d;
-  --fw-ink: #10100d;
-  --fw-paper: #f5efe0;
-  --fw-panel: #ebe2ce;
-  --fw-panel-strong: #dfd2b8;
-  --fw-steel: #29333a;
-  --fw-rust: #b9482e;
-  --fw-denim: #244d67;
-  --fw-gold: #e2ad30;
-  --fw-green: #7cff6b;
-  --fw-muted: #625d50;
+  --fw-black: var(--paint-10100d,#10100d);
+  --fw-shadow-color: var(--paint-10100d,#10100d);
+  --fw-ink: var(--paint-10100d,#10100d);
+  --fw-paper: var(--paint-f5efe0,#f5efe0);
+  --fw-panel: var(--paint-ebe2ce,#ebe2ce);
+  --fw-panel-strong: var(--paint-dfd2b8,#dfd2b8);
+  --fw-steel: var(--paint-29333a,#29333a);
+  --fw-rust: var(--paint-b9482e,#b9482e);
+  --fw-denim: var(--paint-244d67,#244d67);
+  --fw-gold: var(--paint-e2ad30,#e2ad30);
+  --fw-green: var(--paint-7cff6b,#7cff6b);
+  --fw-muted: var(--paint-625d50,#625d50);
   --fw-border-width: 3px;
   --fw-radius: 4px;
   --fw-shadow: 8px 8px 0 var(--fw-shadow-color);
@@ -48,7 +48,7 @@
     radial-gradient(circle at 11% 14%, rgba(36, 77, 103, 0.16), transparent 19rem),
     radial-gradient(circle at 88% 10%, rgba(185, 72, 46, 0.18), transparent 20rem),
     repeating-linear-gradient(0deg, rgba(16, 16, 13, 0.035) 0 1px, transparent 1px 7px),
-    linear-gradient(180deg, #d8cfba 0%, #eee5d2 42%, #d2c6ad 100%);
+    linear-gradient(180deg, var(--paint-d8cfba,#d8cfba) 0%, var(--paint-eee5d2,#eee5d2) 42%, var(--paint-d2c6ad,#d2c6ad) 100%);
   --bg: var(--fw-paper);
   --bg2: var(--fw-panel);
   --bg3: var(--fw-panel-strong);
@@ -64,7 +64,7 @@
     radial-gradient(circle at 12% 16%, rgba(36, 77, 103, 0.18), transparent 24rem),
     radial-gradient(circle at 88% 12%, rgba(185, 72, 46, 0.18), transparent 21rem),
     repeating-linear-gradient(-12deg, rgba(16, 16, 13, 0.06) 0 2px, transparent 2px 18px),
-    #d8cfba;
+    var(--paint-d8cfba,#d8cfba);
 }
 
 * {
@@ -100,7 +100,7 @@ button {
 
 ::selection {
   background: var(--fw-rust);
-  color: #ffffff;
+  color: var(--paint-ffffff,#ffffff);
 }
 
 .header {
@@ -405,7 +405,7 @@ button {
 }
 
 .btn-primary:hover {
-  background: #a7ff9d;
+  background: var(--paint-a7ff9d,#a7ff9d);
   transform: translate(2px, 2px);
   box-shadow: 2px 2px 0 var(--fw-shadow-color);
 }
@@ -552,8 +552,8 @@ footer {
 
 .footer-section a.footer-pay-button:hover,
 .site-component .footer-section a.footer-pay-button:hover {
-  background: #d35a3d;
-  color: #ffffff !important;
+  background: var(--paint-d35a3d,#d35a3d);
+  color: var(--paint-ffffff,#ffffff) !important;
   transform: translate(2px, 2px);
   box-shadow: 2px 2px 0 var(--fw-shadow-color);
 }
@@ -952,7 +952,7 @@ select:hover {
 }
 
 .marketplace-token-input {
-  background: #f5efe0 !important;
+  background: var(--paint-f5efe0,#f5efe0) !important;
   color: var(--fw-black) !important;
   border-color: var(--fw-black) !important;
   box-shadow:
@@ -984,8 +984,8 @@ pre code {
 }
 
 :not(.btn-primary):not(.btn-primary *):not(.btn-green):not(.btn-green *)[style*="var(--green)"],
-:not(.btn-primary):not(.btn-primary *):not(.btn-green):not(.btn-green *)[style*="#4ade80"],
-:not(.btn-primary):not(.btn-primary *):not(.btn-green):not(.btn-green *)[style*="#7cff6b"] {
+:not(.btn-primary):not(.btn-primary *):not(.btn-green):not(.btn-green *)[style*="var(--paint-4ade80,#4ade80)"],
+:not(.btn-primary):not(.btn-primary *):not(.btn-green):not(.btn-green *)[style*="var(--paint-7cff6b,#7cff6b)"] {
   color: var(--fw-rust) !important;
   border-color: var(--fw-ink) !important;
 }
@@ -1325,7 +1325,7 @@ pre code {
 .site-component .nav-actions .btn-primary:hover,
 .build-shortcut:hover,
 .site-component .build-shortcut:hover {
-  background: #a7ff9d !important;
+  background: var(--paint-a7ff9d,#a7ff9d) !important;
   color: var(--fw-black) !important;
 }
 
@@ -1464,11 +1464,11 @@ pre code {
 .newsletter-form { min-width: 0; margin: 0; }
 .newsletter-form label { display: block; margin-bottom: 8px; font-size: 16px; font-weight: 700; }
 .newsletter-fields { display: flex; flex-wrap: wrap; gap: 10px; }
-.newsletter-fields input { flex: 1 1 180px; min-width: 0; width: 100%; padding: 12px; min-height: 48px; border: 2px solid #10100d; border-radius: 4px; background: #f5efe0; color: #10100d; font: inherit; font-size: 16px; }
-.newsletter-fields button { flex: 0 0 auto; min-height: 48px; padding: 12px 18px; border: 2px solid #10100d; border-radius: 4px; background: #7cff6b; color: #10100d; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 3px 3px 0 #10100d; }
-.newsletter-fields button:hover { background: #a3ff97; }
+.newsletter-fields input { flex: 1 1 180px; min-width: 0; width: 100%; padding: 12px; min-height: 48px; border: 2px solid var(--paint-10100d,#10100d); border-radius: 4px; background: var(--paint-f5efe0,#f5efe0); color: var(--paint-10100d,#10100d); font: inherit; font-size: 16px; }
+.newsletter-fields button { flex: 0 0 auto; min-height: 48px; padding: 12px 18px; border: 2px solid var(--paint-10100d,#10100d); border-radius: 4px; background: var(--paint-7cff6b,#7cff6b); color: var(--paint-10100d,#10100d); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 3px 3px 0 var(--paint-10100d,#10100d); }
+.newsletter-fields button:hover { background: var(--paint-a3ff97,#a3ff97); }
 .newsletter-fields button:disabled { cursor: wait; opacity: .7; }
-.newsletter-fields :focus-visible { outline: 3px solid #244d67; outline-offset: 4px; }
+.newsletter-fields :focus-visible { outline: 3px solid var(--paint-244d67,#244d67); outline-offset: 4px; }
 .newsletter-note { margin: 14px 0 0; font-size: 14px; line-height: 1.6; }
 .newsletter-status { margin: 12px 0 0; font-size: 16px; line-height: 1.6; }
 .newsletter-status:empty { margin: 0; }

@@ -74,7 +74,7 @@
 
     .toggle-button.active {
       background: var(--green);
-      color: #000;
+      color: var(--paint-000,#000);
       border-color: var(--green);
     }
 
@@ -115,7 +115,7 @@
       top: -12px;
       left: 20px;
       background: var(--green);
-      color: #000;
+      color: var(--paint-000,#000);
       padding: 4px 12px;
       border-radius: 20px;
       font-size: 12px;
@@ -214,11 +214,11 @@
 
     .pricing-cta.primary {
       background: var(--green);
-      color: #000;
+      color: var(--paint-000,#000);
     }
 
     .pricing-cta.primary:hover {
-      background: #3dc76e;
+      background: var(--paint-3dc76e,#3dc76e);
       transform: translateY(-2px);
     }
 
@@ -339,6 +339,8 @@
     .faq-item summary:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
   </style>
   <script src="/stripe-checkout.js" defer></script>
+<link rel="stylesheet" href="/styles/appearance.css">
+<script src="/components/appearance.js"></script>
 </head>
 <body class="pricing-page">
   <div id="header-placeholder"></div>

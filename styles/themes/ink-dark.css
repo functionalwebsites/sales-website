@@ -1,0 +1,23 @@
+@layer sales-controls,sales-ink-dark,sales-dark,sales-ink;
+@layer sales-ink-dark {
+ /* Dark is a palette change; Ink keeps its hand-drawn shapes. */
+ :root,:host,.site-component{--ink-frame:url('/styles/themes/assets/frame-light.svg')}
+ :is(.feature-card,.pricing-card,.service-card,.process-step,.faq-item,.item-card,.info-section,.card,.doc-card,.hero-card,.mini-card,.guide-card,.quick-link,.hero-copy,.settings-section,.cta,.qr-panel,.panel,.question-module,.section-intro-card,.section-intro,.static-note,.newsletter-panel,.clone-plan,.clone-card,.comparison-table-wrap,.blog-card,.tool-card,.quote-hero,.quote-machine,.quote-result,.quote-section,.note-box,.clone-offer-price,.landing-demo,.pay-panel,.shop-board,.features-title,.comparison h2,.services-title){
+  border:5px solid #eeeae2!important;border-image:var(--ink-frame) 14 / 1.5 / 1px stretch!important;
+ }
+ :is(.btn,.cta-button,.service-cta,.pricing-cta,.item-btn,.filter-btn,.copy-btn,.nav-links>a,.footer-action-button,.fw-phone-button,.mobile-builder-link,.newsletter-fields button,.menu-toggle,input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select),
+ .site-component .header .nav-links a,.site-component .header .nav-links a:hover,.site-component .header .nav-links a[aria-current=page],.site-component .header .menu-toggle{
+  border:5px solid #eeeae2!important;border-image:var(--ink-frame) 14 / 1.5 / 1px stretch!important;
+ }
+ :is(.btn-primary,.btn-green,.cta-button.primary,.service-cta,.pricing-cta.primary,.copy-btn,.newsletter-fields button,.fw-phone-button,.footer-pay-button),.site-component .btn.btn-primary,.site-component .mobile-builder-link,
+ :is(.btn-primary,.btn-green,.cta-button.primary,.service-cta,.pricing-cta.primary,.copy-btn,.newsletter-fields button,.fw-phone-button,.footer-pay-button):hover,.site-component .btn.btn-primary:hover,.site-component .mobile-builder-link:hover{
+  background:transparent url('/styles/themes/assets/button-light.svg') center/100% 100% no-repeat!important;color:#101112!important;border:5px solid transparent!important;border-image:none!important;
+ }
+ :is(.hero,.services-hero,.home-hero,#web-design-services,#website-cloning,.header::before,.service-features li,.quote-machine-header){border:0!important;border-bottom:3px solid #eeeae2!important;border-image:var(--ink-frame) 14 / 1.5 / 1px stretch!important}
+ .service-features li:last-child{border:0!important;border-image:none!important}
+ :is(.shop-board-bottom,.home-offer,.footer-bottom,footer,.clone-offer-savings>div,.clone-note,.clone-explainer){border:0!important;border-top:3px solid #eeeae2!important;border-image:var(--ink-frame) 14 / 1.5 / 1px stretch!important}
+ :is(.home-about,.home-contact){border:0!important;border-block:3px solid #eeeae2!important;border-image:var(--ink-frame) 14 / 1.5 / 1px stretch!important}
+ .site-component footer,.site-component .header::before{border-image:var(--ink-frame) 14 / 1.5 / 1px stretch!important;border-color:#eeeae2!important;border-style:solid!important;border-inline-width:0!important}
+ :is(a,button,input,textarea,select,summary,[tabindex]):focus-visible{outline:2px solid #eeeae2!important;outline-offset:4px!important}
+ @media(max-width:768px){.site-component .header-nav{border:3px solid #eeeae2!important;border-image:var(--ink-frame) 14 / 1.5 / 1px stretch!important}}
+}

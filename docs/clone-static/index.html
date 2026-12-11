@@ -17,6 +17,8 @@
   <title>Clone a Website to Static HTML — Functional Websites</title>
   <link rel="stylesheet" href="/components/hero-gear.css">
   <link rel="stylesheet" href="/styles/docs.css">
+<link rel="stylesheet" href="/styles/appearance.css">
+<script src="/components/appearance.js"></script>
 </head>
 <body>
   <div id="header-placeholder"></div>
@@ -80,11 +82,11 @@
       <article class="doc-card">
         <h2>Option 2: Terminal Clone with wget</h2>
         <p><code>wget</code> can mirror public static pages and rewrite links so the copy works locally. On macOS, install it with Homebrew if you do not already have it:</p>
-        <div style="background: #0a0d0d; border: 1px solid #2a3333; border-radius: 12px; padding: 16px; margin-top: 12px; overflow-x: auto; font-family: monospace; font-size: 13px; color: #f3ecd9;">
+        <div style="background: var(--paint-0a0d0d,#0a0d0d); border: 1px solid var(--paint-2a3333,#2a3333); border-radius: 12px; padding: 16px; margin-top: 12px; overflow-x: auto; font-family: monospace; font-size: 13px; color: var(--paint-f3ecd9,#f3ecd9);">
 brew install wget
         </div>
         <p style="margin-top: 16px;">Then run:</p>
-        <div style="background: #0a0d0d; border: 1px solid #2a3333; border-radius: 12px; padding: 16px; margin-top: 12px; overflow-x: auto; font-family: monospace; font-size: 13px; color: #f3ecd9;">
+        <div style="background: var(--paint-0a0d0d,#0a0d0d); border: 1px solid var(--paint-2a3333,#2a3333); border-radius: 12px; padding: 16px; margin-top: 12px; overflow-x: auto; font-family: monospace; font-size: 13px; color: var(--paint-f3ecd9,#f3ecd9);">
 wget --mirror --convert-links --adjust-extension --page-requisites --no-parent https://example.com/
         </div>
         <ul style="margin-top: 18px;">
@@ -99,7 +101,7 @@ wget --mirror --convert-links --adjust-extension --page-requisites --no-parent h
       <article class="doc-card">
         <h2>Option 3: Terminal Clone with httrack</h2>
         <p><code>httrack</code> is another free website copier. It is often easier for multi-page static sites.</p>
-        <div style="background: #0a0d0d; border: 1px solid #2a3333; border-radius: 12px; padding: 16px; margin-top: 12px; overflow-x: auto; font-family: monospace; font-size: 13px; color: #f3ecd9;">
+        <div style="background: var(--paint-0a0d0d,#0a0d0d); border: 1px solid var(--paint-2a3333,#2a3333); border-radius: 12px; padding: 16px; margin-top: 12px; overflow-x: auto; font-family: monospace; font-size: 13px; color: var(--paint-f3ecd9,#f3ecd9);">
 brew install httrack<br>
 mkdir cloned-site<br>
 httrack https://example.com/ -O cloned-site
@@ -123,7 +125,7 @@ httrack https://example.com/ -O cloned-site
       <article class="doc-card">
         <h2>Test Locally</h2>
         <p>Opening <code>index.html</code> directly can work, but a tiny local server catches path problems before deploy. If you have Python installed, run this from the site folder:</p>
-        <div style="background: #0a0d0d; border: 1px solid #2a3333; border-radius: 12px; padding: 16px; margin-top: 12px; overflow-x: auto; font-family: monospace; font-size: 13px; color: #f3ecd9;">
+        <div style="background: var(--paint-0a0d0d,#0a0d0d); border: 1px solid var(--paint-2a3333,#2a3333); border-radius: 12px; padding: 16px; margin-top: 12px; overflow-x: auto; font-family: monospace; font-size: 13px; color: var(--paint-f3ecd9,#f3ecd9);">
 python3 -m http.server 8080
         </div>
         <p style="margin-top: 16px;">Then open <code>http://localhost:8080</code>. Click through the site, resize the browser, and check the console for missing files.</p>
