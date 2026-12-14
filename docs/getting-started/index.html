@@ -4,7 +4,7 @@
 <meta name="color-scheme" content="only light">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Learn the fundamentals of the Functional Websites Site Builder - from creating pages to exporting your site.">
+  <meta name="description" content="Set up a website with a live preview, edit pages and blocks, import existing work, and export or deploy your site.">
   <link rel="apple-touch-icon" sizes="180x180" href="/img/favicon/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon/favicon-16x16.png">
@@ -27,8 +27,8 @@
     <section class="hero gear-hero">
       <div class="hero-copy">
         <div class="eyebrow">Getting Started</div>
-        <h1>Learn the Site Builder Basics</h1>
-        <p>Create pages, add blocks, style with properties, and export your site as pure HTML. Everything you need to know to start building.</p>
+        <h1>Start a Website in the Builder</h1>
+        <p>Choose a starting point, shape its pages and brand in a live preview, then continue editing and publish or export your site.</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="https://build.functionalwebsites.com/">Open the Builder</a>
           <a class="btn btn-secondary" href="https://docs.functionalwebsites.com/">View All Docs</a>
@@ -37,45 +37,42 @@
       <aside class="hero-card">
         <strong>What you'll learn</strong>
         <ul>
-          <li>The editor interface and toolbar</li>
-          <li>Creating and managing pages</li>
-          <li>Adding and customizing blocks</li>
-          <li>Page settings and properties</li>
-          <li>How to save and export</li>
-          <li>Key concepts for static sites</li>
+          <li>Set up a guided starter or choose a template</li>
+          <li>Preview pages on desktop and phone</li>
+          <li>Import a builder ZIP or a GitHub site</li>
+          <li>Edit pages, blocks, and site settings</li>
+          <li>Back up, export, and deploy your work</li>
         </ul>
       </aside>
     </section>
 
     <section class="section">
       <article class="doc-card">
-        <h2>The Editor Interface</h2>
-        <p>When you open a project, you'll see three main areas:</p>
-        <div class="mini-grid">
-          <div class="mini-card">
-            <strong>Canvas</strong>
-            <p>Center of the screen. Drag blocks here to build your page.</p>
-          </div>
-          <div class="mini-card">
-            <strong>Properties Panel</strong>
-            <p>Right side. Style and configure the selected block.</p>
-          </div>
-          <div class="mini-card">
-            <strong>Pages List</strong>
-            <p>Left sidebar. Manage all pages in your project.</p>
-          </div>
-        </div>
+        <h2>Choose a Starting Point</h2>
+        <p>Select <strong>Create New Website</strong> on the dashboard to open setup. The preview updates as you change the options.</p>
+        <ul>
+          <li><strong>Guided Starter:</strong> Choose a site purpose and writing tone, then add a call-to-action and location or audience. It creates a set of editable pages suited to that purpose.</li>
+          <li><strong>Built-in templates:</strong> Start from a landing page, blog/article, portfolio, or documentation layout.</li>
+          <li><strong>Custom Website Templates:</strong> Use a template installed in your Custom Library.</li>
+          <li><strong>Empty site:</strong> Start with one blank page and your brand settings.</li>
+        </ul>
+        <p style="margin-top: 18px;">Add a site name, optional brand name, description, author, and logo. The logo can also become the browser tab icon. Set accent, page, section, and text colors; the setup screen reports when text contrast may be hard to read.</p>
+        <p style="margin-top: 18px;">Choose a page from the preview menu and switch between desktop and phone widths. The preview is for layout; use the editor to interact with and finish the site.</p>
       </article>
 
       <article class="doc-card">
-        <h3>The Toolbar (Top)</h3>
+        <h2>Bring In Existing Work</h2>
+        <p>The dashboard has two import paths:</p>
         <ul>
-          <li><strong>File:</strong> Create, save, export, or manage your project.</li>
-          <li><strong>Edit:</strong> Undo, redo, cut, copy, paste, and select all.</li>
-          <li><strong>View:</strong> Toggle panels, zoom, and responsive preview.</li>
-          <li><strong>Blocks:</strong> Browse built-in and custom blocks.</li>
-          <li><strong>Custom Library:</strong> Import custom blocks and templates.</li>
+          <li><strong>Upload Existing Site:</strong> Upload a ZIP exported from this builder to restore its editable project data. Keep the ZIP intact. A regular hosting ZIP without the builder manifest is not a project backup.</li>
+          <li><strong>Import from GitHub:</strong> Import a repository containing static HTML pages. The builder converts page content into editable text blocks; expect to review and refine the result, since this is not a pixel-perfect reconstruction of the original source.</li>
         </ul>
+      </article>
+
+      <article class="doc-card">
+        <h2>The Editor</h2>
+        <p>After creating or importing a project, select a page to edit it. The canvas shows the page, the Pages list switches between pages, and the properties area configures the selected block. Use the Blocks panel to add sections, then edit their text, images, links, colors, spacing, and other available properties.</p>
+        <p style="margin-top: 18px;">Use the Custom Library for installed or imported block packs and website templates. Custom Library items are separate from the built-in block catalog.</p>
       </article>
 
       <article class="doc-card">
@@ -135,21 +132,18 @@
         <ul>
           <li><strong>SEO Title:</strong> Browser tab title and search engine display.</li>
           <li><strong>Meta Description:</strong> Summary shown in search results.</li>
-          <li><strong>Page Settings:</strong> Custom CSS, scripts, or other metadata.</li>
-          <li><strong>Custom Domain:</strong> After export, this page's slug is its URL.</li>
+          <li><strong>Page Settings:</strong> Edit page-specific metadata and supported custom code fields.</li>
         </ul>
       </article>
 
       <article class="doc-card">
         <h2>Saving and Exporting</h2>
-        <p>You can save your work in the browser, export your site as HTML files for free, or use Pro for direct deployment from inside the builder.</p>
+        <p>Projects are saved in this browser. Download ZIP regularly to keep a portable backup. ZIP export is free; direct deployment from the builder requires Pro.</p>
         <ol>
           <li><strong>Save:</strong> Stores the project in this browser's storage.</li>
-          <li><strong>Download ZIP:</strong> Downloads a ZIP with all HTML, CSS, JS, images, and builder project data.</li>
-          <li><strong>Backup and Restore:</strong> Keep the ZIP intact. If browser storage is cleared, choose Upload Existing Site from the builder dashboard and upload the ZIP.</li>
-          <li><strong>Transfer Browsers:</strong> Download the ZIP in one browser and upload it in another browser to keep editing there.</li>
-          <li><strong>Deploy from Builder:</strong> The Deploy feature publishes directly to supported hosts and requires Pro.</li>
-          <li>Extract the ZIP and you have a complete static site ready to deploy anywhere.</li>
+          <li><strong>Download ZIP:</strong> Exports the site files and includes builder project data for restoring the editable project.</li>
+          <li><strong>Restore or transfer:</strong> Keep the ZIP intact, then choose Upload Existing Site from the dashboard in this or another browser.</li>
+          <li><strong>Deploy:</strong> Pro can publish directly to GitHub Pages or Cloudflare Pages. You can also extract the site files and upload them to another static host.</li>
         </ol>
       </article>
 
@@ -160,7 +154,8 @@
           <li><strong>Static HTML:</strong> Your site is pure HTML/CSS/JS. No server needed. Fast and secure.</li>
           <li><strong>Responsive Design:</strong> The builder creates mobile-friendly sites by default.</li>
           <li><strong>Portable:</strong> Export once, deploy anywhere. You own your files.</li>
-          <li><strong>Blocks Over Pages:</strong> Reuse blocks across multiple pages to save time.</li>
+          <li><strong>Accessible content:</strong> Add meaningful alt text to informative images, use clear link labels, and check text contrast and phone layouts before publishing.</li>
+          <li><strong>Blocks:</strong> Reuse sections and saved templates to build pages consistently.</li>
           <li><strong>No Lock-in:</strong> Export your site anytime. It's yours to keep.</li>
         </ul>
       </article>
@@ -168,11 +163,10 @@
       <article class="doc-card">
         <h2>Next Steps</h2>
         <ul>
-          <li><strong>Build a Page:</strong> Open the builder and drag a few blocks onto a blank page.</li>
-          <li><strong>Explore Blocks:</strong> Try different built-in blocks to see what's available.</li>
-          <li><strong>Customize:</strong> Click a block and tweak text, colors, and images.</li>
-          <li><strong>Add More Pages:</strong> Create an about page and link to it from your home page.</li>
-          <li><strong>Export:</strong> File > Export to see your finished site as HTML files.</li>
+          <li>Start with Guided Starter or pick a template and review each page in the preview.</li>
+          <li>In the editor, add pages and blocks, then edit their content and settings.</li>
+          <li>Check image descriptions, contrast, links, and phone layout.</li>
+          <li>Download a ZIP backup, then export or deploy when the site is ready.</li>
         </ul>
       </article>
     </section>
