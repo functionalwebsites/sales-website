@@ -67,7 +67,10 @@ const cacheResponse = async (request, response) => {
 
 const precacheAsset = async (cache, asset) => {
   try {
-    const response = await fetch(asset);
+    // Cache navigation under its normal URL, but fetch the HTML for this release.
+    const version = new URL(self.location.href).searchParams.get('v');
+    const page = asset === '/' || asset === '/build/' || asset === '/build/index.html';
+    const response = await fetch(page && version ? asset + '?v=' + encodeURIComponent(version) : asset);
     if (response.ok) await cache.put(asset, response);
   } catch {
     // Optional offline assets should not block service worker installation.

@@ -124,6 +124,15 @@ const productVersion = createHash('sha256')
   .update((await Promise.all(PRO_EXTRA_FILES.map(path => readFile(join(root, path), 'utf8')))).join('\n'))
   .update(components).update(header).update(footer)
   .digest('hex').slice(0, 12);
+// Version both the worker registration and its import across CDN cache updates.
+const versionWorker = source => source.replaceAll("'/sw.js'", `'/sw.js?v=${productVersion}'`)
+  .replaceAll("'/build/sw.js'", `'/build/sw.js?v=${productVersion}'`);
+const settings = join(funweb, 'build/js/settings.js');
+await writeFile(settings, versionWorker(await readFile(settings, 'utf8')));
+for (const path of ['sw.js', 'build/sw.js']) {
+  const worker = join(funweb, path);
+  await writeFile(worker, (await readFile(worker, 'utf8')).replace('/build/offline-sw.js', `/build/offline-sw.js?v=${productVersion}`));
+}
 async function unifyProductPages(dir) {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
@@ -137,6 +146,7 @@ async function unifyProductPages(dir) {
     const pageName = path.slice(funweb.length + 1).replace(/\/index\.html$/, '').replace(/^index\.html$/, 'home');
     html = html.replace('<body', `<body data-funweb-page="${pageName}"`);
     if (pageName === 'build') {
+      html = versionWorker(html);
       html = html.replace('    <!-- GitHub -->', `    <section class="settings-section" id="portable-download-section">
         <h2 class="settings-section-title">Keep a local Pro copy</h2>
         <p class="settings-section-desc">Download the builder, with Pro editing features and the current premium templates included. The saved copy works without a fun(Web) activation server. Online integrations still need internet.</p>
