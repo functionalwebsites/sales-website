@@ -1,10 +1,7 @@
 const FW_BUILDER_CACHE = 'fw-builder-offline-2026-11-29-pro-extras';
 const FW_IS_ROOT_WORKER = new URL(self.location.href).pathname === '/sw.js';
 
-const FW_BUILDER_ASSETS = [
-  ...(FW_IS_ROOT_WORKER ? ['/'] : []),
-  '/build/',
-  '/build/index.html',
+const FW_APP_ASSETS = [
   '/build/vendor/jszip.min.js',
   '/build/js/core.js',
   '/build/js/renderers.js',
@@ -26,6 +23,15 @@ const FW_BUILDER_ASSETS = [
   '/build/js/design-tools.js',
   '/build/js/project-storage.js',
   '/styles/shared.css',
+];
+
+const FW_BUILDER_ASSETS = [
+  ...(FW_IS_ROOT_WORKER ? ['/'] : []),
+  '/build/',
+  '/build/index.html',
+  ...FW_APP_ASSETS,
+  '/components/phone-contact.js',
+  '/styles/phone-contact.css',
   '/styles/fonts/JetBrainsMono-Regular.woff2',
   '/styles/fonts/JetBrainsMono-Bold.woff2',
   '/styles/fonts/JetBrainsMono-ExtraBold.woff2',
@@ -47,6 +53,7 @@ const shouldHandle = request => {
     url.pathname === '/build/' ||
     url.pathname.startsWith('/build/') ||
     url.pathname.startsWith('/styles/') ||
+    url.pathname.startsWith('/components/') ||
     url.pathname.startsWith('/img/favicon/')
   );
 };

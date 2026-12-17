@@ -25,3 +25,6 @@ other-files/
 .dev.vars
 .dev.vars.*
 .env.*
+
+# Generated private Pro archive for the Pages Functions compiler.
+/funweb/functions/_utils/portable-bundle.js

@@ -223,7 +223,11 @@
     }
     textarea { min-height: 88px; resize: vertical; }
     .field-card { background: var(--paper); border: 2px solid var(--ink); margin-bottom: 10px; overflow: hidden; }
-    .field-card summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px; cursor: pointer; user-select: none; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
+    .field-card summary { scroll-margin-top: 88px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px; cursor: pointer; user-select: none; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
+    .field-card summary::after { content: "+"; }
+    .field-card[open] summary::after { content: "−"; }
+    .field-card summary span { overflow-wrap: anywhere; }
+    .field-card .small-actions { padding: 0 10px 10px; }
     .field-card-body { padding: 0 10px 12px; }
     .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
     .small-actions { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -506,8 +510,15 @@
         return [];
       }
     }
-    function setLibrary(forms) { localStorage.setItem(LIBRARY_KEY, JSON.stringify(forms.slice(0, 40))); }
-    function saveCurrentState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function storeFormData(key, data) {
+      try {
+        localStorage.setItem(key, JSON.stringify(data));
+        return true;
+      } catch {
+        $('status').textContent = 'Unable to save in this browser. Copy your form code before leaving.';
+        return false;
+      }
+    }
 
     function bindInputs() {
       ['formName', 'title', 'introText', 'mailtoEmail', 'subjectTemplate', 'submitText', 'successMessage'].forEach(id => {
@@ -524,12 +535,12 @@
       $('loadSaved').addEventListener('click', loadFromLibrary);
       $('deleteSaved').addEventListener('click', deleteFromLibrary);
       $('openBuilder').addEventListener('click', () => {
-        saveToLibrary();
+        if (!saveToLibrary()) return;
         window.location.href = '/build/';
       });
     }
 
-    function render() {
+    function render(activeIndex = 0) {
       $('formName').value = state.name || '';
       $('title').value = state.title || '';
       $('introText').value = state.introText || '';
@@ -538,7 +549,7 @@
       $('submitText').value = state.submitText || '';
       $('successMessage').value = state.successMessage || '';
       renderSavedSelect();
-      renderFields();
+      renderFields(activeIndex);
       updateGeneratedOutput();
     }
     function updateGeneratedOutput() {
@@ -546,7 +557,7 @@
       $('code').value = code;
       $('preview').srcdoc = code;
       $('status').textContent = estimateMailtoLength(state) > 1800 ? 'Warning: this form may create a long mailto link. Keep labels and defaults concise.' : '';
-      saveCurrentState();
+      storeFormData(STORAGE_KEY, state);
     }
     function renderSavedSelect() {
       const forms = getLibrary();
@@ -554,34 +565,40 @@
       $('savedForms').innerHTML = `<option value="">Saved forms in this browser</option>${forms.map(form => `<option value="${escapeAttr(form.id)}">${escapeHtml(form.name || 'Untitled Form')}</option>`).join('')}`;
       $('savedForms').value = current;
     }
-    function renderFields() {
+    function renderFields(activeIndex) {
       $('fields').innerHTML = state.fields.map((field, index) => `
-        <details class="field-card" ${index === 0 ? 'open' : ''}>
+        <details class="field-card" ${index === activeIndex ? 'open' : ''}>
           <summary>
-            <span>${escapeHtml(field.label || `Field ${index + 1}`)}</span>
-            <span class="small-actions">
-              <button type="button" onclick="moveField(${index}, -1)">Up</button>
-              <button type="button" onclick="moveField(${index}, 1)">Down</button>
-              <button type="button" class="danger" onclick="removeField(${index})">x</button>
-            </span>
+            <span id="field-title-${index}">${escapeHtml(field.label || `Field ${index + 1}`)}</span>
           </summary>
+          <div class="small-actions" role="group" aria-labelledby="field-title-${index}">
+            <button type="button" ${index === 0 ? 'disabled' : ''} onclick="moveField(${index}, -1)">Up</button>
+            <button type="button" ${index === state.fields.length - 1 ? 'disabled' : ''} onclick="moveField(${index}, 1)">Down</button>
+            <button type="button" class="danger" ${state.fields.length === 1 ? 'disabled' : ''} onclick="removeField(${index})">Remove</button>
+          </div>
           <div class="field-card-body">
-            <div class="field"><label>Label</label><input type="text" value="${escapeAttr(field.label)}" oninput="updateField(${index}, 'label', this.value)"></div>
-            <div class="field"><label>Field ID</label><input type="text" value="${escapeAttr(field.id)}" oninput="updateField(${index}, 'id', this.value)"></div>
-            <div class="field"><label>Type</label><select onchange="updateField(${index}, 'type', this.value)">${fieldTypes.map(type => `<option value="${type}" ${field.type === type ? 'selected' : ''}>${type}</option>`).join('')}</select></div>
-            <div class="field"><label>Placeholder</label><input type="text" value="${escapeAttr(field.placeholder)}" oninput="updateField(${index}, 'placeholder', this.value)"></div>
-            <div class="field"><label>Default Value</label><input type="text" value="${escapeAttr(field.defaultValue)}" oninput="updateField(${index}, 'defaultValue', this.value)"></div>
+            <div class="field"><label for="field-${index}-label">Label</label><input id="field-${index}-label" type="text" value="${escapeAttr(field.label)}" oninput="updateField(${index}, 'label', this.value)"></div>
+            <div class="field"><label for="field-${index}-field-id">Field ID</label><input id="field-${index}-field-id" type="text" value="${escapeAttr(field.id)}" oninput="updateField(${index}, 'id', this.value)"></div>
+            <div class="field"><label for="field-${index}-type">Type</label><select id="field-${index}-type" onchange="updateField(${index}, 'type', this.value)">${fieldTypes.map(type => `<option value="${type}" ${field.type === type ? 'selected' : ''}>${type}</option>`).join('')}</select></div>
+            <div class="field"><label for="field-${index}-placeholder">Placeholder</label><input id="field-${index}-placeholder" type="text" value="${escapeAttr(field.placeholder)}" oninput="updateField(${index}, 'placeholder', this.value)"></div>
+            <div class="field"><label for="field-${index}-default-value">Default Value</label><input id="field-${index}-default-value" type="text" value="${escapeAttr(field.defaultValue)}" oninput="updateField(${index}, 'defaultValue', this.value)"></div>
             <label style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;"><input type="checkbox" ${field.required ? 'checked' : ''} onchange="updateField(${index}, 'required', this.checked)" style="width:auto;"> Required</label>
-            ${field.type === 'textarea' ? `<div class="field"><label>Rows</label><input type="number" min="2" max="12" value="${field.rows}" oninput="updateField(${index}, 'rows', this.value)"></div>` : ''}
-            ${field.type === 'select' ? `<div class="field"><label>Dropdown Options</label><textarea oninput="updateField(${index}, 'options', this.value)">${escapeHtml(field.options.join('\n'))}</textarea></div>` : ''}
+            ${field.type === 'textarea' ? `<div class="field"><label for="field-${index}-rows">Rows</label><input id="field-${index}-rows" type="number" min="2" max="12" value="${field.rows}" oninput="updateField(${index}, 'rows', this.value)"></div>` : ''}
+            ${field.type === 'select' ? `<div class="field"><label for="field-${index}-dropdown-options">Dropdown Options</label><textarea id="field-${index}-dropdown-options" oninput="updateField(${index}, 'options', this.value)">${escapeHtml(field.options.join('\n'))}</textarea></div>` : ''}
           </div>
         </details>
       `).join('');
     }
     function addField(type) {
-      const next = state.fields.length + 1;
-      state.fields.push({ id: type === 'select' ? `dropdown_${next}` : `field_${next}`, label: type === 'select' ? `Dropdown ${next}` : `Field ${next}`, type, required: false, placeholder: type === 'select' ? '-- Select One --' : '', defaultValue: '', options: type === 'select' ? ['Option One', 'Option Two'] : [], rows: 5 });
-      render();
+      let next = state.fields.length + 1;
+      const prefix = type === 'select' ? 'dropdown_' : 'field_';
+      while (state.fields.some(field => field.id === prefix + next)) next++;
+      state.fields.push({ id: prefix + next, label: type === 'select' ? `Dropdown ${next}` : `Field ${next}`, type, required: false, placeholder: type === 'select' ? '-- Select One --' : '', defaultValue: '', options: type === 'select' ? ['Option One', 'Option Two'] : [], rows: 5 });
+      render(state.fields.length - 1);
+      const input = $(`field-${state.fields.length - 1}-label`);
+      input.focus({ preventScroll: true });
+      input.select();
+      input.scrollIntoView({ block: 'center', behavior: 'instant' });
     }
     function updateField(index, key, value) {
       const field = state.fields[index];
@@ -591,8 +608,13 @@
       else if (key === 'options') field[key] = String(value || '').split('\n').map(option => option.trim()).filter(Boolean);
       else if (key === 'id') field[key] = cleanId(value, field.id);
       else field[key] = value;
-      if (key === 'type') render();
-      else updateGeneratedOutput();
+      if (key === 'type') {
+        render(index);
+        $(`field-${index}-type`).focus();
+        return;
+      }
+      if (key === 'label') $(`field-title-${index}`).textContent = value || `Field ${index + 1}`;
+      updateGeneratedOutput();
     }
     function moveField(index, dir) {
       const next = index + dir;
@@ -600,24 +622,33 @@
       const field = state.fields[index];
       state.fields[index] = state.fields[next];
       state.fields[next] = field;
-      render();
+      render(next);
+      $('fields').children[next].querySelector('summary').focus();
     }
     function removeField(index) {
       if (state.fields.length <= 1) return;
       state.fields.splice(index, 1);
-      render();
+      const next = Math.min(index, state.fields.length - 1);
+      render(next);
+      $('fields').children[next].querySelector('summary').focus();
     }
     function saveToLibrary() {
       const forms = getLibrary();
       const id = state.id || `form_${Date.now()}`;
-      state.id = id;
       const next = { ...state, id, fields: normalizeFields(state.fields) };
       const existingIndex = forms.findIndex(form => form.id === id);
       if (existingIndex >= 0) forms[existingIndex] = next;
       else forms.unshift(next);
-      setLibrary(forms);
+      if (existingIndex < 0 && forms.length > 40) {
+        setStatus('Library full. Delete a saved form to make room.');
+        return false;
+      }
+      if (!storeFormData(LIBRARY_KEY, forms)) return false;
+      state.id = id;
       render();
+      $('savedForms').value = id;
       setStatus('Form saved in this browser.');
+      return true;
     }
     function loadFromLibrary() {
       const id = $('savedForms').value;
@@ -628,9 +659,9 @@
       setStatus('Saved form loaded.');
     }
     function deleteFromLibrary() {
-      const id = $('savedForms').value || state.id;
-      if (!id) return;
-      setLibrary(getLibrary().filter(form => form.id !== id));
+      const id = $('savedForms').value;
+      if (!id) return setStatus('Choose a saved form to delete.');
+      if (!storeFormData(LIBRARY_KEY, getLibrary().filter(form => form.id !== id))) return;
       if (state.id === id) state.id = '';
       render();
       setStatus('Saved form deleted from this browser.');

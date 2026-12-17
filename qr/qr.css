@@ -28,7 +28,7 @@
 .qr-preview { width: 240px; max-width: 100%; aspect-ratio: 1; margin: 24px auto 16px; background: white; border: 1px solid var(--paint-10100d,#10100d); display: grid; place-items: center; }
 .qr-preview svg { width: 100%; height: 100%; display: block; }
 .empty-preview { text-align: center; color: var(--paint-625d50,#625d50); padding: 16px; }
-.empty-preview > span { font-size: 36px; font-weight: 800; color: var(--paint-b8af9c,#b8af9c); }
+.empty-preview > span { font-size: 36px; font-weight: 800; color: inherit; }
 .empty-preview p { font-size: 11px; margin-top: 14px; }
 #qr-status { font-size: 11px; min-height: 36px; text-align: center; overflow-wrap: anywhere; }
 .download-actions { display: flex; gap: 12px; margin-top: 12px; }

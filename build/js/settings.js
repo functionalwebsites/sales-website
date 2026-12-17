@@ -150,7 +150,9 @@ async function updateOfflineStatus() {
     const cachedZip = cache ? await cache.match('/build/vendor/jszip.min.js') : null;
     const controlled = Boolean(navigator.serviceWorker.controller);
 
-    if (cachedApp && cachedZip) {
+    const assets = document.querySelectorAll('script[src^="/build/"], script[src^="/components/"], link[rel="stylesheet"][href^="/"]');
+    const cachedAssets = cache && await Promise.all(Array.from(assets, node => cache.match(node.src || node.href)));
+    if (cachedApp && cachedZip && cachedAssets?.every(Boolean)) {
       const controlText = controlled ? 'This page is controlled by the offline worker.' : 'Reload once if offline fallback does not start immediately.';
       setStatus(
         'connected',

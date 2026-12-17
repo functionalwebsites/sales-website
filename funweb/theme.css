@@ -146,3 +146,6 @@ body > #header-placeholder { display:block; min-height:72px; flex-shrink:0; }
   body[data-funweb-page="build"] .layout-item.selected { background:#25282b !important; color:#eeeae2 !important; border:1px solid #7cff6b !important; }
   body[data-funweb-page="build"] .block-ctrl-btn { background:#ed947b !important; color:#101112 !important; }
 }
+
+/* Let long paths and support addresses wrap on narrow screens. */
+body[data-funweb-page^="docs"] main :is(p, li, a, code) { overflow-wrap: anywhere; }

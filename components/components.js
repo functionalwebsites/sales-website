@@ -818,7 +818,9 @@ footer {
       const isDocsMatch = isDocsLink && isDocsPage;
       const isBlogMatch = hrefPath === '/blog' && pathname.startsWith('/blog');
       const isExactMatch = hrefUrl.hostname === hostname && hrefPath === pathname;
-      link.toggleAttribute('aria-current', isDocsMatch || isBlogMatch || isExactMatch);
+      const isToolsMatch = hrefPath === '/tools' && (pathname.startsWith('/tools/') || pathname === '/qr');
+      if (isDocsMatch || isBlogMatch || isToolsMatch || isExactMatch) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
     });
   }
 
@@ -902,6 +904,7 @@ footer {
 
     const toggleMenu = (forceOpen) => {
       const nextState = typeof forceOpen === 'boolean' ? forceOpen : nav.dataset.open !== 'true';
+      nav.inert = !nextState && breakpointQueries[0].matches;
       nav.dataset.open = nextState ? 'true' : 'false';
       button.setAttribute('aria-expanded', nextState ? 'true' : 'false');
       setPageScrollLocked(nextState && window.innerWidth <= 768);
@@ -909,10 +912,12 @@ footer {
       nav.style.removeProperty('--nav-scroll-offset');
     };
 
+    toggleMenu(false);
     button.addEventListener('click', (event) => {
       event.preventDefault();
       event.stopPropagation();
       toggleMenu();
+      if (nav.dataset.open === 'true') nav.querySelector('a')?.focus({ preventScroll: true });
     });
     nav.querySelectorAll('a').forEach((link) => {
       link.addEventListener('click', () => toggleMenu(false));
@@ -926,6 +931,12 @@ footer {
 
     breakpointQueries.forEach((query) => onMediaQueryChange(query, spinLogoGear));
 
+    document.addEventListener('focusin', (event) => {
+      if (nav.dataset.open === 'true' && event.target !== root.host) toggleMenu(false);
+    });
+    root.addEventListener('focusin', (event) => {
+      if (!nav.contains(event.target) && !button.contains(event.target)) toggleMenu(false);
+    });
     root.addEventListener('click', (event) => {
       if (!nav.contains(event.target) && !button.contains(event.target)) {
         toggleMenu(false);
@@ -943,8 +954,9 @@ footer {
     }, { passive: true });
 
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') {
+      if (event.key === 'Escape' && nav.dataset.open === 'true') {
         toggleMenu(false);
+        button.focus({ preventScroll: true });
       }
     });
   }

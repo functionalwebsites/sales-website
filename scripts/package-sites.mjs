@@ -75,7 +75,7 @@ for (const file of ['index.html', 'build/index.html']) {
   if (!dashboardHeader) throw new Error('Builder dashboard header not found');
   const controls = dashboardHeader[0].match(/<button[^>]*id="btn-(?:settings|unlock-pro)"[\s\S]*?<\/button>/g);
   if (controls?.length !== 2) throw new Error('Builder account controls not found');
-  html = html.replace(dashboardHeader[0], '<div id="header-placeholder" style="height:72px;min-height:72px;flex-shrink:0"></div><div aria-label="Builder account" style="display:flex;justify-content:flex-end;gap:8px;padding:8px 24px;flex-shrink:0">' + controls.join('') + '</div>');
+  html = html.replace(dashboardHeader[0], '<div id="header-placeholder" style="height:72px;min-height:72px;flex-shrink:0"></div><div role="group" aria-label="Builder account" style="display:flex;justify-content:flex-end;gap:8px;padding:8px 24px;flex-shrink:0">' + controls.join('') + '</div>');
   html = html.replace(/<nav aria-label="Workshop resources"[\s\S]*?<\/nav>/, '');
   html = html.replace('</body>', '<script src="/components/components.js" defer></script></body>');
   await writeFile(path, html);
@@ -113,10 +113,12 @@ await writeFile(canvasScriptPath, canvasScript);
 // New URLs prevent a cached component script from mixing old navigation with a new theme.
 const productVersion = createHash('sha256')
   .update(await readFile(join(root, 'funweb/theme.css')))
-  .update(canvasScript).update(await readFile(join(root, 'funweb/download.js')))
-  .update(await readFile(join(root, 'build/js/pro-extras.js')))
-  .update(await readFile(join(root, 'build/js/app.js')))
-  .update(await readFile(join(root, 'build/js/project-setup.js')))
+  .update(await readFile(join(funweb, 'build/offline-sw.js')))
+  .update(await readFile(join(funweb, 'styles/shared.css')))
+  .update(await readFile(join(funweb, 'build/vendor/jszip.min.js')))
+  .update((await Promise.all((await readdir(join(funweb, 'build/js'), { recursive: true }))
+    .filter(path => path.endsWith('.js')).sort()
+    .map(path => readFile(join(funweb, 'build/js', path), 'utf8')))).join('\n'))
   .update(await readFile(join(root, 'build/setup.css')))
   .update(await readFile(join(root, 'build/index.html')))
   .update((await Promise.all(PRO_EXTRA_FILES.map(path => readFile(join(root, path), 'utf8')))).join('\n'))
@@ -164,7 +166,14 @@ async function unifyProductPages(dir) {
 }
 await unifyProductPages(funweb);
 const offlineWorker = join(funweb, 'build/offline-sw.js');
-await writeFile(offlineWorker, (await readFile(offlineWorker, 'utf8')).replace('2026-11-29-pro-extras', `2026-11-29-pro-extras-${productVersion}`));
+// Keep the worker's cache keys identical to the versioned URLs requested on first load.
+const builderHtml = await readFile(join(funweb, 'build/index.html'), 'utf8');
+const builderAssets = [...builderHtml.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="(\/(?:build|styles|components)\/[^"]+\.(?:js|css)(?:\?[^"]*)?)"/g)]
+  .map(match => match[1]);
+const workerSource = await readFile(offlineWorker, 'utf8');
+await writeFile(offlineWorker, workerSource
+  .replace('2026-11-29-pro-extras', `2026-11-29-pro-extras-${productVersion}`)
+  .replace(/const FW_APP_ASSETS = \[[\s\S]*?\];/, `const FW_APP_ASSETS = ${JSON.stringify(builderAssets, null, 2)};`));
 
 let themedComponents = await readFile(join(funweb, 'components/components.js'), 'utf8');
 themedComponents = themedComponents.replace('<link rel="stylesheet" href="/styles/phone-contact.css">', `<link rel="stylesheet" href="/styles/phone-contact.css"><link rel="stylesheet" href="/styles/funweb.css?v=${productVersion}">`);
@@ -175,6 +184,13 @@ if (process.argv.includes('--cloudflare-funweb')) {
   // Pages requires the output to stay inside its configured build root.
   const cloudflareOutput = join(root, 'funweb/dist');
   await rm(cloudflareOutput, { recursive: true, force: true });
-  await cp(funweb, cloudflareOutput, { recursive: true });
+  // Pages compiles functions from the build root, separately from static assets.
+  const bundle = 'functions/_utils/portable-bundle.js';
+  await cp(join(funweb, bundle), join(root, 'funweb', bundle));
+  await cp(funweb, cloudflareOutput, {
+    recursive: true,
+    filter: path => path !== join(funweb, 'functions'),
+  });
+  await import('../funweb/functions/api/pro-download.js');
 }
 console.log('Packaged dist/sales and dist/funweb. Neither has been deployed.');
