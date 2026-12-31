@@ -461,6 +461,7 @@ body.reading { --mast: 0px; --dock: 3rem; }
   grid-template-columns: minmax(0, 1fr) 23%;
   column-gap: 5%;
 }
+.blog-card .blog-meta { margin: 0; gap: .15em 1.7em; }
 .blog-card .ascii-art { grid-area: 1 / 2 / 4 / 3; align-self: center; }
 .blog-card:has(.ascii-art) p { margin-bottom: 0; }
 .blog-hero .ascii-art { width: min(100%, 23em, 52svh); margin: 1.5em 0 0; }

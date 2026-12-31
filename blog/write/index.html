@@ -457,7 +457,7 @@ Add as many H2 sections as you need. The table of contents will be generated aut
       <h1>${escapeHtml(data.title)}</h1>
       <p class="blog-deck">${escapeHtml(data.deck)}</p>
       <div class="blog-meta">
-        <span>${escapeHtml(displayDate)}</span>
+        <time datetime="${escapeHtml(data.date)}">${escapeHtml(displayDate)}</time>
         <span>By ${escapeHtml(data.author)}</span>
         <span>${escapeHtml(data.readTime)}</span>
       </div>
@@ -482,7 +482,7 @@ ${data.articleHtml}
       const buildIndexSnippet = () => {
         const data = getData();
         return `<a class="blog-card" href="/blog/${data.slug}/">
-  <span class="blog-pill">${titleCaseDate(data.date)}</span>
+  <span class="blog-meta"><time datetime="${escapeHtml(data.date)}">${titleCaseDate(data.date)}</time> <span>By ${escapeHtml(data.author)}</span></span>
   <h2>${escapeHtml(data.title)}</h2>
   <p>${escapeHtml(data.description)}</p>
 </a>`;

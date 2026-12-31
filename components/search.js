@@ -25,6 +25,7 @@
     ['Templates for freelancers', '/services/website-templates-for-freelancers/', 'portfolio'],
     ['WordPress to static rebuilds', '/services/wordpress-to-static-rebuilds/', 'migrate migration redesign'],
     ['Fast websites for local businesses', '/services/fast-websites-for-local-businesses/', 'speed small business'],
+    ['You can vibe code your website', '/blog/you-can-vibe-code-your-website/', 'vibe coding ai chatgpt web design dryer taste'],
     ['Four circles and a pair of parentheses', '/blog/fw2027/', 'branding brand rebrand design colors themes fw2027'],
     ['A QR code you can keep', '/blog/qr-codes/', 'side projects printing links'],
     ['Rice v. Jack’s Surfboards', '/blog/rice-v-jacks-surfboards-accessibility-lawsuit/', 'accessibility lawsuit ada widgets'],
