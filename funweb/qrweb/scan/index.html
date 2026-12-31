@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#ffffff">
+  <title>qr(scan) · fun(web)</title>
+  <link rel="manifest" href="app.webmanifest">
+  <link rel="icon" href="../icon.svg">
+  <link rel="apple-touch-icon" href="../icon-180.png">
+  <link rel="stylesheet" href="../studio.css">
+  <link rel="stylesheet" href="../scanner.css">
+  <script src="../appearance.js"></script>
+</head>
+<body>
+  <main id="scanner">
+    <header class="product-mast">
+      <a class="wordmark" href="../" aria-label="qr(web) studio">qr(web)</a>
+      <button id="install" aria-expanded="false" aria-controls="help">add to home screen</button>
+    </header>
+    <div id="help" hidden>
+      <p>On iPhone, open this page in Safari, tap Share, then Add to Home Screen. Keep “Open as Web App” on if offered.</p>
+      <p>On Android, choose Install app or Add to Home screen in the browser menu.</p>
+      <p>Launch qr(scan) from its icon while online. Wait for “offline ready” before going offline. A separate tab may need internet.</p>
+    </div>
+    <div class="finder">
+      <h1 class="sr">Scan a QR code</h1>
+      <video id="camera" muted playsinline hidden aria-label="Camera view. Point at a QR code."></video>
+      <svg aria-hidden="true" viewBox="0 0 32 32" fill="currentColor">
+        <path d="M0 0h8v1H1v7H0zm32 0h-8v1h7v7h1zM0 32h8v-1H1v-7H0zm32 0h-8v-1h7v-7h1z"/>
+        <path id="corner" fill-rule="evenodd" d="M5 5h9v9H5zM7 7v5h5V7zM8 8h3v3H8z"/>
+        <use href="#corner" x="13"/><use href="#corner" y="13"/>
+        <path d="M16 5h1v5h-1zm0 7h1v5h-5v-2h4zM5 16h5v1H5zm14-1h4v2h-4zm6 1h2v4h-4v-2h2zm-9 3h5v4h-2v-2h-3zm0 4h2v4h-2zm5 2h2v2h-2zm2-3h4v5h-2v-3h-2z"/>
+      </svg>
+      <button id="scan">start camera</button>
+      <p id="error" role="alert"></p>
+    </div>
+    <div class="options">
+      <div class="row">
+        <button id="image">open image</button>
+        <input id="photo" type="file" accept="image/*" hidden>
+        <button id="pasteToggle" aria-expanded="false" aria-controls="manual">paste code</button>
+      </div>
+      <form id="manual" hidden>
+        <textarea id="paste" rows="3" aria-label="QR contents or data URL" placeholder="data:text/html,…" autocapitalize="off" spellcheck="false" required></textarea>
+        <button>open</button>
+      </form>
+      <p id="offline" role="status">checking offline copy…</p>
+    </div>
+  </main>
+  <section id="viewer" aria-label="Scanned content" hidden></section>
+  <script src="../qrcode.js"></script>
+  <script src="../vendor/jsQR.js"></script>
+  <script src="../codec.js"></script>
+  <script src="../reader.js"></script>
+  <script src="../viewer.js"></script>
+  <script src="scan.js"></script>
+</body>
+</html>

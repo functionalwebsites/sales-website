@@ -4,7 +4,7 @@
   "start_url":"./",
   "scope":"./",
   "display":"standalone",
-  "shortcuts":[{"name":"Scan a QR code","url":"./#reader"}],
+  "shortcuts":[{"name":"Scan a QR code","url":"./scan/"}],
   "background_color":"#ffffff",
   "theme_color":"#ffffff",
   "icons":[

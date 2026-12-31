@@ -26,24 +26,7 @@
 
   FWColors.mountPicker(document.querySelector('header'), document.body, document.documentElement);
 
-  const escape = str => str.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-  // The sandbox never grants same-origin access. Keep untrusted scans inert
-  // until an explicit request to run, including redirects and external assets.
-  function render(frame, value, isText, run) {
-    const policy = `default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; img-src data:; media-src data:; font-src data:; script-src ${run ? "'unsafe-inline'" : "'none'"}`;
-    const doc = document.implementation.createHTMLDocument('');
-    doc.documentElement.innerHTML = isText ? '<pre style="white-space:pre-wrap;overflow-wrap:anywhere">' + escape(value) + '</pre>' : value;
-    doc.querySelectorAll('meta,base,iframe,object,embed,link,frame').forEach(el => el.remove());
-    if (!run) {
-      doc.querySelectorAll('script,animate,set').forEach(el => el.remove());
-      doc.querySelectorAll('a,area').forEach(el => {
-        el.removeAttribute('href');
-        el.removeAttribute('xlink:href');
-      });
-    }
-    frame.setAttribute('sandbox', run ? 'allow-scripts' : '');
-    frame.srcdoc = `<!doctype html><meta http-equiv="Content-Security-Policy" content="${policy}">` + doc.documentElement.outerHTML;
-  }
+  const { escape, render } = QRReader;
 
   let active = 'design';
   let draft = { text: '', html: '', css: '', js: '' };
@@ -364,74 +347,19 @@ h1 { font-size: ${size}px }`;
   }
   $('paste').oninput = clearReader;
   $('read').onclick = () => read($('paste').value);
-  $('paste').addEventListener('focus', stopCamera);
   $('inspect').onclick = () => {
     $('decoded').hidden = !$('decoded').hidden;
     $('inspect').textContent = $('decoded').hidden ? 'view source' : 'hide source';
   };
   $('execute').onclick = () => renderReceived($('execute').textContent === 'run JS');
   $('edit').onclick = () => load(received);
-  $('image').onclick = () => { stopCamera(); $('photo').click(); };
-  $('photo').onchange = async () => {
-    const file = $('photo').files[0];
-    $('photo').value = '';
-    if (!file) return;
-    clearReader();
-    const id = readId;
-    const img = new Image();
-    img.src = URL.createObjectURL(file);
-    try {
-      await img.decode();
-      if (id !== readId) return;
-      const value = QRWeb.scan(img, img.naturalWidth, img.naturalHeight);
-      if (!value) throw new Error();
-      await read(value);
-    } catch {
-      $('readStatus').textContent = 'No readable code. Try a closer photo with all four corners visible.';
-    } finally { URL.revokeObjectURL(img.src); }
-  };
+  const stopCamera = QRReader.connectScanner({
+    beforeRead: clearReader,
+    onCode: read,
+    onError: message => $('readStatus').textContent = message
+  });
 
-  const camera = $('camera');
-  let scanning = false, scanId = 0;
-  function stopCamera() {
-    scanId++;
-    scanning = false;
-    camera.srcObject?.getTracks().forEach(track => track.stop());
-    camera.srcObject = null;
-    camera.hidden = true;
-    $('scan').textContent = 'start camera';
-  }
-  $('scan').onclick = async () => {
-    if (scanning) return stopCamera();
-    clearReader();
-    const id = ++scanId;
-    scanning = true;
-    $('scan').textContent = 'stop camera';
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal:'environment' }, width:{ideal:1280}, height:{ideal:960} }
-      });
-      if (id !== scanId) return stream.getTracks().forEach(track => track.stop());
-      camera.srcObject = stream;
-      camera.hidden = false;
-      await camera.play();
-      function frame() {
-        if (scanId !== id) return;
-        if (camera.readyState >= 2) {
-          const value = QRWeb.scan(camera, camera.videoWidth, camera.videoHeight);
-          if (value) return read(value);
-        }
-        setTimeout(frame, 180);
-      }
-      frame();
-    } catch {
-      if (id !== scanId) return;
-      stopCamera();
-      $('readStatus').textContent = 'Camera unavailable. Allow camera access over HTTPS or open a photo instead.';
-    }
-  };
-  window.addEventListener('pagehide', stopCamera);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) stopCamera(); });
+  $('paste').addEventListener('focus', stopCamera);
   function openFragment() {
     if (location.hash === '#check') {
       view('studio');
@@ -452,46 +380,12 @@ h1 { font-size: ${size}px }`;
     $('readerOffline').textContent = detail;
   }
 
-  let checkId = 0;
-  function checkReader() {
-    const id = ++checkId;
-    const worker = navigator.serviceWorker.controller;
-    const channel = new MessageChannel();
-    const timer = setTimeout(() => finish(false), 15000);
-    offlineStatus('checking offline copy…', 'Checking this reader’s saved files…');
-    function finish(ok) {
-      clearTimeout(timer);
-      channel.port1.close();
-      if (id !== checkId) return;
-      $('recheck').disabled = false;
-      if (!ok) {
-        offlineStatus('offline copy unverified', 'Couldn’t verify this copy. Reconnect and check again before closing this tab.');
-        return;
-      }
-      const installed = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
-      const where = installed ? 'this app' : 'this browser';
-      offlineStatus('offline ready', 'offline ready in ' + where + ' · ' + location.host + location.pathname);
-    }
-    $('recheck').disabled = true;
-    channel.port1.onmessage = event => finish(event.data === true);
-    try {
-      if (worker?.scriptURL === new URL('./sw.js', location.href).href) worker.postMessage('check-reader', [channel.port2]);
-      else navigator.serviceWorker.register('./sw.js').catch(() => finish(false));
-    } catch { finish(false); }
-  }
-
   if (location.protocol === 'file:') {
     $('portable').hidden = true;
     $('offlineHelp').hidden = true;
     offlineStatus('offline studio · reader links open qr.funweb.dev', 'Offline file · open a QR image or paste its contents.');
   } else if ('serviceWorker' in navigator) {
-    // An existing controller can verify its copy even if registration
-    // updates are unavailable in airplane mode.
-    navigator.serviceWorker.addEventListener('controllerchange', checkReader);
-    window.addEventListener('online', checkReader);
-    window.addEventListener('pageshow', event => { if (event.persisted) checkReader(); });
-    $('recheck').onclick = checkReader;
-    checkReader();
+    QRReader.checkOffline(offlineStatus, $('recheck'));
   } else {
     $('recheck').hidden = true;
     offlineStatus('offline caching unavailable', 'This browser can’t save an offline copy. Keep this tab open to scan.');

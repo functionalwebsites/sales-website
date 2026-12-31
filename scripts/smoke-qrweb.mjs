@@ -194,6 +194,63 @@ for (const engine of [chromium, webkit]) {
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Overflow ' + width);
       if (width === 320) await checkPalette();
     }
+    const standalone = await context.newPage();
+    standalone.setDefaultTimeout(6000);
+    standalone.on('pageerror', e => errors.push(e.message));
+    await standalone.goto('/qrweb/');
+    await standalone.click('#scannerLink');
+    await standalone.getByText('offline ready', {exact:true}).waitFor();
+    assert.equal(standalone.url(), baseURL + '/qrweb/scan/');
+    await standalone.click('#install');
+    await standalone.locator('#help').waitFor();
+    await standalone.click('#install');
+    for (const [width,height] of [[320,568],[390,844],[844,390],[1366,768]]) {
+      await standalone.setViewportSize({width,height});
+      assert.ok(await standalone.evaluate(() => document.documentElement.scrollWidth <= innerWidth &&
+        document.documentElement.scrollHeight <= innerHeight + 1), 'Scanner overflow at ' + width);
+    }
+    await standalone.setViewportSize({width:390,height:844});
+    const pasteScan = async raw => {
+      await standalone.click('#pasteToggle');
+      await standalone.fill('#paste', raw);
+      await standalone.click('#manual button');
+    };
+    await pasteScan('data:text/html,' + encodeURIComponent('<h1>Inside</h1><script>document.body.textContent="Ran"</script>'));
+    await standalone.frameLocator('iframe').getByText('Inside').waitFor();
+    assert.equal(standalone.url(), baseURL + '/qrweb/scan/#page');
+    assert.equal(await standalone.locator('iframe').getAttribute('sandbox'), '');
+    const [otherTab] = await Promise.all([
+      standalone.waitForEvent('popup'), standalone.getByText('open in new tab').click()
+    ]);
+    otherTab.setDefaultTimeout(6000);
+    await otherTab.frameLocator('iframe').getByText('Inside').waitFor();
+    assert.equal(new URL(otherTab.url()).pathname, '/qrweb/view/');
+    assert.equal(await otherTab.evaluate(() => window.opener), null);
+    await otherTab.close();
+    await standalone.goBack();
+    await standalone.locator('#scan').waitFor();
+    await pasteScan('data:text/plain;base64,SGVsbG8=');
+    await standalone.frameLocator('iframe').getByText('Hello').waitFor();
+    await standalone.getByText('back', {exact:true}).click();
+    await standalone.locator('#scan').waitFor();
+    if (engine === chromium) {
+      await standalone.evaluate(() => {
+        navigator.mediaDevices.getUserMedia = async () => {
+          const {canvas} = QRWeb.symbol('data:text/html,%3Ch1%3EVideo%3C%2Fh1%3E','M');
+          const stream = canvas.captureStream(10);
+          window.testStream = stream;
+          const repaint = setInterval(() => {
+            if (!stream.active) return clearInterval(repaint);
+            canvas.getContext('2d').fillRect(0,0,1,1);
+          },100);
+          return stream;
+        };
+      });
+      await standalone.click('#scan');
+      await standalone.frameLocator('iframe').getByText('Video').waitFor();
+      assert.equal(await standalone.evaluate(() => window.testStream.active), false);
+      await standalone.getByText('back', {exact:true}).click();
+    }
     if (engine === chromium) await (await context.newCDPSession(page)).send('Network.clearBrowserCache');
     await page.waitForFunction(() => navigator.serviceWorker.controller);
     server.close();
@@ -201,6 +258,13 @@ for (const engine of [chromium, webkit]) {
     if (engine === chromium) await context.setOffline(true);
     const reader = await context.newPage();
     reader.setDefaultTimeout(6000);
+    await standalone.goto('/qrweb/scan/');
+    await standalone.getByText('offline ready', {exact:true}).waitFor();
+    await standalone.locator('#photo').setInputFiles({name:'link.png',mimeType:'image/png',
+      buffer:await readFile(exports.png)});
+    await standalone.frameLocator('iframe').getByText('你好 · 🌎 <Hello> & ☀').waitFor();
+    await standalone.getByText('back', {exact:true}).click();
+    await standalone.locator('#scan').waitFor();
     // Replay the public link's exact fragment on this disposable offline origin.
     await reader.goto(baseURL + '/qrweb/' + new URL(link).hash);
     await reader.frameLocator('#result').getByText('你好 · 🌎 <Hello> & ☀').waitFor();

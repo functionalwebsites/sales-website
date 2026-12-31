@@ -16,7 +16,7 @@ self.addEventListener('activate', event => {
 // A registration can outlive its cached files. Check the copy this worker
 // actually serves, including the scripts needed to scan and decode a link.
 self.addEventListener('message', event => {
-  if (event.data !== 'check-reader' || !event.ports[0]) return;
+  if (!['check-reader', 'check-scanner'].includes(event.data) || !event.ports[0]) return;
   event.waitUntil((async () => {
     const port = event.ports[0];
     try {
@@ -34,7 +34,7 @@ self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || !url.href.startsWith(self.registration.scope)) return;
   const path = url.pathname.slice(new URL(self.registration.scope).pathname.length);
-  const key = !path || path === 'index.html' ? './' : path;
+  const key = path.replace(/(^|\/)index\.html$/, '$1') || './';
   if (files.includes(key)) {
     event.respondWith(caches.open(cacheName).then(async cache => (await cache.match(key)) || fetch(event.request)));
   }

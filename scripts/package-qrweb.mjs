@@ -29,7 +29,8 @@ export async function packageQRWeb(root, product) {
   const icon = await data('icon.svg','image/svg+xml');
   for (const font of ['regular.woff2','bold.woff2']) css = css.replace(font, await data(font,'font/woff2'));
   css = css.replace('icon.svg', icon);
-  html = html.replace(/<link rel="(?:manifest|apple-touch-icon)"[^>]+>/g, '')
+  html = html.replace('href="scan/"', 'href="https://qr.funweb.dev/scan/"')
+    .replace(/<link rel="(?:manifest|apple-touch-icon)"[^>]+>/g, '')
     .replace('href="icon.svg"', 'href="' + icon + '"')
     .replace('<link rel="stylesheet" href="studio.css">', () => '<style>' + css + '</style>');
   const licenses = ['vendor/qrcode-LICENSE.txt','vendor/jsQR-LICENSE.txt','vendor/JetBrainsMono-OFL.txt'];
@@ -44,9 +45,9 @@ export async function packageQRWeb(root, product) {
     html = html.replace(tag, () => '<script>' + code + '</script>');
   }
   await writeFile(join(dest,'qrweb.html'), html);
-  const files = [...new Set(['./', ...Object.keys(shared), ...scripts, 'studio.css', 'app.webmanifest','qrweb.html', ...licenses])];
+  const files = [...new Set(['./', 'scan/', 'scan/app.webmanifest', 'scan/scan.js', 'view/', 'viewer.js', 'scanner.css', ...Object.keys(shared), ...scripts, 'studio.css', 'app.webmanifest','qrweb.html', ...licenses])];
   const hash = createHash('sha256');
-  for (const file of files) hash.update(await readFile(join(dest, file === './' ? 'index.html' : file)));
+  for (const file of files) hash.update(await readFile(join(dest, file.endsWith('/') ? file + 'index.html' : file)));
   const worker = (await read('sw.js')).replace('VERSION', hash.digest('hex').slice(0,16)).replace('ASSETS', JSON.stringify(files));
   await writeFile(join(dest,'sw.js'), worker);
 }

@@ -79,6 +79,7 @@ pre{white-space:pre-wrap;overflow:auto;max-height:50vh;font-family:inherit}
 @media(max-width:760px){
   header{gap:.65em}
   nav{order:1;width:100%;justify-content:space-between;gap:.3em}
+  header nav{font-size:clamp(14px,4.3vw,16px)}
   .workspace,.readerGrid{display:grid;grid-template-columns:1fr;gap:2.3em}
   .workspace>section:last-child{display:block}
   #symbol,#preview{height:clamp(275px,90vw,440px)}

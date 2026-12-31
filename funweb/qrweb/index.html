@@ -19,7 +19,8 @@
   <nav aria-label="Workspace">
     <button data-view="studio" aria-pressed="true">studio</button>
     <button data-view="reader" aria-pressed="false">reader</button>
-    <button data-view="guide" aria-pressed="false">how it works</button>
+    <a href="scan/" id="scannerLink">scanner</a>
+    <button data-view="guide" aria-pressed="false">guide</button>
   </nav>
 </header>
 <main>
@@ -157,6 +158,8 @@
     <p><strong>Packed</strong> compresses your page and skips the web address. This often leaves room for more words. Use the qr(web) reader to unpack it, even offline.</p>
     <p><strong>Reader link</strong> gives phone cameras a normal web address. The compressed page follows the # and is decoded on the device. The first visit needs internet. A browser may still need a connection when opening a link from Camera.</p>
     <p>Camera struggling? Choose “test your phone camera” in the studio. Try a short web address first, then a tiny page. “Verify” checks the original image here. It can’t tell which links a phone will open.</p>
+    <h2>Just want to scan?</h2>
+    <p>Open the scanner and add it to your Home Screen. Scan a code to fill the screen, then tap back to scan again. “Open in new tab” puts the code in the address after the #. The browser may save that address in history. On iPhone, it may open inside the app.</p>
     <h2>Going offline?</h2>
     <p>Open the reader online and wait for “offline ready.” On iPhone, you can use Share and Add to Home Screen. Open the installed app once online and wait for its own copy. In airplane mode, open the reader first, then scan or choose a saved photo.</p>
     <p>If Camera opens an offline error, try that same link once while online in your regular browser. A copy saved at funweb.dev/qrweb/ won’t load a link to qr.funweb.dev, or vice versa. Scanning inside the reader works with both.</p>
@@ -187,6 +190,7 @@
 <script src="vendor/jsQR.js"></script>
 <script src="codec.js"></script>
 <script src="palette.js"></script>
+<script src="reader.js"></script>
 <script src="studio.js"></script>
 </body>
 </html>
