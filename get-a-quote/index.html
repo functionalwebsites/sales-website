@@ -4,379 +4,37 @@
 <meta name="color-scheme" content="only light">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Request a Functional Websites quote for a static website, rebuild, custom template, or builder-ready block system.">
+  <meta name="description" content="Request a quote for a website move, a new site, or a rebuild. Find out what you can keep before your next renewal.">
   <link rel="canonical" href="https://functionalwebsites.com/get-a-quote/">
   <meta property="og:title" content="Get a Quote - Functional Websites">
   <meta property="og:description" content="Generate a rough static website estimate and send a quote request to Functional Websites.">
   <meta property="og:url" content="https://functionalwebsites.com/get-a-quote/">
   <meta property="og:type" content="website">
-  <link rel="apple-touch-icon" sizes="180x180" href="/img/favicon/apple-touch-icon.png">
-  <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon/favicon-32x32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon/favicon-16x16.png">
-  <link rel="manifest" href="/img/favicon/site.webmanifest">
-  <link rel="mask-icon" href="/img/favicon/safari-pinned-tab.svg" color="#10100d">
-  <link rel="shortcut icon" href="/img/favicon/favicon-32x32.png">
-  <meta name="theme-color" content="#f5efe0">
+  <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon/fw2027/icon-16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon/fw2027/icon-32.png">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/img/favicon/fw2027/icon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="/img/favicon/fw2027/icon-180.png">
+  <link rel="manifest" href="/img/favicon/fw2027/site.webmanifest">
+  <meta name="theme-color" content="#ffffff">
   <title>Get a Quote - Functional Websites</title>
-  <link rel="stylesheet" href="/styles/shared.css">
-  <style>
-    .quote-page {
-      min-height: 100vh;
-      padding: 120px 24px 80px;
-      background:
-        linear-gradient(135deg, rgba(185, 72, 46, 0.12), transparent 32%),
-        linear-gradient(315deg, rgba(36, 77, 103, 0.12), transparent 34%),
-        var(--fw-paper);
-    }
 
-    .quote-shell {
-      width: min(1160px, 100%);
-      margin: 0 auto;
-      display: grid;
-      gap: 24px;
-    }
-
-    .quote-hero,
-    .quote-machine,
-    .quote-result {
-      background: var(--fw-paper);
-      border: var(--fw-border-width) solid var(--fw-ink);
-      border-radius: var(--fw-radius);
-      box-shadow: var(--fw-shadow);
-    }
-
-    .quote-hero {
-      padding: clamp(28px, 5vw, 56px);
-      display: grid;
-      gap: 14px;
-      text-align: center;
-      justify-items: center;
-    }
-
-    .quote-kicker {
-      color: var(--fw-rust);
-      font-weight: 900;
-      text-transform: uppercase;
-    }
-
-    .quote-hero h1 {
-      margin: 0;
-      max-width: 900px;
-      color: var(--fw-ink);
-      font-size: clamp(40px, 8vw, 92px);
-      line-height: 0.95;
-      text-transform: uppercase;
-    }
-
-    .quote-hero p {
-      max-width: 760px;
-      margin: 0;
-      color: var(--text2);
-      font-weight: 700;
-      line-height: 1.65;
-    }
-
-    .quote-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
-      gap: 24px;
-      align-items: start;
-    }
-
-    .quote-machine {
-      padding: clamp(18px, 3vw, 32px);
-      background:
-        repeating-linear-gradient(0deg, rgba(16, 16, 13, 0.035) 0 1px, transparent 1px 9px),
-        var(--fw-panel);
-    }
-
-    .machine-top {
-      display: flex;
-      justify-content: space-between;
-      gap: 16px;
-      align-items: center;
-      padding-bottom: 16px;
-      margin-bottom: 20px;
-      border-bottom: var(--fw-border-width) solid var(--fw-ink);
-    }
-
-    .machine-lights {
-      display: flex;
-      gap: 8px;
-    }
-
-    .machine-light {
-      width: 16px;
-      height: 16px;
-      border: 2px solid var(--fw-ink);
-      border-radius: 50%;
-      background: var(--fw-rust);
-      box-shadow: 2px 2px 0 var(--fw-shadow-color);
-    }
-
-    .machine-light:nth-child(2) {
-      background: var(--fw-gold);
-    }
-
-    .machine-light:nth-child(3) {
-      background: var(--fw-denim);
-    }
-
-    .machine-label {
-      color: var(--fw-ink);
-      font-weight: 900;
-      text-transform: uppercase;
-    }
-
-    .quote-form {
-      display: grid;
-      gap: 18px;
-    }
-
-    .quote-section {
-      display: grid;
-      gap: 14px;
-      padding: 18px;
-      background: var(--fw-paper);
-      border: 2px solid var(--fw-ink);
-      border-radius: var(--fw-radius);
-      box-shadow: var(--fw-shadow-sm);
-    }
-
-    .quote-section h2 {
-      margin: 0;
-      color: var(--fw-rust);
-      font-size: 18px;
-      text-transform: uppercase;
-    }
-
-    .quote-fields {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    .quote-field {
-      display: grid;
-      gap: 7px;
-    }
-
-    .quote-field.full {
-      grid-column: 1 / -1;
-    }
-
-    .quote-field label,
-    .quote-checks legend {
-      color: var(--fw-ink);
-      font-size: 12px;
-      font-weight: 900;
-      text-transform: uppercase;
-    }
-
-    .quote-field input,
-    .quote-field select,
-    .quote-field textarea {
-      width: 100%;
-      min-height: 46px;
-      padding: 11px 12px;
-      background: var(--paint-fffaf0,#fffaf0);
-      color: var(--fw-ink);
-      border: 2px solid var(--fw-ink);
-      border-radius: var(--fw-radius);
-      font: inherit;
-    }
-
-    .quote-field textarea {
-      min-height: 120px;
-      resize: vertical;
-      line-height: 1.5;
-    }
-
-    .quote-field input:focus,
-    .quote-field select:focus,
-    .quote-field textarea:focus {
-      outline: none;
-      box-shadow: var(--fw-shadow-sm);
-    }
-
-    .quote-checks {
-      display: grid;
-      gap: 10px;
-      border: 0;
-      padding: 0;
-      margin: 0;
-    }
-
-    .quote-check-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-    }
-
-    .quote-check {
-      display: flex;
-      gap: 8px;
-      align-items: flex-start;
-      padding: 10px;
-      background: var(--paint-fffaf0,#fffaf0);
-      border: 2px solid var(--fw-ink);
-      border-radius: var(--fw-radius);
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .quote-check input {
-      margin-top: 3px;
-      accent-color: var(--fw-rust);
-    }
-
-    .quote-submit-row {
-      display: flex;
-      gap: 12px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-
-    .quote-status {
-      color: var(--fw-rust);
-      font-size: 13px;
-      font-weight: 900;
-    }
-
-    .quote-result {
-      position: sticky;
-      top: 96px;
-      padding: 22px;
-      background: var(--fw-paper);
-      display: grid;
-      gap: 16px;
-    }
-
-    .quote-result h2 {
-      margin: 0;
-      color: var(--fw-rust);
-      text-transform: uppercase;
-    }
-
-    .quote-meter {
-      min-height: 160px;
-      padding: 18px;
-      background: var(--fw-panel);
-      border: 2px solid var(--fw-ink);
-      border-radius: var(--fw-radius);
-      display: grid;
-      place-items: center;
-      text-align: center;
-    }
-
-    .quote-hours {
-      color: var(--fw-ink);
-      font-size: clamp(34px, 4vw, 60px);
-      font-weight: 900;
-      line-height: 0.95;
-    }
-
-    .quote-price {
-      color: var(--fw-rust);
-      font-size: 18px;
-      font-weight: 900;
-      margin-top: 8px;
-    }
-
-    .quote-result p {
-      margin: 0;
-      color: var(--text2);
-      line-height: 1.6;
-      font-weight: 700;
-    }
-
-    .quote-work-list {
-      margin: 0;
-      padding-left: 20px;
-      color: var(--text2);
-      font-size: 13px;
-      line-height: 1.6;
-      font-weight: 700;
-    }
-
-    .quote-result.locked .quote-meter {
-      min-height: 150px;
-      background: var(--fw-rust);
-    }
-
-    .quote-result.locked .quote-hours {
-      width: min(100%, 340px);
-      margin: 0 auto;
-      color: var(--fw-paper);
-      font-size: clamp(18px, 1.6vw, 24px);
-      line-height: 1.15;
-      text-align: center;
-    }
-
-    .quote-result.unlocked .quote-meter {
-      background: var(--fw-green);
-    }
-
-    .quote-result.locked .quote-price,
-    .quote-result.locked .quote-work-list {
-      display: none;
-    }
-
-    .quote-honeypot {
-      position: absolute;
-      left: -9999px;
-      width: 1px;
-      height: 1px;
-      opacity: 0;
-    }
-
-    @media (max-width: 860px) {
-      .quote-page {
-        padding: 96px 16px 64px;
-      }
-
-      .quote-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .quote-result {
-        position: static;
-      }
-    }
-
-    @media (max-width: 620px) {
-      .quote-fields,
-      .quote-check-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-  </style>
 <link rel="stylesheet" href="/styles/appearance.css">
 <script src="/components/appearance.js"></script>
 </head>
 <body>
-  <div id="header-placeholder"></div>
+  <div id="header-placeholder"><noscript><nav><a href="/">functional (websites)</a> · <a href="/services/">services</a> · <a href="/pricing/">pricing</a> · <a href="/hosting/">hosting</a> · <a href="/blog/">notes</a> · <a href="/get-a-quote/">get a quote</a> · <a href="tel:+17149883466">714-988-3466</a></nav></noscript></div>
   <main class="quote-page">
     <div class="quote-shell">
       <section class="quote-hero">
-        <div class="quote-kicker">Functional Websites Quote Machine</div>
+
         <h1>Get a Quote</h1>
-        <p>Answer a few practical questions. You will get an immediate rough estimate by email, and Cooper will review the request before giving a final quote.</p>
+        <p>Thinking of switching? Share your site and what you pay now. Starting fresh? Tell me what you need. You’ll get a rough estimate by email, then I’ll review it.</p>
       </section>
 
       <div class="quote-grid">
-        <section class="quote-machine" aria-labelledby="quote-form-heading">
-          <div class="machine-top">
-            <div class="machine-label" id="quote-form-heading">Request Input Deck</div>
-            <div class="machine-lights" aria-hidden="true">
-              <span class="machine-light"></span>
-              <span class="machine-light"></span>
-              <span class="machine-light"></span>
-            </div>
-          </div>
-
+        <section class="quote-machine" aria-label="Project details">
           <form class="quote-form" id="quote-form">
-            <input class="quote-honeypot" name="company" autocomplete="off" tabindex="-1">
+            <input class="quote-honeypot" aria-hidden="true" name="company" autocomplete="off" tabindex="-1">
 
             <section class="quote-section">
               <h2>Contact</h2>
@@ -390,11 +48,11 @@
                   <input id="business" name="business" autocomplete="organization">
                 </div>
                 <div class="quote-field">
-                  <label for="email">Email Required</label>
+                  <label for="email">Email (required)</label>
                   <input id="email" name="email" type="email" autocomplete="email" required>
                 </div>
                 <div class="quote-field">
-                  <label for="phone">Phone Required</label>
+                  <label for="phone">Phone (required)</label>
                   <input id="phone" name="phone" type="tel" autocomplete="tel" required>
                 </div>
               </div>
@@ -404,12 +62,12 @@
               <h2>Project Type</h2>
               <div class="quote-fields">
                 <div class="quote-field">
-                  <label for="service">Service</label>
+                  <label for="service">Service (required)</label>
                   <select id="service" name="service" required>
                     <option value="" selected disabled>Choose a service</option>
-                    <option value="simple-clone">Basic clone - $300 as-is website copy</option>
+                    <option value="simple-clone">Move my website — $300</option>
                     <option value="new-static-site">New static website</option>
-                    <option value="rebuild-existing-site">Rebuild or clone an existing site</option>
+                    <option value="rebuild-existing-site">Rebuild an existing site</option>
                     <option value="custom-templates-blocks">Custom builder templates or blocks</option>
                     <option value="custom-system">Larger custom system</option>
                   </select>
@@ -425,18 +83,18 @@
                   </select>
                 </div>
                 <div class="quote-field full">
-                  <label for="existing-url">Existing URL, if any</label>
+                  <label for="existing-url">Current web address, if any</label>
                   <input id="existing-url" name="existingUrl" type="url" placeholder="https://example.com">
                 </div>
               </div>
             </section>
 
-            <section class="quote-section">
+            <section class="quote-section quote-needs">
               <h2>Needs</h2>
               <fieldset class="quote-checks">
                 <legend>What should be included?</legend>
                 <div class="quote-check-grid">
-                  <label class="quote-check"><input type="checkbox" name="easyToEdit" value="yes"> Organize the cloned code for easier editing (extra work)</label>
+                  <label class="quote-check"><input type="checkbox" name="easyToEdit" value="yes"> Organize the website code for easier editing (extra work)</label>
                   <label class="quote-check"><input type="checkbox" name="features" value="contact-form"> Contact form</label>
                   <label class="quote-check"><input type="checkbox" name="features" value="blog"> Blog/articles</label>
                   <label class="quote-check"><input type="checkbox" name="features" value="payments"> Payments or checkout</label>
@@ -482,7 +140,7 @@
                 </div>
                 <div class="quote-field full">
                   <label for="notes">Notes</label>
-                  <textarea id="notes" name="notes" placeholder="Tell me what you are trying to make, what already exists, and anything that matters for the quote."></textarea>
+                  <textarea id="notes" name="notes" placeholder="What needs to work on your site? If you’re moving, what’s your next renewal price?"></textarea>
                 </div>
               </div>
             </section>
@@ -498,8 +156,8 @@
           <h2 id="estimate-heading">Rough Estimate</h2>
           <div class="quote-meter">
             <div>
-              <div class="quote-hours" id="quote-hours">Send Quote Request to See Your Instant Estimate</div>
-              <div class="quote-price" id="quote-price"></div>
+              <div class="quote-hours" id="quote-hours">Send your request to see an estimate.</div>
+              <div class="quote-price"><span id="quote-price" data-type-in></span></div>
             </div>
           </div>
           <p id="quote-summary"></p>
@@ -509,7 +167,7 @@
     </div>
   </main>
   <div id="footer-placeholder"></div>
-  <script src="/components/components.js" defer></script>
+  <script src="/components/site.js" defer></script>
   <script>
     (() => {
       const form = document.getElementById('quote-form');
@@ -553,11 +211,11 @@
       const itemizedWork = estimate => {
         if (estimate.tier === 'simple-clone') {
           return [
-            'Copy the existing website as a static HTML/CSS version',
+            'Move the agreed pages to free static hosting',
             'Preserve the current look, content, and page structure as closely as practical',
             'Collect and organize the copied assets',
             'Basic mobile and desktop spot check',
-            'Static file export and handoff',
+            'A copy of your site files to keep or move',
           ];
         }
 
@@ -578,7 +236,7 @@
         const pages = Number(data.pages || 1);
         const features = data.features || [];
         if (data.service === 'simple-clone' && !data.easyToEdit) {
-          return { tier: 'simple-clone', label: 'Simple website clone', hoursLow: null, hoursHigh: null, priceLow: 300 };
+          return { tier: 'simple-clone', label: 'Website move', hoursLow: null, hoursHigh: null, priceLow: 300 };
         }
 
         let score = 0;
@@ -608,7 +266,7 @@
       const renderEstimate = () => {
         if (!estimateUnlocked) {
           resultPanel.classList.add('locked');
-          hours.textContent = 'Send Quote Request to See Your Instant Estimate';
+          hours.textContent = 'Send your request to see an estimate.';
           price.textContent = '';
           summary.textContent = '';
           workList.innerHTML = '';
@@ -621,7 +279,7 @@
         if (estimate.tier === 'simple-clone') {
           hours.textContent = 'Flat Rate';
           price.textContent = money(estimate.priceLow);
-          summary.textContent = 'As-is static copy: $300. Edits and feature setup are extra at $150/hour. Code cleanup changes this into a larger estimate.';
+          summary.textContent = 'Move your existing pages to free static hosting for $300. Edits and feature setup are extra at $150/hour. Code cleanup changes this into a larger estimate.';
           workList.innerHTML = itemizedWork(estimate).map(item => `<li>${item}</li>`).join('');
           return;
         }
@@ -650,6 +308,9 @@
 
       form.addEventListener('submit', async event => {
         event.preventDefault();
+        const submit = form.querySelector('[type=submit]');
+        if (submit.disabled) return;
+        submit.disabled = true;
         status.textContent = 'Sending...';
 
         try {
@@ -664,8 +325,14 @@
           estimateUnlocked = true;
           renderEstimate();
           summary.textContent += ' Tweak the answers to see different estimates.';
+          if (!form.closest('[hidden]')) {
+            resultPanel.tabIndex = -1;
+            resultPanel.focus();
+          }
         } catch (error) {
           status.textContent = error.message || 'Quote request failed.';
+        } finally {
+          submit.disabled = false;
         }
       });
 

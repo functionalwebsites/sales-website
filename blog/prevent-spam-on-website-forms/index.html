@@ -18,16 +18,14 @@
   <meta name="twitter:title" content="How to Prevent Spam on a Website">
   <meta name="twitter:description" content="Practical anti-spam options for small business websites.">
   <meta name="twitter:image" content="https://functionalwebsites.com/blog/assets/prevent-spam-on-website-forms.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="/img/favicon/apple-touch-icon.png">
-  <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon/favicon-32x32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon/favicon-16x16.png">
-  <link rel="manifest" href="/img/favicon/site.webmanifest">
-  <link rel="mask-icon" href="/img/favicon/safari-pinned-tab.svg" color="#10100d">
-  <link rel="shortcut icon" href="/img/favicon/favicon-32x32.png">
-  <meta name="theme-color" content="#f5efe0">
+  <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon/fw2027/icon-16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon/fw2027/icon-32.png">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/img/favicon/fw2027/icon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="/img/favicon/fw2027/icon-180.png">
+  <link rel="manifest" href="/img/favicon/fw2027/site.webmanifest">
+  <meta name="theme-color" content="#ffffff">
   <title>How to Prevent Spam on a Website - Functional Websites</title>
-  <link rel="stylesheet" href="/styles/shared.css">
-  <link rel="stylesheet" href="/blog/blog.css">
+
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -45,11 +43,11 @@
 <link rel="stylesheet" href="/styles/appearance.css">
 <script src="/components/appearance.js"></script>
 </head>
-<body>
+<body class="reading">
   <div class="blog-progress" aria-hidden="true"><span class="blog-progress-bar" data-blog-progress></span></div>
-  <div id="header-placeholder"></div>
+  <div id="header-placeholder"><noscript><nav><a href="/">functional (websites)</a> · <a href="/services/">services</a> · <a href="/pricing/">pricing</a> · <a href="/hosting/">hosting</a> · <a href="/blog/">notes</a> · <a href="/get-a-quote/">get a quote</a> · <a href="tel:+17149883466">714-988-3466</a></nav></noscript></div>
+  <main class="blog-page">
   <header class="blog-hero">
-    <img class="blog-hero-art" src="/blog/assets/prevent-spam-on-website-forms.png" alt="" width="1200" height="630" fetchpriority="high">
     <div class="blog-hero-inner">
       <div class="blog-kicker">Website Security</div>
       <h1>How to Prevent Spam on a Website</h1>
@@ -60,9 +58,28 @@
         <span>9 min read</span>
       </div>
     </div>
+      <figure class="ascii-art" style="--columns: 46">
+        <pre role="img" aria-label="A mesh filter catches junk mail while one envelope drops through to the inbox.">
+<span aria-hidden="true">    _________                 __________
+   |\       /|    [!]        |\        /|    x
+   | '-._.-' |          x    | '-.__.-' |
+x  |_________|    x          |__________|
+            x           [!]           x
+ .=======================================.
+  \#:#:#:#:#:#:#:#:#:#:#:#:#:#:#:#:#:#:#/
+    \#:#:#:#:#:#:#:#:#:#:#:#:#:#:#:#:#/
+      \#:#:#:#:#:#:#:#:#:#:#:#:#:#:#/
+        '========.         .======='
+                 |_________|
+                    .   .
+                .-----------.
+                |\         /|
+             :  |  '-._.-'  |  :
+             :  |___________|  :
+             '================='</span></pre>
+      </figure>
   </header>
 
-  <main class="blog-page">
     <article class="blog-article" data-blog-article>
       <p>Most website spam comes through contact forms, quote forms, newsletter forms, comment boxes, and login pages. Bots look for a public endpoint, fill every visible field, and submit faster than a real person ever would.</p>
       <p>The goal is not to make the form impossible to use. The goal is to make spam expensive for bots while keeping the path easy for real visitors.</p>
@@ -121,7 +138,7 @@
         <li>Create or log in to your Cloudflare account.</li>
         <li>Add your domain, such as <code>example.com</code>.</li>
         <li>Review the DNS records Cloudflare imports. Make sure the important records for your website and email are present.</li>
-        <li>Copy the Cloudflare nameservers and paste them into your domain registrar, such as GoDaddy, Namecheap, Squarespace Domains, or wherever the domain was purchased.</li>
+        <li>Copy the Cloudflare nameservers and paste them into the nameserver settings where you bought your domain.</li>
         <li>Wait for DNS to update. This can be quick, but it is normal for it to take a few hours.</li>
         <li>After Cloudflare is active, turn on the specific protections you need.</li>
       </ol>
@@ -219,12 +236,12 @@
       </ol>
       <p>The best setup is boring: fewer public endpoints, layered validation, no raw input, and no unnecessary friction for real customers. If you want help choosing the right setup or connecting Cloudflare, CAPTCHA, or a safer form workflow, <a href="/get-a-quote/">Functional Websites can help</a>.</p>
     </article>
-    <aside class="blog-toc" data-blog-toc aria-labelledby="toc-heading">
+    <aside id="contents" class="blog-toc" data-blog-toc aria-labelledby="toc-heading">
       <h2 id="toc-heading">Table of Contents</h2>
     </aside>
   </main>
 
-  <section class="blog-next">
+  <section class="blog-next" aria-label="Read next">
     <div class="blog-next-inner">
       <strong>Need a simpler contact option?</strong>
       <a class="btn btn-secondary" href="/tools/contact-form/">Build a mailto form</a>
@@ -232,7 +249,7 @@
   </section>
 
   <div id="footer-placeholder"></div>
-  <script src="/components/components.js" defer></script>
+  <script src="/components/site.js" defer></script>
   <script src="/blog/blog.js" defer></script>
 </body>
 </html>

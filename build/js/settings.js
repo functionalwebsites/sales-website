@@ -103,7 +103,7 @@ function updateStorageInfo() {
   let count = 0;
   LS.keys().filter(k=>k.startsWith('proj_')).forEach(k => {
     const v = JSON.stringify(LS.get(k));
-    if (v) { total += v.length; count++; }
+    if (v) { total += v.length; if (!k.startsWith('proj_component-')) count++; }
   });
   const kb = (total / 1024).toFixed(1);
   document.getElementById('storage-info').textContent = `${count} website${count!==1?'s':''} stored · ~${kb} KB used`;

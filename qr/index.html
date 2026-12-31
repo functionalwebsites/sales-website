@@ -7,20 +7,23 @@
   <title>Free QR Code Generator - Functional Websites</title>
   <meta name="description" content="Make a free QR code for a website or text. Instant preview, PNG and SVG downloads. No signup, subscriptions, or scan limits.">
   <link rel="canonical" href="https://functionalwebsites.com/qr/">
-  <link rel="icon" type="image/png" href="/img/favicon/favicon-32x32.png">
-  <meta name="theme-color" content="#f5efe0">
-  <link rel="stylesheet" href="/styles/shared.css">
-  <link rel="stylesheet" href="/qr/qr.css">
-  <script src="/components/components.js" defer></script>
+  <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon/fw2027/icon-16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon/fw2027/icon-32.png">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/img/favicon/fw2027/icon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="/img/favicon/fw2027/icon-180.png">
+  <link rel="manifest" href="/img/favicon/fw2027/site.webmanifest">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="stylesheet" href="/styles/appearance.css">
+  <link rel="stylesheet" href="/styles/qr-fields.css">
+  <script src="/components/appearance.js"></script>
+  <script src="/components/site.js" defer></script>
   <script src="/qr/vendor/qrcode.js" defer></script>
   <script src="/qr/vendor/qrcode_UTF8.js" defer></script>
   <script src="/qr/qr.js" defer></script>
-<link rel="stylesheet" href="/styles/appearance.css">
-<script src="/components/appearance.js"></script>
 </head>
 <body>
   <div id="header-placeholder"></div>
-  <main class="qr-app" id="main">
+  <main class="qr-app qr-fields" id="main">
     <header class="qr-hero">
       <p class="eyebrow"><span></span> A SMALL TOOL. TOTALLY FREE.</p>
       <h1>Make it <span>scannable.</span></h1>
@@ -41,7 +44,7 @@
           <div><label class="field-label" for="color">Code color</label><select id="color"><option value="#10100d">Original ink</option><option value="#244d67">Denim blue</option><option value="#b9482e">Rust red</option></select></div>
           <div><label class="field-label" for="size">PNG size</label><select id="size"><option value="512">512 × 512 px</option><option value="1024" selected>1024 × 1024 px</option><option value="2048">2048 × 2048 px</option></select></div>
         </div>
-        <p class="local-note">↳ Made right in your browser. Your content isn’t sent to a QR service.</p>
+        <p class="local-note"><strong class="callout">Made right in your browser.</strong> Your content isn’t sent to a QR service.</p>
       </section>
       <section class="qr-panel qr-output" aria-labelledby="preview-heading">
         <div class="preview-heading"><h2 id="preview-heading"><span class="step">02</span> Grab your code</h2><span class="live-tag">LIVE PREVIEW</span></div>

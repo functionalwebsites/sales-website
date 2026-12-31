@@ -1,0 +1,83 @@
+/* Learning controls live in the builder, never in exported pages. */
+#editing-column { container-type:inline-size; }
+.learn-switch { display:inline-flex; align-items:center; gap:5px; cursor:pointer; margin-left:auto; font-weight:400; min-height:32px; }
+.learn-switch input { width:15px; height:15px; cursor:pointer; margin:0; }
+.component-mode .learn-switch { display:none; }
+#learn-tips {
+  font:400 13px/1.48 var(--builder-mono); color:var(--ink);
+  flex:none; margin:4px 12px 0; overflow:auto; overflow-wrap:anywhere;
+  height:min(7.25em,23%); scroll-padding:4px;
+}
+#learn-tips p { margin:0; }
+#learn-tips strong, #lab-dom mark { display:inline; color:var(--paper); background:var(--ink); padding-inline:3px; }
+#learn-tips div { display:flex; gap:0 1.5em; flex-wrap:wrap; }
+#learn-tips button, #learn-lab nav button {
+  font:inherit; color:inherit; background:none; border:none; min-height:32px;
+  cursor:pointer; padding:0; text-decoration:underline; text-underline-offset:.18em;
+}
+#learn-tips button:hover { text-decoration-thickness:2px; }
+#mode-visual.learning #code-lesson:not(.file-guidance) { display:none; }
+@container (max-width:300px) {
+  #mode-visual #editing-column .panel-title-row { gap:4px; padding-inline:6px; font-size:12px; }
+  #editing-column .panel-switch { gap:2px; }
+  #mode-visual #editing-column .panel-switch button { padding-inline:3px; }
+  #editing-column .panel-collapse-btn { min-width:22px; width:22px; padding-inline:0; }
+  #learn-tips { font-size:12px; height:min(10em,24%); }
+}
+@layer product-editor {
+  #learn-lab[open] { padding-top:clamp(.5rem,2dvh,2rem) !important; }
+  #learn-lab #lab-title { font-size:clamp(1.75rem,min(4.7vw,7dvh),5rem) !important; margin-bottom:.2em !important; }
+  #learn-lab .modal-actions { padding-block:.4em max(.4em,env(safe-area-inset-bottom)) !important; }
+  @media (max-width:767px) {
+    #learn-lab[open] { padding-top:.4rem !important; }
+    #learn-lab .modal-actions { gap:4px !important; padding-block:.15em max(.15em,env(safe-area-inset-bottom)) !important; }
+  }
+}
+#learn-lab .lab-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2.2vw; margin-top:1.6dvh; flex:1; }
+#learn-lab .lab-columns section { display:flex; flex-direction:column; min-width:0; gap:clamp(.3rem,1dvh,.8rem); }
+#learn-lab :is(h3,p) { margin:0; line-height:1.4; }
+#learn-lab #lab-intro { max-width:none; }
+#learn-lab nav { display:flex; align-items:center; gap:1.2em; flex-wrap:wrap; }
+#learn-lab nav button { padding:.4em; }
+#learn-lab nav button[aria-pressed=true] { background:var(--ink); color:var(--paper); font-weight:bold; text-decoration:none; }
+#learn-lab h3 { padding:.4em 0; font-size:1em; }
+#learn-lab :is(#lab-tip,#lab-status) { font-size:.94em; }
+#lab-status { min-height:1.4em; }
+#learn-lab #lab-dom { margin:0; font:inherit; line-height:1.4; white-space:pre-wrap; overflow-wrap:anywhere; max-height:28dvh; overflow:auto; }
+#learn-lab iframe { display:block; width:100%; border:0; background:white; height:clamp(8rem,19dvh,13rem); }
+#lab-code { border:1px solid currentColor; flex:1 1 0; height:0; min-height:8rem; font-size:clamp(.9rem,1.05vw,1.2rem); }
+#lab-code > div { height:100%; }
+#lab-code .cm-content { padding:.7em; }
+@media (max-width:767px) {
+  #learn-lab .lab-columns { grid-template-columns:minmax(0,1fr); grid-template-rows:1fr auto; gap:.3rem; margin-top:.5rem; }
+  #learn-lab .lab-columns section { gap:.25rem; }
+  #learn-lab :is(#lab-intro,#lab-tip,#lab-status,#lab-dom) { font-size:.875rem; }
+  #learn-lab nav { gap:.6rem; }
+  #learn-lab h3 { padding:0; }
+  #lab-code { font-size:16px; min-height:5.5rem; }
+  #lab-code .cm-content { padding:.35em; }
+  #learn-lab iframe { height:7.25rem; }
+  #learn-lab #lab-dom { min-height:5.6em; }
+  #learn-lab .modal-actions { font-size:1rem; }
+  #learn-lab .modal-actions [data-hint]::after { display:none !important; }
+  #learn-tips button, .learn-switch { min-height:40px; }
+  #learn-tips { height:min(8em,25%); }
+}
+@media (max-width:767px) and (max-height:760px) {
+  #lab-intro span { display:none; }
+}
+@media (max-height:640px) and (max-width:767px), (max-height:500px) {
+  #learn-lab #lab-intro { display:none; }
+  #learn-lab .lab-columns { gap:.75rem; row-gap:.2rem; margin-top:.25rem; }
+  #learn-lab .lab-columns section { gap:.15rem; }
+  #learn-lab h3 { padding:0; font-size:.9rem; }
+  #learn-lab iframe { height:6.8rem; }
+  #learn-lab :is(#lab-tip,#lab-status,#lab-dom) { font-size:.875rem; line-height:1.25; }
+  #learn-lab #lab-dom { min-height:5em; }
+  #lab-code { min-height:4.8rem; }
+  #lab-code .cm-content { padding:.2em; line-height:1.4; }
+}
+@media (min-width:640px) and (max-height:500px) {
+  #learn-lab .lab-columns { grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:auto; }
+  #learn-lab .modal-actions [data-hint]::after { display:none !important; }
+}

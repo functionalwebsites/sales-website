@@ -239,6 +239,7 @@ try {
   );
   // Real ZIP generation and re-import retain new metadata and assets.
   const downloadPromise = page.waitForEvent("download");
+  page.once("dialog", dialog => dialog.message().includes("Make sure to change this") ? dialog.accept() : dialog.dismiss());
   await page.evaluate(() => downloadProjectZip(STATE.currentProjectId));
   const download = await downloadPromise;
   const zipBytes = await readFile(await download.path());

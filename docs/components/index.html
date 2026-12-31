@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reusable components — fun(web)</title>
+  <meta name="description" content="Build a header, form or section once. Add it from Elements, update linked copies across websites and keep an editable backup.">
+  <link rel="canonical" href="https://funweb.dev/docs/components/">
+  <link rel="stylesheet" href="/styles/docs.css">
+</head>
+<body>
+  <div id="header-placeholder"></div>
+  <main>
+    <section class="hero gear-hero">
+      <div class="hero-copy">
+        <div class="eyebrow">Components</div>
+        <h1>Reuse a design across websites</h1>
+        <p>If a café changes its logo, you can update the header on every page in one edit. Each website can still build its menu from its own pages.</p>
+      </div>
+      <aside class="hero-card">
+        <nav aria-label="In this guide">
+          <strong>In this guide</strong>
+          <ul>
+            <li><a href="#create">Design a header</a></li>
+            <li><a href="#responsive">Style smaller widths</a></li>
+            <li><a href="#place">Add a copy from Elements</a></li>
+            <li><a href="#update">Edit a design or one copy</a></li>
+            <li><a href="#capture">Save an existing section</a></li>
+            <li><a href="#form">Set up a contact form</a></li>
+            <li><a href="#backup">Move a component to another browser</a></li>
+          </ul>
+        </nav>
+      </aside>
+    </section>
+    <section class="section">
+      <article class="doc-card" id="create">
+        <h2>Design a header</h2>
+        <ol>
+          <li>Open the <a href="https://build.funweb.dev/">builder dashboard</a> and select <strong>Components</strong> at the bottom. You can start before you have a website.</li>
+          <li>Choose <strong>+ Header</strong>, enter a name such as “Shop navigation” and choose <strong>Create</strong>.</li>
+          <li>The same editor opens for components and presets. Edit HTML, CSS or JavaScript alongside a preview, or use the Properties tab to edit an element directly. Choose <strong>Save component</strong> to keep the design.</li>
+          <li>For the header settings, choose <strong>Visual</strong> in the top bar. In <strong>Properties</strong>, set the brand name, logo and colors. Leave <strong>Include pages from the destination website</strong> checked to build the menu from each site’s own pages. Turn it off to use only your custom links.</li>
+          <li>Under <strong>Mobile Layout</strong>, choose <strong>Hamburger menu</strong>. Set the icon size from 16 to 64 pixels. The tap target stays at least 44 pixels wide and tall.</li>
+          <li>Use <strong>Open menu from</strong> to choose a full-height left or right drawer or a full-width drawer from the top. Check <strong>Full screen menu</strong> to fill the screen from any edge.</li>
+          <li>Choose <strong>Animate menu</strong> for a sliding transition. Visitors who prefer reduced motion get an instant change. Use the X inside the menu or press Escape to close it.</li>
+          <li>Drag the preview slider below the mobile breakpoint. Click the hamburger to test it or check <strong>Show mobile menu open in builder preview</strong> to keep the links visible while editing. Published menus start closed.</li>
+          <li>In Visual, choose <strong>Save</strong> and return to Components. You can also switch back to <strong>Code</strong> with your edits and choose <strong>Save component</strong>. Your header is ready to use in any website in this browser.</li>
+        </ol>
+        <p>For other designs, start with <strong>Section</strong>, <strong>Contact form</strong>, <strong>Footer</strong> or <strong>Blank</strong>. The whole canvas becomes one component. Use <strong>Layers</strong> to select a nested element and <strong>Elements</strong> to add another.</p>
+      </article>
+      <article class="doc-card">
+        <h2>See what a control changes</h2>
+        <p>Open <strong>CSS</strong>, hold <kbd>Shift</kbd> and click <strong>Properties</strong>. Change the padding and watch the declaration update in CSS. Type another value in that same rule to see the control and preview follow it.</p>
+        <p>Shift-click a tab again to close just that pane. Choose <strong>Show all</strong> to compare HTML, CSS, JavaScript and Properties together. On a phone, scroll between the panes. Click any tab on its own to focus on it.</p>
+        <p>The Header and Contact form examples put structure in HTML, styling in CSS and behavior in JavaScript. Choose <strong>Run JavaScript</strong> to test a script you trust. Editing generated behavior replaces it for this design. Set the menu options or form recipient in Visual first.</p>
+      </article>
+      <article class="doc-card" id="responsive">
+        <h2>Style smaller widths</h2>
+        <p>Drag the preview slider until the layout needs a change, or enter an exact pixel width. Use <strong>Fit</strong> to follow the panel width. On a phone, use <strong>See preview</strong> and <strong>Back to edit</strong> to move between the two.</p>
+        <ol>
+          <li>Open <strong>Properties</strong> and choose the element you want to style. For example, select a heading.</li>
+          <li>Set the preview to 420 pixels and choose <strong>Style up to 420px</strong>. Change the font size. Open CSS to see the new <code>@media (max-width: 420px)</code> rule.</li>
+          <li>Check the result at 420 and 421 pixels. Choose a breakpoint from the menu to revisit it. Moving the slider only resizes the preview.</li>
+          <li>Use <strong>Style source</strong> to return to the base rule or another breakpoint. Text edits apply at every width. Save the component when you’re ready to update linked copies.</li>
+        </ol>
+      </article>
+      <article class="doc-card" id="place">
+        <h2>Add a copy from Elements</h2>
+        <ol>
+          <li>Open a website and choose a page in <strong>Files</strong>.</li>
+          <li>Open <strong>Elements</strong> and expand <strong>Layout and components</strong> below the HTML elements. Your saved designs appear after the built-in items. You can also search for the name.</li>
+          <li>Choose an insert position, then click <strong>Shop navigation</strong>. To move it to the top, select the header in Layers and use the up arrow in Properties.</li>
+          <li>Repeat on any other pages that need the header. Check Preview and save the website.</li>
+        </ol>
+        <p>You can add the same design more than once. If you insert it in the wrong place, choose Undo.</p>
+      </article>
+      <article class="doc-card" id="update">
+        <h2>Edit a design or one copy</h2>
+        <p>Open <strong>Components</strong> on the dashboard and choose <strong>Edit</strong> beside the header. Edit the code and choose <strong>Save component</strong>, or choose <strong>Visual</strong> to change the logo and then <strong>Save</strong>. This updates every linked copy on websites saved in this browser. Preview and publish each site separately when ready.</p>
+        <p>To open the same editor from a website, turn on <strong>Developer mode</strong> on the dashboard. In Elements, click <strong>Code</strong> beside a design. Edit HTML, CSS or JavaScript and check the preview. For a design with several parts, select a part to edit. Use <strong>Run JavaScript</strong> to test behavior you trust.</p>
+        <ul>
+          <li><strong>Saved components</strong> update across websites when you save the original. A structural change can replace local edits. Keep a ZIP backup if you need the old version.</li>
+          <li><strong>Built-in layouts and section presets</strong> update existing copies and future inserts in this project. Save the website to keep the change. Standard HTML elements stay independent.</li>
+          <li><strong>One copy.</strong> Select the copy in Properties to make a local edit. Choose <strong>Unlink component</strong> on a saved component’s outer block to stop receiving changes. Delete a copy to remove it from that page.</li>
+        </ul>
+        <p>On hand-written HTML pages, keep the paired <code>fw-component</code> comments around a copy. They mark the content the builder can replace. If a marker is missing, repair the pair in Code before updating the original.</p>
+        <p>Deleting a component from the dashboard leaves its copies in place and stops shared updates.</p>
+      </article>
+      <article class="doc-card" id="capture">
+        <h2>Save an existing section</h2>
+        <p>In a website, select the outer section in <strong>Layers</strong> and choose <strong>Save as component</strong> in Properties. Selecting a heading inside the section saves just that heading.</p>
+        <p>The confirmation tells you whether the selected element will become the first managed copy. Look for the new name in <strong>Layout and components</strong>. Save the website before leaving.</p>
+        <p>Library images travel with the design. Check any styles, scripts and links that depend on the original website. For a whole site layout, see <a href="/docs/custom-templates/">website templates</a>. For JSON packs, see <a href="/docs/custom-blocks/">custom blocks</a>.</p>
+      </article>
+      <article class="doc-card" id="form">
+        <h2>Set up a contact form</h2>
+        <p>Choose <strong>+ Contact form</strong> in Components and name it. Choose <strong>Visual</strong>. In Properties, enter the <strong>Recipient Email</strong>, edit the subject and choose the fields visitors need. Give each field a clear label and mark only essential fields as required.</p>
+        <p>Try the form in Preview with sample information. It opens a draft in the visitor’s email app. The visitor still has to send it. Check the recipient before reusing the form on a different website.</p>
+      </article>
+      <article class="doc-card" id="backup">
+        <h2>Move a component to another browser</h2>
+        <ol>
+          <li>Save the original. On the dashboard, open <strong>Components</strong> and choose <strong>Download ZIP</strong> beside its name.</li>
+          <li>In the other browser or the <a href="https://build.funweb.dev/download/">offline builder</a>, open <strong>Components</strong>, choose <strong>Import ZIP</strong> and select the intact file.</li>
+        </ol>
+        <p>Import creates a new original with its own set of copies. It won’t take over copies placed from a previous original. A <a href="/docs/export-selfhost/">website backup</a> includes the copies on its pages. Keep separate ZIPs for the originals you want to reuse.</p>
+      </article>
+    </section>
+  </main>
+  <div id="footer-placeholder"></div>
+  <script src="/components/components.js" defer></script>
+</body>
+</html>

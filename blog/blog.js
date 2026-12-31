@@ -1,65 +1,101 @@
 (() => {
-  const progressBar = document.querySelector('[data-blog-progress]');
+  const progress = document.querySelector('[data-blog-progress]');
   const toc = document.querySelector('[data-blog-toc]');
   const article = document.querySelector('[data-blog-article]');
+  if (!article || !toc) return;
 
-  const updateProgress = () => {
-    if (!progressBar) return;
-    const scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
-    const maxScroll = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-    const progress = maxScroll > 0 ? Math.min(100, Math.max(0, (scrollTop / maxScroll) * 100)) : 0;
-    progressBar.style.width = `${progress}%`;
-  };
-
-  const buildToc = () => {
-    if (!toc || !article) return;
-    const headings = Array.from(article.querySelectorAll('h2[id], h3[id]'));
-    if (!headings.length) {
-      toc.hidden = true;
-      return;
+  // Use the published index order, including for visitors arriving at a direct link.
+  async function addAdjacentNotes(pager) {
+    const response = await fetch('/blog/');
+    if (!response.ok) return;
+    const index = new DOMParser().parseFromString(await response.text(), 'text/html');
+    const cards = Array.from(index.querySelectorAll('a.blog-card[href^="/blog/"]'));
+    const path = location.pathname.replace(/(?:\/index\.html|\/)?$/, '/');
+    const current = cards.findIndex(card => card.getAttribute('href') === path);
+    if (current < 0) return;
+    for (const [card, rel, label] of [
+      [cards[current - 1], 'prev', 'previous note'],
+      [cards[current + 1], 'next', 'next note']
+    ]) {
+      if (!card) continue;
+      const anchor = document.createElement('a');
+      anchor.href = card.getAttribute('href');
+      anchor.rel = rel;
+      anchor.textContent = label;
+      const title = card.querySelector('h2')?.textContent.trim();
+      if (title) {
+        anchor.title = title;
+        anchor.setAttribute('aria-label', label + ', ' + title);
+      }
+      pager.append(anchor);
     }
+  }
+  const pager = document.querySelector('.reading-pager');
+  if (pager) addAdjacentNotes(pager).catch(() => {
+    // Home and all notes remain usable when the index is unavailable.
+    pager.hidden = true;
+  });
 
-    const list = document.createElement('ol');
-    headings.forEach((heading) => {
-      const item = document.createElement('li');
-      const link = document.createElement('a');
-      link.href = `#${heading.id}`;
-      link.textContent = heading.textContent;
-      item.appendChild(link);
-      list.appendChild(item);
-    });
-    toc.appendChild(list);
+  const headings = Array.from(article.querySelectorAll('h2[id], h3[id]'));
+  const list = document.createElement('ol');
+  const links = headings.map(heading => {
+    const item = document.createElement('li');
+    const link = document.createElement('a');
+    link.href = '#' + heading.id;
+    link.textContent = heading.textContent;
+    item.append(link);
+    list.append(item);
+    return link;
+  });
+  toc.hidden = !links.length;
+  toc.append(list);
 
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        toc.querySelectorAll('a').forEach((link) => {
-          if (link.getAttribute('href') === `#${entry.target.id}`) {
-            link.setAttribute('aria-current', 'location');
-          } else {
-            link.removeAttribute('aria-current');
-          }
-        });
-      });
-    }, {
-      rootMargin: '-20% 0px -70% 0px',
-      threshold: 0,
-    });
+  // The same link jumps to the list on phones and focuses the sticky index on desktop.
+  document.addEventListener('click', event => {
+    if (!event.target.closest('.actions a[href="#contents"]') || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    if (getComputedStyle(toc).position !== 'sticky' || !links.length) return;
+    event.preventDefault();
+    const active = toc.querySelector('[aria-current]') || links[0];
+    active.focus({ preventScroll: true });
+    active.scrollIntoView({ block: 'nearest' });
+  });
 
-    headings.forEach((heading) => observer.observe(heading));
-  };
+  let current = -1;
+  function updateReadingPosition() {
+    if (article.closest('[hidden]')) return;
+    const top = document.querySelector('.mast')?.offsetHeight || 0;
+    const bottom = innerHeight - (document.querySelector('.dock')?.offsetHeight || 0);
+    if (progress) {
+      // The newsletter and directory aren't part of the article.
+      const distance = scrollY + article.getBoundingClientRect().bottom - bottom;
+      const fraction = distance > 0 ? Math.min(1, scrollY / distance) : 1;
+      progress.style.width = (fraction * 100) + '%';
+    }
+    const next = headings.findLastIndex(heading => heading.getBoundingClientRect().top <= top + 32);
+    if (next === current) return;
+    links[current]?.removeAttribute('aria-current');
+    current = next;
+    const active = links[current];
+    if (!active) return;
+    active.setAttribute('aria-current', 'location');
+    if (toc.scrollHeight > toc.clientHeight && !toc.contains(document.activeElement)) {
+      const offset = active.offsetTop;
+      if (offset < toc.scrollTop || offset + active.offsetHeight > toc.scrollTop + toc.clientHeight) {
+        toc.scrollTop = offset - toc.clientHeight / 3;
+      }
+    }
+  }
 
-  let frame = 0;
-  const requestProgress = () => {
+  let frame;
+  function requestUpdate() {
     if (frame) return;
-    frame = window.requestAnimationFrame(() => {
-      frame = 0;
-      updateProgress();
+    frame = requestAnimationFrame(() => {
+      frame = null;
+      updateReadingPosition();
     });
-  };
-
-  buildToc();
-  updateProgress();
-  window.addEventListener('scroll', requestProgress, { passive: true });
-  window.addEventListener('resize', requestProgress);
+  }
+  new ResizeObserver(requestUpdate).observe(article);
+  window.addEventListener('scroll', requestUpdate, { passive: true });
+  window.addEventListener('resize', requestUpdate);
+  requestUpdate();
 })();

@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Make a tiny website or note that fits inside a QR code. Write, print and read it offline with qr(web).">
+  <title>qr(web) · fun(web)</title>
+  <link rel="manifest" href="app.webmanifest">
+  <link rel="icon" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="stylesheet" href="studio.css">
+  <script src="appearance.js"></script>
+</head>
+<body class="qr-fields">
+<header class="product-mast">
+  <a class="wordmark" href="https://funweb.dev/" aria-label="fun(web) home">fun(web)</a>
+  <nav aria-label="Workspace">
+    <button data-view="studio" aria-pressed="true">studio</button>
+    <button data-view="reader" aria-pressed="false">reader</button>
+    <button data-view="guide" aria-pressed="false">how it works</button>
+  </nav>
+</header>
+<main>
+  <section id="studio" aria-labelledby="title">
+    <div class="intro">
+      <h1 id="title">qr(web)</h1>
+      <p>Put a tiny website on paper.</p>
+    </div>
+    <nav class="jump" aria-label="Studio sections"><a href="#editor">edit</a><a href="#live">preview</a><a href="#output">QR &amp; print</a></nav>
+    <div class="workspace">
+      <section id="editor" aria-label="Editor">
+        <div class="bar" role="group" aria-label="Edit">
+          <button data-tab="design" aria-pressed="true">design</button>
+          <button data-tab="html" aria-pressed="false">HTML</button>
+          <button data-tab="css" aria-pressed="false">CSS</button>
+          <button data-tab="js" aria-pressed="false">JS</button>
+          <button data-tab="text" aria-pressed="false">plain text</button>
+        </div>
+        <div id="design">
+          <label>Heading<input id="heading" value="Hello, paper!"></label>
+          <label>Message<textarea id="message" rows="3">I'm a website. I live inside this little square.</textarea></label>
+          <div class="pair">
+            <label>Typeface<select id="font"><option>monospace</option><option>sans-serif</option><option>serif</option><option>system-ui</option></select></label>
+            <label>Align<select id="align"><option>center</option><option>left</option><option>right</option></select></label>
+          </div>
+          <div class="style-row">
+            <label for="size">Heading size (px)</label>
+            <input type="range" min="16" max="64" value="32" id="size">
+            <input type="number" min="16" max="64" value="32" id="sizeValue" aria-label="Heading size in pixels" required>
+          </div>
+          <div class="pair colors">
+            <div class="style-row">
+              <label for="fg">Text color</label>
+              <input type="color" id="fg" value="#000000">
+              <input id="fgValue" value="#000000" aria-label="Text color hex code" spellcheck="false" autocapitalize="off" pattern="#?[a-fA-F0-9]{6}" required>
+            </div>
+            <div class="style-row">
+              <label for="bg">Background</label>
+              <input type="color" id="bg" value="#00ff00">
+              <input id="bgValue" value="#00ff00" aria-label="Background hex code" spellcheck="false" autocapitalize="off" pattern="#?[a-fA-F0-9]{6}" required>
+            </div>
+          </div>
+          <label><input type="checkbox" id="smile" checked> Include smiley</label>
+        </div>
+        <div id="source" hidden>
+          <label id="codeLabel" class="sr" for="code">HTML</label>
+          <textarea id="code" rows="14" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+          <p id="tip" class="small"></p>
+        </div>
+        <div class="row controls">
+          <button id="openFile">open file</button><input id="file" type="file" accept=".html,.htm,.txt,text/html,text/plain" hidden>
+          <button id="blank">clear</button><button id="restore">restore example</button>
+        </div>
+      </section>
+      <section id="live" aria-labelledby="previewTitle">
+        <div class="bar"><h2 id="previewTitle">preview</h2><button id="run">run JS</button></div>
+        <iframe title="Your page preview" sandbox="" id="preview"></iframe>
+        <div class="row controls">
+          <button id="copySource">copy HTML</button><button id="saveSource">save HTML</button>
+        </div>
+        <p class="small" id="previewNote"></p>
+        <p class="small">Save a copy before closing this tab.</p>
+      </section>
+      <section id="output" aria-labelledby="qrTitle">
+        <div class="bar">
+          <h2 id="qrTitle">QR code</h2>
+          <button id="test">verify</button>
+          <button id="enlarge" aria-haspopup="dialog">scan larger</button>
+        </div>
+        <div id="symbol"></div>
+        <div class="meter"><meter id="usage" min="0" max="2953" value="0" aria-label="QR capacity used"></meter><output id="percent" for="usage"></output></div>
+        <p id="details" class="small" role="status"></p>
+        <div class="pair settings">
+          <label>Format<select id="format">
+            <option value="auto">auto data URL</option>
+            <option value="percent">percent URL</option>
+            <option value="base64">Base64 URL</option>
+            <option value="packed">packed · offline</option>
+            <option value="link">reader link</option>
+            <option value="raw" hidden>plain text</option>
+          </select></label>
+          <label>Correction<select id="level"><option value="L">L · low</option><option value="M" selected>M · medium</option><option value="Q">Q · high</option><option value="H">H · highest</option></select></label>
+        </div>
+        <p class="small" id="compat"></p>
+        <button id="checkCamera" aria-haspopup="dialog">test your phone camera</button>
+      </section>
+    </div>
+    <div class="actions">
+      <button id="copyQR">copy data URL</button>
+      <button id="png">download PNG</button>
+      <button id="svg">download SVG</button>
+      <button id="print">print</button>
+    </div>
+    <details><summary>See what’s in the code</summary>
+      <p class="small" id="sourceSize"></p>
+      <textarea id="payload" aria-label="QR content" rows="4" readonly></textarea>
+    </details>
+  </section>
+  <section id="reader" hidden aria-labelledby="readTitle">
+    <h1 id="readTitle">reader</h1>
+    <div class="readerGrid">
+      <div>
+        <p id="readerOffline" role="status"></p>
+        <p>In airplane mode, scan here. Opening a link from your phone’s Camera can still require internet.</p>
+        <div class="row">
+          <button id="scan">start camera</button><button id="image">open image</button>
+          <input id="photo" type="file" accept="image/*" hidden>
+        </div>
+        <video id="camera" muted playsinline hidden aria-label="Camera view"></video>
+        <details id="offlineHelp">
+          <summary>Set up offline reading</summary>
+          <p>Open this reader online once and wait for “offline ready.” If you add it to your Home Screen, open it from that icon while still online. Each browser and installed app saves its own copy.</p>
+          <p class="small">Try airplane mode with this screen open. Tap “start camera” or “open image.” The same reader link works here without visiting the web address.</p>
+          <button id="recheck">check saved copy</button>
+        </details>
+        <label>QR contents<textarea id="paste" rows="5" placeholder="data:text/html,…" spellcheck="false" autocapitalize="off"></textarea></label>
+        <button id="read">read it</button>
+        <p id="readStatus" role="status"></p>
+        <div id="received" hidden>
+          <p class="small" id="warning">Scripts are off. Only run code you trust. Never enter passwords here.</p>
+          <div class="row"><button id="execute">run JS</button><button id="inspect">view source</button><button id="edit">edit in studio</button></div>
+          <pre id="decoded" hidden></pre>
+        </div>
+      </div>
+      <iframe id="result" title="Scanned page" sandbox="" hidden></iframe>
+    </div>
+  </section>
+  <section id="guide" class="guide" hidden aria-labelledby="guideTitle">
+    <h1 id="guideTitle">how it works</h1>
+    <h2>What’s on the paper?</h2>
+    <p>Every square holds a few bits. Together they can spell a note, draw a page or even run a tiny game. Anyone with the code can read it. Keep secrets out.</p>
+    <h2>Choose a format</h2>
+    <p><strong>Plain text</strong> puts the words straight in the code. It’s the smallest way to share a note. The plain text tab keeps a separate draft.</p>
+    <p><strong>Data URL</strong> wraps your page in a single string. Auto picks the shorter of percent encoding and Base64. Use the reader for these codes. The iPhone Camera may say “No usable data found.”</p>
+    <p><strong>Packed</strong> compresses your page and skips the web address. This often leaves room for more words. Use the qr(web) reader to unpack it, even offline.</p>
+    <p><strong>Reader link</strong> gives phone cameras a normal web address. The compressed page follows the # and is decoded on the device. The first visit needs internet. A browser may still need a connection when opening a link from Camera.</p>
+    <p>Camera struggling? Choose “test your phone camera” in the studio. Try a short web address first, then a tiny page. “Verify” checks the original image here. It can’t tell which links a phone will open.</p>
+    <h2>Going offline?</h2>
+    <p>Open the reader online and wait for “offline ready.” On iPhone, you can use Share and Add to Home Screen. Open the installed app once online and wait for its own copy. In airplane mode, open the reader first, then scan or choose a saved photo.</p>
+    <p>If Camera opens an offline error, try that same link once while online in your regular browser. A copy saved at funweb.dev/qrweb/ won’t load a link to qr.funweb.dev, or vice versa. Scanning inside the reader works with both.</p>
+    <p>For a copy you can keep on a computer, download the studio below. Open the HTML file in your browser. Save your creations separately before closing the tab.</p>
+    <h2>Make every byte count</h2>
+    <p>Each character takes one or more bytes. Small codes scan more easily. Use short sentences, CSS shapes and inline SVG. Keep everything in the file. External images, fonts and scripts won’t travel with it.</p>
+    <p>Higher error correction helps with worn paper but leaves less space. Try medium first. Print large, keep the white margin and test the actual print before making copies.</p>
+    <h2>Why a separate reader?</h2>
+    <p>Camera apps decide which links to open. This reader decodes a photo locally, shows the source and previews HTML in a sandbox with scripts off. It never follows a scanned link automatically.</p>
+  </section>
+</main>
+<dialog id="scanView" aria-labelledby="scanTitle">
+  <div class="bar">
+    <h2 id="scanTitle">Camera test</h2>
+    <button id="closeScan" autofocus>close</button>
+  </div>
+  <div role="group" aria-label="What to scan" class="row">
+    <button data-sample="home">1. web address</button>
+    <button data-sample="tiny">2. tiny page</button>
+    <button data-sample="mine">your code</button>
+  </div>
+  <div id="bigCode"></div>
+  <p id="scanHelp" role="status"></p>
+</dialog>
+<footer><span id="offline" role="status"></span><a id="portable" href="qrweb.html" download>download offline studio</a></footer>
+<p id="notice" role="status"></p>
+<script src="qrcode.js"></script>
+<script src="vendor/jsQR.js"></script>
+<script src="codec.js"></script>
+<script src="palette.js"></script>
+<script src="studio.js"></script>
+</body>
+</html>

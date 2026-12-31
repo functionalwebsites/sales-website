@@ -21,9 +21,13 @@ for (const match of html.matchAll(/(?:href|src)="(\/[^"#]*)"/g)) {
   const path = new URL(match[1], canonical).pathname;
   await access(new URL(`.${path}`, root));
 }
+// Both entry points now render the Huntington Beach link in the shared masthead.
+assert.ok((await read('components/site.js')).includes(`href="${route}"`));
 for (const file of ['index.html', 'services/index.html']) {
-  assert.ok((await read(file)).includes(`href="${route}"`), `${file} should link to the local page`);
+  assert.ok((await read(file)).includes('src="/components/site.js"'), `${file} should load the masthead`);
 }
+assert.match(html, /<pre role="img" aria-label="Huntington Beach [^"]+">/);
+assert.match(html, /<figcaption>A little hometown pride<\/figcaption>/i);
 assert.ok((await read('sitemap.xml')).includes(`<loc>${canonical}</loc>`));
 const response = await onRequest({request: new Request('https://functionalwebsites.com/robots.txt')});
 assert.match(await response.text(), /Allow: \/\nSitemap: https:\/\/functionalwebsites.com\/sitemap.xml/);

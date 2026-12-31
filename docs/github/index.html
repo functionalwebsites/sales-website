@@ -17,8 +17,6 @@
   <title>GitHub Pages Deployment — Functional Websites</title>
   <link rel="stylesheet" href="/components/hero-gear.css">
   <link rel="stylesheet" href="/styles/docs.css">
-<link rel="stylesheet" href="/styles/appearance.css">
-<script src="/components/appearance.js"></script>
 </head>
 <body>
   <div id="header-placeholder"></div>
@@ -83,8 +81,8 @@
         <h3>Step 1: Export the Site</h3>
         <ol>
           <li>Open your project in the Site Builder.</li>
-          <li>Click <strong>Download ZIP</strong>.</li>
-          <li>Extract the ZIP on your computer.</li>
+          <li>Choose <strong>Download ZIP</strong> in Tools or <strong>Download</strong> beside the website on the dashboard.</li>
+          <li>Keep the original ZIP private. Extract a copy and <a href="/docs/export-selfhost/">separate the public files</a> from the builder project data before committing.</li>
           <li>Confirm the extracted folder contains <code>index.html</code> at the root.</li>
         </ol>
 
@@ -231,7 +229,7 @@ git push -u origin main
           <li><strong>Use clear repository names:</strong> A readable repo name makes the GitHub Pages URL easier to share.</li>
           <li><strong>Keep exports small:</strong> Compress large images before publishing.</li>
           <li><strong>Test before publishing:</strong> Use Preview in the builder and check mobile layout.</li>
-          <li><strong>Protect credentials:</strong> Prefer manual export if you do not want to store a token in your browser.</li>
+          <li><strong class="callout">Protect credentials:</strong> Prefer manual export if you do not want to store a token in your browser.</li>
         </ul>
       </article>
     </section>

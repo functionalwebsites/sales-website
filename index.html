@@ -1,27 +1,23 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light" data-theme-lock="light">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Independent web design for small businesses. Own your website files, keep hosting costs low, and get a clear project quote without a required retainer.">
+  <meta name="description" content="Website bill creeping up every year? I help small businesses leave their website builder, keep the design they like, and take their files to a new host.">
   <meta property="og:title" content="Small Business Web Design. Own Your Website. | Functional Websites">
-  <meta property="og:description" content="Independent web design for small businesses. Own your website files, keep hosting costs low, and get a clear project quote without a required retainer.">
-  <link rel="apple-touch-icon" sizes="180x180" href="/img/favicon/apple-touch-icon.png">
-  <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon/favicon-32x32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon/favicon-16x16.png">
-  <link rel="manifest" href="/img/favicon/site.webmanifest">
-  <link rel="mask-icon" href="/img/favicon/safari-pinned-tab.svg" color="#10100d">
-  <link rel="shortcut icon" href="/img/favicon/favicon-32x32.png">
-  <meta name="msapplication-TileColor" content="#f5efe0">
-  <meta name="msapplication-config" content="/img/favicon/browserconfig.xml">
-  <meta name="theme-color" content="#f5efe0">
+  <meta property="og:description" content="Website bill creeping up every year? I help small businesses leave their website builder, keep the design they like, and take their files to a new host.">
+  <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon/fw2027/icon-16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon/fw2027/icon-32.png">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/img/favicon/fw2027/icon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="/img/favicon/fw2027/icon-180.png">
+  <link rel="manifest" href="/img/favicon/fw2027/site.webmanifest">
+  <meta name="theme-color" content="#ffffff">
   <meta name="color-scheme" content="only light">
   <title>Small Business Web Design. Own Your Website. | Functional Websites</title>
-  <link rel="stylesheet" href="/styles/shared.css">
+
   <link rel="canonical" href="https://functionalwebsites.com/">
   <meta property="og:url" content="https://functionalwebsites.com/">
-  <link rel="stylesheet" href="/styles/home-hero.css">
-  <link rel="stylesheet" href="/styles/home.css">
+
 <script>
 // Keep links to the former homepage guide sections useful.
 if (['#features', '#comparison', '#services'].includes(location.hash)) {
@@ -30,53 +26,104 @@ if (['#features', '#comparison', '#services'].includes(location.hash)) {
 </script>
 <link rel="stylesheet" href="/styles/appearance.css">
 <script src="/components/appearance.js"></script>
-</head><body>
-<div id="header-placeholder"></div>
-<a class="home-skip" href="#main">Skip to content</a>
+</head><body class="home">
+<div id="header-placeholder"><noscript><nav><a href="/">functional (websites)</a> · <a href="/services/">services</a> · <a href="/pricing/">pricing</a> · <a href="/hosting/">hosting</a> · <a href="/blog/">notes</a> · <a href="/get-a-quote/">get a quote</a> · <a href="tel:+17149883466">714-988-3466</a></nav></noscript></div>
+
 <main id="main">
-<section class="hero home-hero" aria-labelledby="home-heading">
- <div class="shop-hero-inner"><div class="shop-board">
-  <div class="shop-board-top"><span class="original-only">Functional Websites</span><img class="ink-only ink-wordmark" src="/styles/themes/assets/web-design-bw.png" alt="Web design" width="2172" height="724"><span>Independent web design</span></div>
-  <h1 id="home-heading" class="shop-title"><span class="shop-kicker">For small businesses</span><span>Own your</span><span>website.</span></h1>
-  <p class="ownership-lead">Stop paying too much for hosting.</p>
-  <p class="home-hero-note">A website that looks right, works well, and belongs to you. I build it, help you get it online, and hand over the files. No required retainer.</p>
-  <nav class="hero-buttons" aria-label="Next steps"><a class="btn btn-primary btn-large" href="/get-a-quote/">Get a website quote</a><a class="btn btn-secondary btn-large" href="/services/">Explore services</a></nav>
-  <div class="shop-board-bottom"><span>Your files. Your choice of host.</span><span>Based in Huntington Beach, CA</span></div>
- </div></div>
+<section class="home-intro" data-actions="quote services" aria-labelledby="home-heading">
+  <h1 id="home-heading"><span>own your</span> <span>website.</span></h1>
+  <noscript><a href="/get-a-quote/">get a quote</a> · <a href="/services/">explore services</a></noscript>
 </section>
-<section class="home-work home-section" aria-labelledby="work-title">
- <div class="home-section-heading"><p class="home-kicker">What do you need?</p><h2 id="work-title">A new site. Or a better deal on the one you have.</h2></div>
- <div class="home-offer"><div><h3>Build a website for your business.</h3><p>Clear information, a good experience on phones, and an easy way for customers to contact you. Designed around what your business actually needs.</p></div><div class="home-offer-action"><p>New builds from <strong>$1,500*</strong></p><a class="btn btn-primary btn-large" href="/get-a-quote/">Plan your website</a></div></div>
- <div class="home-offer"><div><h3>Keep your look. Cut the hosting bill.</h3><p>Already like your website? An as-is clone can move suitable pages to free static hosting. Forms, bookings, and other connected features may need separate setup.</p></div><div class="home-offer-action"><p>Basic website clone <strong>$300</strong></p><a class="btn btn-secondary btn-large" href="/services/300-website-clone/">See the clone deal</a></div></div>
- <p class="home-small">*A starting estimate for a new site; final scope is quoted before work starts. Domain renewal, email, and optional services are separate.</p>
+<section class="home-section home-static" id="static" data-actions="move static" aria-labelledby="static-title">
+  <div>
+    <h2 id="static-title">Same site.<br>Bigger bill?</h2>
+    <figure class="ascii-art" style="--columns: 50">
+      <pre role="img" aria-label="A shop on wheels, still open for business as it moves."><span aria-hidden="true">        ____________________________
+       | o o o  |   your website    |
+       |--------'-------------------|_______
+       |     __________________     |  ___  \
+   ----|    /___/___/___/___/___\   | |   \  \
+       |    '---'---'---'---'---'   | |____\  \__
+  -----|    |  ________   ____  |   |  --        |
+       |    | |  OPEN  | |    | |   |          [=|
+    ---|    | |________| |   o| |   |____________|
+       |____|____________|____|_|___|____________|
+        '---(  @  )-------------------(  @  )---'
+  ___________'---'_____________________'---'______</span></pre>
+    </figure>
+  </div>
+  <div>
+    <p>Another year, another price hike. With some website builders, leaving means <strong>starting over.</strong></p>
+    <p>I turn your pages into a <strong>static site</strong>. You get a copy that works without the builder. Host it almost anywhere, often for <strong><span data-type-in>$0/month</span></strong>.</p>
+    <p>Next time the price goes up, take your site with you.</p>
+    <p class="home-small">You still pay for a web address.</p>
+    <a data-dock-source href="/services/300-website-clone/" data-action="move" data-label="$300 website move">$300 website move</a>
+    <a data-dock-source href="/static-websites/">Why static?</a>
+  </div>
 </section>
-<section class="home-about" aria-labelledby="about-title"><div class="home-section home-about-inner">
- <div><p class="home-kicker">Work directly with the person building it</p><h2 id="about-title">Experienced web design.<br>No bullshit.</h2></div>
- <div><p>I’m Cooper. I want to do the job well and leave you with a website that keeps working. I’m not trying to turn every project into a monthly retainer.</p><p>We agree on the work and the price. I build and launch it, then give you the files. You can bring me back for changes at <strong>$150/hour</strong>, handle them yourself, or hire someone else.</p><a class="home-text-link" href="mailto:cooper@functionalwebsites.com">Tell me about your business</a></div>
+<section class="home-work home-section" data-actions="move quote" id="work" aria-labelledby="work-title">
+ <div class="home-section-heading"><p class="home-kicker">What do you need?</p><h2 id="work-title">Move it or start fresh?</h2></div>
+ <div class="home-offers">
+ <div class="home-offer"><div><h3>Like your site? Let’s move it.</h3><p>I’ll check if your pages can move to free hosting. Keep your design, words, and photos. Forms and bookings may need separate setup.</p></div><div class="home-offer-action"><p>One-time move <strong><span data-type-in>$300</span></strong></p><a class="btn btn-secondary btn-large" href="/services/300-website-clone/" data-dock-source>See what moves with your site</a></div></div>
+ <div class="home-offer"><div><h3>Build a website for your business.</h3><p>I’ll design a site around what your customers need to find on their phones. You get the finished files and choose where to host them.</p></div><div class="home-offer-action"><p>New builds from <strong><span data-type-in>$1,500*</span></strong></p><a class="btn btn-primary btn-large" href="/get-a-quote/" data-dock-source>Plan your website</a></div></div>
+ </div>
+ <p class="home-small">*I’ll confirm the price for your new site before work starts. Domain renewal, email, and optional services are separate.</p>
+</section>
+<section class="home-about" data-actions="email phone" id="about" aria-labelledby="about-title"><div class="home-section home-about-inner">
+ <div class="home-section-heading"><p class="home-kicker">Work directly with the person building it</p><h2 id="about-title">Experienced web design.<br>No bullshit.</h2>
+    <figure class="ascii-art" style="--columns: 52">
+        <pre role="img" aria-label="Cooper’s desk with a terminal, a keyboard, and a steaming mug.">
+<span aria-hidden="true">  _________________________________
+ / _______________________________ \__
+| |                               | |#|
+| |  &gt; functional                 | |#|
+| |    (websites)                 | |#|
+| |                               | |#|     )  (
+| |  &gt; _                          | |#|    (    )
+| |_______________________________| |#|     )  (
+|______________________________o____|#/   .------.
+             |#######|                    |######|_)
+       ______|#######|______              |######|
+   ___/_____________________\___          '------'
+  / /_/ /_/ /_/ /_/ /_/ /_/ /_/ /|       ________
+ / /_/ /_/ /_________/ /_/ /_/ /#/      /__|__ /|
+/_____________________________/#/      (_______)/
+ '#############################'</span></pre>
+      </figure>
+ </div>
+ <div class="home-bio"><p>I’m Cooper. I build websites for small businesses, help you get online, and hand over the files.</p><p>If your renewal bill looks steep, send me your site. I’ll tell you what can move, what costs extra, and when you’re better off staying put.</p><p>We agree on the price before I start. No monthly retainer required.</p><p>You can bring me back for changes at <strong><span data-type-in>$150/hour</span></strong>, handle them yourself, or hire someone else.</p><a class="home-text-link" data-dock-source href="mailto:cooper@functionalwebsites.com">Tell me about your business</a></div>
 </div></section>
-<section class="home-section home-static" aria-labelledby="static-title"><div><p class="home-kicker">How I keep the ongoing costs down</p><h2 id="static-title">A simpler website has less to maintain.</h2></div><div><p>I build static websites: fast, portable pages that can stay useful for years without a pile of plugins to keep updating. Suitable sites can run on free or low-cost hosting.</p><p>You don’t need to learn the technology. I’ll explain what fits your business, what it costs, and what needs a connected service.</p><a class="home-text-link" href="/static-websites/">Why I build static websites</a></div></section>
-<section class="home-contact" aria-labelledby="contact-title"><div class="home-section"><h2 id="contact-title">Let’s figure out what you need.</h2><p>Tell me about your business—or send me the site you already have.</p><div class="home-contact-actions"><a class="btn btn-primary btn-large" href="/get-a-quote/">Get a quote</a><a class="btn btn-secondary btn-large" href="sms:+17149883466">Text me</a><a class="btn btn-secondary btn-large" href="tel:+17149883466">Call 714-988-3466</a></div></div></section>
-  <section class="newsletter-home" aria-labelledby="newsletter-heading">
-    <div class="newsletter-panel">
-      <div class="newsletter-copy">
-        <p class="newsletter-kicker">The Functional Websites email list</p>
-        <h2 id="newsletter-heading">Useful website tips. Occasionally.</h2>
-        <p>Website tips and updates from Functional Websites.</p>
-      </div>
-      <form class="newsletter-form" data-newsletter-form action="/api/newsletter" method="post" aria-label="Homepage email list signup">
-        <label for="home-newsletter-email">Email address</label>
-        <div class="newsletter-fields">
-          <input id="home-newsletter-email" name="email" type="email" autocomplete="email" maxlength="254" required aria-describedby="home-newsletter-note">
-          <button type="submit">Sign me up</button>
-        </div>
-        <input type="hidden" name="source" value="homepage">
-        <div class="newsletter-trap" aria-hidden="true"><label>Leave this empty<input name="company" type="text" tabindex="-1" autocomplete="off"></label></div>
-        <p class="newsletter-note" id="home-newsletter-note">By signing up, you agree to receive emails from Functional Websites. To unsubscribe anytime, email <a href="mailto:cooper@functionalwebsites.com?subject=Unsubscribe">cooper@functionalwebsites.com</a>.</p>
-        <p class="newsletter-status" role="status" aria-live="polite" aria-atomic="true"></p>
-        <noscript><p>Enable JavaScript to sign up here.</p></noscript>
-      </form>
-    </div>
-  </section>
-
-
-</main><div id="footer-placeholder"></div><script src="/components/components.js" defer></script></body></html>
+<section class="home-contact" id="get-in-touch" data-actions="" aria-labelledby="contact-title">
+  <div class="home-section">
+    <h2 id="contact-title">Renewal coming up?</h2>
+    <p>Send me your website address and what you pay now. I’ll help you work out if moving is worth it.</p>
+    <nav class="home-contact-actions" aria-label="Contact Cooper">
+      <a class="quote-link" href="/get-a-quote/">
+        <svg aria-hidden="true" viewBox="0 0 16 16">
+          <path d="M7 0h2v2h3v1h1v1h1v2h-3V5h-1V4H6v1H5v1h1v1h6v1h1v1h1v3h-1v1h-1v1H9v2H7v-2H4v-1H3v-1H2v-2h3v1h1v1h4v-1h1v-1h-1V9H4V8H3V7H2V4h1V3h1V2h3z"/>
+        </svg>
+        <span>get a quote</span>
+      </a>
+      <a href="sms:+17149883466">
+        <svg aria-hidden="true" viewBox="0 0 16 16">
+          <path fill-rule="evenodd" d="M1 1h14v1h1v10h-1v1H7v1H6v1H5v1H2v-3H1v-1H0V2h1zm1 2v8h2v2h1v-1h1v-1h8V3z"/>
+          <path d="M3 6h2v2H3zm4 0h2v2H7zm4 0h2v2h-2z"/>
+        </svg>
+        <span>text</span>
+      </a>
+      <a href="tel:+17149883466">
+        <svg aria-hidden="true" viewBox="0 0 16 16">
+          <path d="M2 0h3v1h1v2h1v2H6v1H5v2h1v1h1v1h1v1h2v-1h1V9h2v1h2v1h1v3h-1v1h-1v1h-4v-1H8v-1H6v-1H5v-1H4v-1H3v-1H2V8H1V6H0V2h1V1h1z"/>
+        </svg>
+        <span>call</span>
+      </a>
+    </nav>
+    <button type="button" class="contact-motion" aria-label="Pause icon animation" title="Pause icon animation" hidden>
+      <svg aria-hidden="true" viewBox="0 0 12 12">
+        <path d="M1 1h4v10H1zM7 1h4v10H7z"/>
+        <path d="M2 0h2v1h2v1h2v2h2v1h2v2h-2v1H8v2H6v1H4v1H2z"/>
+      </svg>
+    </button>
+  </div>
+</section>
+</main><div id="footer-placeholder"></div><script src="/components/site.js" defer></script></body></html>

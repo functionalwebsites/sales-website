@@ -66,65 +66,16 @@ async function deployToGithub(asRelease = false) {
   let blobs = [];
   let zipBlob = null;
   try {
-    // Build image map for deploy
-    const imageMap = buildImageAssetMap(_projectData);
-    const libImages = _projectData.images || [];
-
-    if (asRelease) {
-      // Generate ZIP for release
-      const zip = new JSZip();
-      const folder = zip.folder('site');
-
-      for (const [i, page] of _projectData.pages.entries()) {
-        const html = compilePageHTML(_projectData, i, false, imageMap);
-        const filename = (page.slug || (i===0?'index':'page'+i)) + '.html';
-        folder.file(filename, html);
-        const path = subfolder ? `${subfolder}/${filename}` : filename;
-        const content = btoa(unescape(encodeURIComponent(html)));
-        blobs.push({ path, content, binary: false });
-      }
-      folder.file('style.css', _projectData.globalCSS || '');
-      folder.file('script.js', _projectData.globalJS || '');
-      blobs.push({ path: subfolder ? `${subfolder}/style.css` : 'style.css', content: btoa(unescape(encodeURIComponent(_projectData.globalCSS||''))), binary: false });
-      blobs.push({ path: subfolder ? `${subfolder}/script.js` : 'script.js', content: btoa(unescape(encodeURIComponent(_projectData.globalJS||''))), binary: false });
-      libImages.forEach(img => {
-        const b64 = img.dataURL.split(',')[1];
-        if (b64) {
-          const fname = imageMap[imageRef(img.id)] || imageMap[img.dataURL] || sanitizeAssetFilename(img.name);
-          folder.file(`images/${fname}`, b64, { base64: true });
-          const imgPath = subfolder ? `${subfolder}/images/${fname}` : `images/${fname}`;
-          blobs.push({ path: imgPath, content: b64, binary: true });
-        }
-      });
-
-      deploymentSupportFiles(_projectData).forEach(file => {
-        folder.file(file.name, file.content, {base64: !!file.binary});
-        blobs.push({path: subfolder ? `${subfolder}/${file.name}` : file.name, content: file.binary ? file.content : btoa(unescape(encodeURIComponent(file.content))), binary: !!file.binary});
-      });
-      zipBlob = await zip.generateAsync({ type: 'blob' });
-      setStepDone(s2, `ZIP built and ${blobs.length} files ready`);
-    } else {
-      // Prepare blobs for upload
-      for (const [i, page] of _projectData.pages.entries()) {
-        const html = compilePageHTML(_projectData, i, false, imageMap);
-        const filename = (page.slug || (i===0?'index':'page'+i)) + '.html';
-        const path = subfolder ? `${subfolder}/${filename}` : filename;
-        const content = btoa(unescape(encodeURIComponent(html)));
-        blobs.push({ path, content, binary: false });
-      }
-      blobs.push({ path: subfolder ? `${subfolder}/style.css` : 'style.css', content: btoa(unescape(encodeURIComponent(_projectData.globalCSS||''))), binary: false });
-      blobs.push({ path: subfolder ? `${subfolder}/script.js` : 'script.js', content: btoa(unescape(encodeURIComponent(_projectData.globalJS||''))), binary: false });
-      libImages.forEach(img => {
-        const b64 = img.dataURL.split(',')[1];
-        if (b64) {
-          const fname = imageMap[imageRef(img.id)] || imageMap[img.dataURL] || sanitizeAssetFilename(img.name);
-          const imgPath = subfolder ? `${subfolder}/images/${fname}` : `images/${fname}`;
-          blobs.push({ path: imgPath, content: b64, binary: true });
-        }
-      });
-      deploymentSupportFiles(_projectData).forEach(file => blobs.push({path: subfolder ? `${subfolder}/${file.name}` : file.name, content: file.binary ? file.content : btoa(unescape(encodeURIComponent(file.content))), binary: !!file.binary}));
-      setStepDone(s2, `${blobs.length} files ready`);
+    const zip = asRelease ? new JSZip() : null;
+    const folder = zip?.folder('site');
+    for (const file of publicSiteFiles(_projectData).values()) {
+      folder?.file(file.path, file.content, {base64: !!file.binary});
+      const path = subfolder ? subfolder + '/' + file.path : file.path;
+      const content = file.binary ? file.content : btoa(unescape(encodeURIComponent(file.content)));
+      blobs.push({path,content,binary:!!file.binary});
     }
+    if (zip) zipBlob = await zip.generateAsync({type:'blob'});
+    setStepDone(s2, blobs.length + ' files ready');
   } catch(e) { setStepDone(s2, e.message, false); return showDeployDone(false); }
 
   // Step 3: Upload or create release

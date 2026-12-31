@@ -4,8 +4,11 @@ function showView(v) {
   document.getElementById('view-'+v).classList.add('active');
 }
 function showDashboard() {
+  closeWorkspace();
   clearProjectIdFromUrl();
-  document.body.classList.remove('editor-mode');
+  // Dashboard exports must read the saved site, including any subsequent rename.
+  STATE.currentProjectId = null;
+  document.body.classList.remove('editor-mode','component-mode','plain-html');
   renderDashboard();
   showView('dashboard');
 }
@@ -20,91 +23,78 @@ function showSettings() {
   setTimeout(() => loadDeploymentHistory(true), 100); // Small delay to ensure DOM is ready
   showView('settings');
 }
+function leaveEditor() {
+  const library = isComponentEditor();
+  showDashboard();
+  if (library) openComponents();
+}
 async function exitEditor() {
   if (['dirty','error','saving'].includes(_saveState)) {
     openModal('modal-unsaved-exit');
     return;
   }
-  if (await saveProject(true)) showDashboard();
+  if (await saveProject(true)) leaveEditor();
 }
 
 async function saveAndExitEditor() {
   closeModal('modal-unsaved-exit');
-  if (await saveProject(true)) showDashboard();
+  if (await saveProject(true)) leaveEditor();
 }
 
 function continueWithoutSaving() {
   closeModal('modal-unsaved-exit');
   setSaveStatus('saved');
-  showDashboard();
+  leaveEditor();
 }
 
 // ============================================================
 // DASHBOARD
 // ============================================================
-function renderDashboard() {
+function renderDashboard(focusId) {
   loadProjects();
-  const grid = document.getElementById('projects-grid');
-  grid.innerHTML = '';
+  const list = document.getElementById('project-list');
+  const empty = STATE.projects.length === 0;
+  document.getElementById('projects-empty').hidden = !empty;
+  list.hidden = empty;
+  list.replaceChildren();
 
-  // New project card
-  const newCard = document.createElement('button');
-  newCard.className = 'new-project-card';
-  newCard.innerHTML = '<span class="new-project-icon">＋</span><span>Create New Website</span>';
-  newCard.onclick = openNewProjectModal;
-  grid.appendChild(newCard);
+  const actions = [
+    ['Edit', openEditor],
+    ['Rename', openRenameModal],
+    ['Copy', duplicateProject],
+    ['Download', downloadProjectZip],
+    ['Delete', openDeleteModal]
+  ];
+  for (const project of STATE.projects.slice().reverse()) {
+    const row = document.createElement('li');
+    row.className = 'project-row';
+    row.innerHTML = `<div class="project-info"><h2 class="project-name"></h2><p class="project-meta"></p></div>
+      <div class="project-actions"></div>`;
+    const name = project.name || 'Untitled site';
+    const count = getProjectData(project.id).pages.length;
+    const modified = new Date(project.modified).toLocaleDateString();
+    row.querySelector('.project-name').textContent = name;
+    row.querySelector('.project-meta').textContent = `${count} page${count === 1 ? '' : 's'} · Modified ${modified}`;
+    row.querySelector('.project-info').ondblclick = () => openEditor(project.id);
 
-  const uploadCard = document.createElement('button');
-  uploadCard.className = 'new-project-card';
-  uploadCard.innerHTML = '<span class="new-project-icon">⇪</span><span>Upload Existing Site</span><span class="text-sm text-muted" style="text-align:center;max-width:190px;">Use a ZIP exported from this sitebuilder with the included builder manifest.</span>';
-  uploadCard.onclick = triggerExistingSiteUpload;
-  grid.appendChild(uploadCard);
-
-  const githubCard = document.createElement('button');
-  githubCard.className = 'new-project-card';
-  githubCard.innerHTML = '<span class="new-project-icon">⌘</span><span>Import from GitHub</span><span class="text-sm text-muted" style="text-align:center;max-width:190px;">Import a GitHub repository as a new project.</span>';
-  githubCard.onclick = openGithubImportModal;
-  grid.appendChild(githubCard);
-
-  STATE.projects.slice().reverse().forEach(p => {
-    const card = document.createElement('div');
-    card.className = 'project-card';
-    const modified = new Date(p.modified).toLocaleDateString();
-
-    // Thumbnail preview
-    const pd = getProjectData(p.id);
-    let thumbHTML = '';
-    try {
-      thumbHTML = compilePageHTML(pd, 0, true);
-    } catch(e) { console.warn('Thumbnail failed for', p.id, e); }
-
-    card.innerHTML = `
-      <div class="project-thumb">
-      </div>
-      <div class="project-info">
-        <div class="project-name">${p.name}</div>
-        <div class="project-meta">${pd.pages.length} page${pd.pages.length!==1?'s':''} · Modified ${modified}</div>
-      </div>
-      <div class="project-actions">
-        <button class="btn btn-primary btn-sm" onclick="event.stopPropagation();openEditor('${p.id}')">✏ Edit</button>
-        <button class="btn btn-secondary btn-sm" onclick="event.stopPropagation();openRenameModal('${p.id}')">Rename</button>
-        <button class="btn btn-secondary btn-sm" onclick="event.stopPropagation();duplicateProject('${p.id}')">Copy</button>
-        <button class="btn btn-secondary btn-sm" onclick="event.stopPropagation();downloadProjectZip('${p.id}')">⬇</button>
-        <button class="btn btn-danger btn-sm" onclick="event.stopPropagation();openDeleteModal('${p.id}')">✕</button>
-      </div>`;
-    const thumb = card.querySelector('.project-thumb');
-    if (thumb && thumbHTML) {
-      const iframe = document.createElement('iframe');
-      iframe.setAttribute('scrolling', 'no');
-      iframe.style.cssText = 'width:400px;height:150px;transform-origin:left top;pointer-events:none;border:medium;background:rgb(255, 255, 255);';
-      iframe.srcdoc = thumbHTML;
-      thumb.appendChild(iframe);
-    } else if (thumb) {
-      thumb.textContent = 'Preview unavailable';
+    const controls = row.querySelector('.project-actions');
+    for (const [label, action] of actions) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.setAttribute('aria-label', `${label} ${name}`);
+      button.textContent = label;
+      if (label === 'Delete') {
+        button.className = 'delete-project';
+        button.title = `Delete ${name}`;
+        button.textContent = '×';
+      }
+      button.onclick = () => action(project.id);
+      controls.appendChild(button);
     }
-    card.ondblclick = () => openEditor(p.id);
-    grid.appendChild(card);
-  });
+    list.appendChild(row);
+    if (project.id === focusId) controls.firstElementChild.focus();
+  }
+  if (empty && focusId) document.querySelector('.dashboard-actions button').focus();
 }
 
 // ============================================================
@@ -140,8 +130,9 @@ async function createProject(options = {}) {
   let createdId = null;
   try {
     const scratch = options.scratch === true;
-    const data = buildWebsiteSetupProject(scratch ? {} : readWebsiteSetup(), scratch);
-    const logoFile = scratch ? null : document.getElementById('new-project-logo').files[0];
+    const data = buildWebsiteSetupProject(readWebsiteSetup(), scratch);
+    data.startView = document.getElementById('setup-code').checked ? 'code' : 'visual';
+    const logoFile = scratch || data.projectType==='plain' ? null : document.getElementById('new-project-logo').files[0];
     if (logoFile) await applyProjectLogoFile(data, logoFile, document.getElementById('new-project-logo-favicon').checked);
     const id = uid();
     saveProjectData(id, data);
@@ -158,7 +149,7 @@ async function createProject(options = {}) {
   if (createdId) {
     closeModal('modal-new-project');
     toast('Website created!', 'success');
-    openEditor(createdId);
+    openEditor(createdId,{learn:document.getElementById('setup-learn').checked});
   }
 }
 
@@ -490,6 +481,10 @@ async function importProjectZip(file) {
   if (!normalizedData.templates) normalizedData.templates = [];
   if (!normalizedData.navbars) normalizedData.navbars = {};
 
+  if (normalizedData.componentKind && normalizedData.pages.length === 1 && normalizedData.pages[0].codeHTML == null) {
+    await storeComponent(normalizedData, true);
+    return;
+  }
   STATE.projects.push({ id, name: importedName, created: now, modified: now });
   saveProjectsMeta();
   saveProjectData(id, normalizedData);
@@ -759,8 +754,8 @@ function openRenameModal(id) {
   _renameId = id;
   const p = STATE.projects.find(p=>p.id===id);
   document.getElementById('rename-input').value = p ? p.name : '';
-  openModal('modal-rename');
-  setTimeout(()=>document.getElementById('rename-input').select(),100);
+  document.getElementById('modal-rename').showModal();
+  document.getElementById('rename-input').select();
 }
 function confirmRename() {
   const name = document.getElementById('rename-input').value.trim();
@@ -774,8 +769,8 @@ function confirmRename() {
     data.name = name;
     saveProjectData(_renameId, data);
   }
-  closeModal('modal-rename');
-  renderDashboard();
+  document.getElementById('modal-rename').close();
+  renderDashboard(_renameId);
   toast('Renamed!', 'success');
 }
 
@@ -784,14 +779,16 @@ function openDeleteModal(id) {
   _deleteId = id;
   const p = STATE.projects.find(p=>p.id===id);
   document.getElementById('delete-project-name').textContent = p ? p.name : 'this website';
-  openModal('modal-delete');
+  document.getElementById('modal-delete').showModal();
 }
 function confirmDelete() {
+  const index = STATE.projects.findIndex(p => p.id === _deleteId);
+  const neighbor = STATE.projects[index - 1] || STATE.projects[index + 1];
   STATE.projects = STATE.projects.filter(p=>p.id!==_deleteId);
   saveProjectsMeta();
   LS.del('proj_'+_deleteId);
-  closeModal('modal-delete');
-  renderDashboard();
+  document.getElementById('modal-delete').close();
+  renderDashboard(neighbor?.id || _deleteId);
   toast('Deleted', 'info');
 }
 
@@ -805,7 +802,7 @@ function duplicateProject(id) {
   STATE.projects.push(meta);
   saveProjectsMeta();
   saveProjectData(newId, newData);
-  renderDashboard();
+  renderDashboard(newId);
   toast('Duplicated!', 'success');
 }
 

@@ -1,0 +1,39 @@
+/* Native controls with the same spacing and edges as the builder inspector. */
+:is(form, .site-fields) {
+  --field-ink: var(--ink, var(--fw-ink, black));
+  --field-paper: var(--paper, var(--fw-paper, white));
+  --field-edge: color-mix(in srgb, var(--field-ink) 55%, var(--field-paper));
+  accent-color: var(--field-ink);
+}
+:is(form, .site-fields) :is(input:not([aria-hidden=true], [type=hidden], [type=checkbox], [type=radio], [type=range], [type=button], [type=submit]), select, textarea) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: .42em .55em;
+  color: var(--field-ink);
+  background: var(--field-paper);
+  border: 1px solid var(--field-edge);
+  border-radius: 3px;
+  box-shadow: none;
+  line-height: 1.4;
+  font-weight: 400;
+}
+:is(form, .site-fields) select { appearance: auto; cursor: pointer; min-height: 2.3em; }
+:is(form, .site-fields) textarea { resize: vertical; }
+:is(form, .site-fields) ::placeholder {
+  color: color-mix(in srgb, var(--field-ink) 70%, var(--field-paper));
+  opacity: 1;
+  font: inherit;
+}
+:is(form, .site-fields) :is(input, textarea, select):focus-visible {
+  outline: 2px solid var(--field-ink);
+  outline-offset: 2px;
+}
+:is(form, .site-fields) :is(input, textarea, select)[aria-invalid=true] { border-style: dashed; }
+@media (max-width: 767px) {
+  :is(form, .site-fields) :is(input, select, textarea) { font-size: 16px; }
+}
+@media (forced-colors: active) {
+  :is(form, .site-fields) { --field-edge: ButtonText; }
+}

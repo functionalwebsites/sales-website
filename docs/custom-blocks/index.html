@@ -383,8 +383,6 @@
       }
     }
   </style>
-<link rel="stylesheet" href="/styles/appearance.css">
-<script src="/components/appearance.js"></script>
 </head>
 <body>
   <div id="header-placeholder"></div>
@@ -413,6 +411,7 @@
     <section class="section">
       <article class="doc-card">
         <h2>How Custom Block Packs Work</h2>
+        <p>Use a JSON pack to distribute a set of blocks through the Pro Custom Library. For a header, form or section you want to update across sites, use <a href="/docs/components/">Components</a>. You can design and reuse components on Free.</p>
         <p>The builder imports one JSON file whose top-level format is <code>functional-websites-library</code>. Inside that file, custom blocks live in the <code>blocks</code> array. Each item has display metadata plus a real builder block object in <code>block</code>.</p>
         <div class="mini-grid">
           <div class="mini-card">
@@ -474,7 +473,7 @@
           <li><code>category</code>: useful for grouping packs like Marketing, Hero, Pricing, FAQ, Footer, or Contact.</li>
           <li><code>priceLabel</code>: optional label shown in the library UI.</li>
           <li><code>block.type</code>: use a real builder block type. The easiest custom format is <code>html</code>.</li>
-          <li><code>block.props.code</code>: your actual HTML snippet. Inline styles are the easiest way to make the block portable.</li>
+          <li><code>block.props.code</code>: your actual HTML snippet. Use classes for styles you want to share. Inline styles are optional and apply to a single element.</li>
         </ul>
       </article>
 
@@ -534,8 +533,8 @@
         <ol>
           <li>Save your JSON file.</li>
           <li>Open the builder and unlock Pro.</li>
-          <li>Open <strong>Custom Library</strong>.</li>
-          <li>Choose the import option for a downloadable pack.</li>
+          <li>In the website editor, open <strong>Tools</strong> and choose <strong>Section library</strong>. On a phone, choose <strong>Custom Library</strong> under More tools.</li>
+          <li>Choose <strong>Import Pack</strong>.</li>
           <li>Select your JSON file.</li>
           <li>Your block pack will appear under <strong>Custom Block Packs</strong>.</li>
         </ol>

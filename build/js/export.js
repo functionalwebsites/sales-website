@@ -1,35 +1,4 @@
 // Site builder export. Loaded by build/index.html in dependency order.
-function setDevice(d) {
-  STATE.currentDevice = d;
-  document.querySelectorAll('.device-btn').forEach(b => {
-    b.classList.toggle('active', b.dataset.device === d);
-  });
-  const frame = document.getElementById('canvas-frame');
-  const widths = {
-    desktop: '100%',
-    tablet: '768px',
-    mobile: '390px'
-  };
-  frame.className = 'canvas-frame';
-  frame.style.width = widths[d] || widths.desktop;
-}
-
-function switchEditorMode(mode) {
-  STATE.currentMode = mode;
-  document.querySelectorAll('.editor-mode-tab').forEach(t => t.classList.toggle('active', t.dataset.mode === mode));
-
-  if (mode === 'visual') {
-    document.getElementById('mode-visual').style.display = 'flex';
-    document.getElementById('mode-code').classList.add('hidden');
-    renderCanvas();
-    renderProps(); // reflect any CSS/JS changes made in code editor
-  } else {
-    document.getElementById('mode-visual').style.display = 'none';
-    document.getElementById('mode-code').classList.remove('hidden');
-    refreshCodeEditor();
-  }
-}
-
 function exportTimestampForFilename(date = new Date()) {
   const pad = value => String(value).padStart(2, '0');
   return [
@@ -43,63 +12,7 @@ function exportTimestampForFilename(date = new Date()) {
 }
 
 // ============================================================
-// CODE EDITOR
-// ============================================================
-function refreshCodeEditor() {
-  const tab = STATE.currentCodeTab;
-  const page = _projectData.pages[STATE.currentPageIndex];
-  const ta = document.getElementById('code-editor');
-
-  if (tab === 'html') {
-    ta.value = compilePageHTML(_projectData, STATE.currentPageIndex, false, buildImageAssetMap(_projectData));
-  } else if (tab === 'css') {
-    ta.value = _projectData.globalCSS || '';
-  } else if (tab === 'js') {
-    ta.value = _projectData.globalJS || '';
-  }
-}
-
-function switchCodeTab(tab) {
-  STATE.currentCodeTab = tab;
-  document.querySelectorAll('.code-tab').forEach(t => t.classList.toggle('active', t.dataset.file === tab));
-  const isHTML = tab === 'html';
-  document.getElementById('code-editor').readOnly = isHTML;
-  document.getElementById('code-editor').style.opacity = isHTML ? '0.6' : '1';
-  document.getElementById('html-tab-note').style.display = isHTML ? '' : 'none';
-  document.getElementById('btn-apply-code').style.display = isHTML ? 'none' : '';
-  refreshCodeEditor();
-}
-
-function applyCode() {
-  const tab = STATE.currentCodeTab;
-  if (tab === 'html') return; // read-only — editing HTML directly is disabled
-  pushUndo();
-  const val = document.getElementById('code-editor').value;
-  if (tab === 'css') {
-    _projectData.globalCSS = val;
-    renderCanvas();
-    toast('CSS applied', 'success');
-  } else if (tab === 'js') {
-    _projectData.globalJS = val;
-    toast('JS applied', 'success');
-  }
-}
-
-function extractBodyContent(html) {
-  const match = html.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
-  return match ? match[1].trim() : html;
-}
-
-// ============================================================
-// PREVIEW
-// ============================================================
-function previewProject() {
-  const html = compilePageHTML(_projectData, STATE.currentPageIndex, false);
-  const blob = new Blob([html], {type: 'text/html'});
-  const url = URL.createObjectURL(blob);
-  window.open(url, '_blank');
-}
-
+// PREVIEW AND EXPORT CHECKS
 function getImageIssues(projectData) {
   const issues = [];
   const images = projectData.images || [];
@@ -132,17 +45,93 @@ function getImageIssues(projectData) {
   return issues;
 }
 
-function confirmPreflight(actionLabel) {
-  const issues = getDesignHealthIssues(_projectData).filter(issue => issue.level !== 'info').map(issue => issue.message);
+// Inspect rendered HTML, never scripts, comments, or form placeholder attributes.
+// Match the actual starter copy so edited fields stop generating reminders.
+const starterCopy = new Set([
+  ...starterTestimonials.map(item=>item.quote),
+  ...Object.values(starterExamples).flatMap(item=>[item.title,item.intro,...item.topics.flat()]),
+  'Social proof helps visitors trust you faster. Add a few real reviews to show the quality of your work.',
+  'Add proof, pricing, process, or frequently asked questions.','End with a clear next step.',
+  'State the practical result customers can expect.','Explain how working with you stays easy.',
+  'Show what happens after the first purchase or inquiry.','Summarize a concrete win, project, or customer outcome.',
+  'Add numbers, time saved, revenue, bookings, or quality improvements.','Use a specific example that supports the main offer.',
+  'Clarify the goal, audience, and must-have details.','Create the core experience with clear copy and useful sections.',
+  'Review responsive behavior, connect forms, and publish.',
+  'Point visitors to one clear action after they understand the process.',
+  'Add response times, service area, booking expectations, or anything visitors should know before reaching out.',
+  'Custom HTML block. Click Properties to edit.',
+  ...Object.values(SITE_BRIEF_RECIPES).flatMap(recipe=>[recipe.hero,recipe.subheading]),
+  'Make your next move','A story worth telling','Explain what makes your work valuable, in your own words.',
+  'Your big idea','Give your strongest benefit room to breathe.','Add a helpful explanation here.',
+  'Explain the details your visitors need.','Welcome to My Website','Build something amazing today.',
+  'Welcome to My Blog','Thoughts, stories, and ideas.','This is the getting started guide.',
+  'Welcome to the documentation. Use the navigation to explore topics.',
+  'Join thousands of happy users today.','Description of this project.','Building the web.',
+  'Lightning fast performance.','Stunning designs out of the box.','Built with security in mind.',
+  'Describe this image','Describe your featured image','Click to set image URL',
+]);
+function isPlaceholderCopy(text) {
+  return starterCopy.has(text) ||
+    /\b(?:lorem ipsum|dolor sit amet|placeholder text|replace (?:this|these|me)|click to edit|start writing your blog content here|use this page to explain|use this section to make|add your (?:section |text )?content here|your (?:tagline|headline|text|brand|company|business name) here|example\.com)\b/i.test(text) ||
+    /^(?:Untitled Site|Heading [1-6]|Section Title|Column \d+(?: content)?|List item|(?:Project|Result) (?:One|Two|Three)|Hi, I['’]m Your Name|Your Name|Placeholder|Paragraph|Link|Button|Span|Preformatted|Caption|Click Here|Your Company|Your Brand)[.!]?$/i.test(text);
+}
+function inspectPageHTML(data,index,imageMap) {
+  const page=data.pages[index];
+  const source=page.codeHTML ?? compileDesignerPageHTML(data,index,imageMap ?? buildImageAssetMap(data));
+  const {tree,nodes}=htmlTree(source,true);
+  const parts=tree.childNodes.find(n=>n.tagName==='html')?.childNodes || [];
+  const head=parts.find(n=>n.tagName==='head')?.childNodes || [];
+  const body=parts.find(n=>n.tagName==='body');
+  const title=head.find(n=>n.tagName==='title')?.childNodes[0]?.value?.trim();
+  const description=head.some(n=>n.tagName==='meta' && n.attrs.some(a=>a.name==='name' && a.value.toLowerCase()==='description')
+    && n.attrs.some(a=>a.name==='content' && a.value.trim()));
+  const bodyText=(body?.childNodes || []).filter(n=>n.nodeName==='#text').map(n=>n.value.trim()).filter(Boolean);
+  return {nodes,title,description,bodyText};
+}
+function placeholderIssues(data,onlyPage,inspections) {
+  const issues=[];
+  const imageMap=inspections ? null : buildImageAssetMap(data);
+  data.pages.forEach((page,pageIndex)=>{
+    if (onlyPage!=null && pageIndex!==onlyPage) return;
+    const {nodes,title,bodyText}=inspections?.[pageIndex] ?? inspectPageHTML(data,pageIndex,imageMap);
+    const seen=new Set();
+    function check(text,node) {
+      if (!text || seen.has(text) || !isPlaceholderCopy(text)) return;
+      seen.add(text);
+      const sample=text.length>80 ? text.slice(0,77)+'…' : text;
+      issues.push({level:'warning',pageIndex,nodeIndex:node?.index,placeholder:true,
+        message:pageFile(page,pageIndex)+' — Make sure to change this placeholder text “'+sample+'”'});
+    }
+    for (const node of nodes) {
+      check(layerText(node),node);
+      if (node.tag==='img') check(node.attrs.alt,node);
+    }
+    for (const text of bodyText) check(text);
+    check(title);
+  });
+  return issues;
+}
+function placeholderReminder(samples) {
+  if (!samples.length) return '';
+  const rest=samples.length-1;
+  return samples[0].message+(rest ? ' Review '+rest+' more in Tools → Design health.' : '');
+}
+function confirmPreflight(actionLabel,data=_projectData,placeholdersOnly=false,onlyPage) {
+  const report = placeholdersOnly ? placeholderIssues(data,onlyPage) : getDesignHealthIssues(data);
+  const samples=report.filter(issue=>issue.placeholder);
+  const issues=report.filter(issue=>issue.level!=='info' && !issue.placeholder).map(issue=>issue.message);
+  if (samples.length) issues.unshift(placeholderReminder(samples));
   if (!issues.length) return true;
-  if (actionLabel === 'deploying' && getDesignHealthIssues(_projectData).some(issue => issue.level === 'error')) { openDesignHealthModal(); return false; }
+  if (actionLabel==='deploying' && report.some(issue=>issue.level==='error')) { openDesignHealthModal(); return false; }
   const shown = issues.slice(0, 8).map(item => `- ${item}`).join('\n');
   const extra = issues.length > 8 ? `\n- ${issues.length - 8} more issue(s).` : '';
   return confirm(`Before ${actionLabel}, check these items:\n\n${shown}${extra}\n\nContinue anyway?`);
 }
 
 function getDesignHealthIssues(projectData) {
-  const issues = siteMetadataIssues(projectData);
+  const imageMap=buildImageAssetMap(projectData);
+  const inspections=projectData.pages.map((_,i)=>inspectPageHTML(projectData,i,imageMap));
+  const issues = [...placeholderIssues(projectData,null,inspections),...siteMetadataIssues(projectData,inspections)];
   const bytes = (projectData.images || []).reduce((sum,img)=>sum+dataUrlBytes(img.dataURL),0);
   if(bytes>12*1024*1024)issues.push({level:'warning',message:`Image library totals ${formatBytes(bytes)}. Consider smaller images for a faster site.`});
   return issues;
@@ -169,7 +158,7 @@ function renderDesignHealthReport() {
     const items = issues.filter(issue => issue.level === level);
     if (!items.length) return '';
     const color = level === 'error' ? 'var(--red)' : level === 'warning' ? 'var(--yellow)' : 'var(--text)';
-    return `<div style="margin-bottom:14px;"><strong style="display:block;color:${color};margin-bottom:6px;">${title}</strong><ul style="padding-left:18px;margin:0;">${items.map(issue => `<li>${escapeHtmlForTextarea(issue.message)} <button class="btn btn-ghost btn-sm" onclick="focusHealthIssue(${issues.indexOf(issue)})">Review</button></li>`).join('')}</ul></div>`;
+    return `<div style="margin-bottom:14px;"><strong style="display:block;color:${color};margin-bottom:6px;">${title}</strong><ul style="padding-left:18px;margin:0;">${items.map(issue => `<li><span id="review-${issues.indexOf(issue)}">${escapeHtmlForTextarea(issue.message)}</span> <button class="btn btn-ghost btn-sm" aria-describedby="review-${issues.indexOf(issue)}" onclick="focusHealthIssue(${issues.indexOf(issue)})">Review</button></li>`).join('')}</ul></div>`;
   }).join('');
   body.innerHTML = `<div style="margin-bottom:12px;color:var(--text);">Found ${counts.error} error(s), ${counts.warning} warning(s), and ${counts.info} suggestion(s).</div>${groups}`;
 }
@@ -209,14 +198,21 @@ button, input, textarea, select { font: inherit; }
 nav [data-nav-link="true"] { min-height: 40px; }`;
 }
 
+// Shared by the website editor and the standalone backup download page.
+function componentMarkup(id,html) {
+  return `<!--fw-component:${id}-->${html}<!--/fw-component:${id}-->`;
+}
+
 function compileDesignerPageHTML(projectData, pageIndex, imageMap) {
   const page = projectData.pages[pageIndex];
   const faviconMap = buildFaviconAssetMap(projectData);
-  const renderCtx = Object.assign({}, projectData, { _imageMap: imageMap, _faviconMap: faviconMap });
-  let blocksHTML = (page.blocks || []).map(b => renderBlock(b, false, renderCtx)).join('\n');
-  blocksHTML = resolveImageSrcs(blocksHTML, imageMap);
-  blocksHTML = resolveCompiledImageRefs(blocksHTML, projectData, imageMap);
+  const styles = [];
+  const renderCtx = {...projectData, _imageMap:imageMap, _faviconMap:faviconMap, _sectionStyles:styles};
+  const blocksHTML = (page.blocks || []).map(b=>renderBlock(b,false,renderCtx,true)).join('\n');
+  const resolve = text=>resolveCompiledImageRefs(resolveImageSrcs(text,imageMap),projectData,imageMap);
+  const sectionCSS = styles.length ? '\n<style>\n'+resolve(styles.join('\n\n'))+'\n</style>' : '';
   const title = pageTitle(projectData, page);
+  const extra = (ext,tag)=>(page.linkedFiles || []).filter(path=>path.endsWith(ext)).map(path=>'\n'+tag(escAttr(path))).join('');
   return `<!DOCTYPE html>
 <html lang="${escAttr(projectData.meta?.language || 'en')}">
 <head>
@@ -227,13 +223,13 @@ ${buildMetaTags(renderCtx, page)}
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/components.css">
-<link rel="stylesheet" href="css/pages.css">
+<link rel="stylesheet" href="css/pages.css">${extra('.css',url=>`<link rel="stylesheet" href="${url}">`)}${sectionCSS}
 </head>
 <body class="site-theme-${projectData.siteTheme || 'light'}">
 <main>
-${blocksHTML}
+${resolve(blocksHTML)}
 </main>
-<script src="js/main.js"><\/script>
+<script src="js/main.js"><\/script>${extra('.js',url=>`<script src="${url}"><\/script>`)}
 </body>
 </html>`;
 }
@@ -261,6 +257,14 @@ function designerSiteJson(data) {
 }
 
 function designerReadme(data) {
+  if (data.projectType==='plain') return `# ${data.name}
+
+Open index.html in a browser. Publish your HTML pages and any stylesheets,
+scripts and assets you added. No framework or build step is required.
+
+Keep the original ZIP to reopen your work with Upload Existing Site.
+${BUILDER_MANIFEST_FILE} and ${BUILDER_PROJECT_FILE} are for the editor only.
+`;
   return `# ${data.name}
 
 Exported from Functional Websites.
@@ -286,59 +290,38 @@ Keep this ZIP intact. From the builder dashboard, choose "Upload Existing Site" 
 // DOWNLOAD ZIP
 // ============================================================
 async function downloadZip() {
-  if (!confirmPreflight('downloading')) return;
-  await downloadProjectZip(STATE.currentProjectId);
+  const project = codeDialog.open && codeSession?.standalone ? componentDraftData() : _projectData;
+  await downloadProjectZip(STATE.currentProjectId,project,true);
 }
 
-async function downloadProjectZip(id) {
-  const data = id === STATE.currentProjectId ? _projectData : getProjectData(id);
+async function downloadProjectZip(id, data = id === STATE.currentProjectId ? _projectData : getProjectData(id),fullReview=false) {
+  if (!confirmPreflight('downloading',data,!fullReview)) return;
+  const { zip, name } = createProjectArchive(id, data);
+  const blob = await zip.generateAsync({type: 'blob'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${name}_backup_${exportTimestampForFilename()}.zip`;
+  a.click();
+  URL.revokeObjectURL(url);
+  if (typeof recordZipBackupDownload === 'function') recordZipBackupDownload(id);
+  toast('Downloaded!', 'success');
+}
+
+// Both standalone backups and portable bundles use the editable site format.
+function createProjectArchive(id, data) {
   const meta = STATE.projects.find(p=>p.id===id);
-  const name = (meta?.name || 'website').toLowerCase().replace(/[^a-z0-9]/g,'-');
+  const name = (meta?.name || data.name || 'website').toLowerCase().replace(/[^a-z0-9]/g,'-');
 
   const zip = new JSZip();
   const folder = zip.folder(name);
+  for (const path of projectFolders(data)) folder.folder(path);
 
-  // Build image map and write images/ folder. Blocks use short image refs while
-  // editing; exports get normal relative files such as images/photo.jpg.
   const imageMap = buildImageAssetMap(data);
-  const faviconMap = buildFaviconAssetMap(data);
-  const libImages = data.images || [];
-  if (libImages.length > 0) {
-    const imgFolder = folder.folder('images');
-    libImages.forEach(img => {
-      const fname = imageMap[imageRef(img.id)] || imageMap[img.dataURL] || sanitizeAssetFilename(img.name);
-      const b64 = img.dataURL.split(',')[1];
-      if (b64) imgFolder.file(fname, b64, { base64: true });
-    });
+  for (const file of publicSiteFiles(data,imageMap).values()) {
+    folder.file(file.path, file.content, {base64: !!file.binary});
   }
-
-  (data.favicons || []).forEach(asset => {
-    const filename = faviconMap[asset.name] || asset.name;
-    if (!filename) return;
-    if (asset.content) {
-      folder.file(filename, faviconContent(asset, data));
-      return;
-    }
-    const b64 = String(asset.dataURL || '').split(',')[1];
-    if (b64) folder.file(filename, b64, { base64: true });
-  });
-
-  // Each page — designer-friendly HTML references external CSS/JS.
-  data.pages.forEach((page, i) => {
-    const html = compileDesignerPageHTML(data, i, imageMap);
-    const filename = (page.slug || (i===0?'index':'page'+i)) + '.html';
-    folder.file(filename, html);
-  });
-
-  const cssFolder = folder.folder('css');
-  cssFolder.file('tokens.css', designerTokensCSS(data));
-  cssFolder.file('base.css', designerBaseCSS());
-  cssFolder.file('components.css', designerComponentsCSS());
-  cssFolder.file('pages.css', data.globalCSS || '');
-
-  const jsFolder = folder.folder('js');
-  jsFolder.file('main.js', data.globalJS || '');
-  folder.file('site.json', designerSiteJson(data));
+  if (data.projectType!=='plain') folder.file('site.json', designerSiteJson(data));
 
   folder.file(BUILDER_MANIFEST_FILE, JSON.stringify({
     format: 'functional-websites-project',
@@ -350,18 +333,9 @@ async function downloadProjectZip(id) {
   }, null, 2));
   folder.file(BUILDER_PROJECT_FILE, JSON.stringify(createPortableProjectData(data, imageMap), null, 2));
 
-  Object.entries(siteDiscoveryFiles(data)).forEach(([name, content]) => folder.file(name, content));
   folder.file('README.md', designerReadme(data));
 
-  const blob = await zip.generateAsync({type: 'blob'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `${name}_backup_${exportTimestampForFilename()}.zip`;
-  a.click();
-  URL.revokeObjectURL(url);
-  if (typeof recordZipBackupDownload === 'function') recordZipBackupDownload(id);
-  toast('Downloaded!', 'success');
+  return { name, zip };
 }
 
 // ============================================================

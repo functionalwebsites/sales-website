@@ -12,14 +12,35 @@ try {
   page.setDefaultTimeout(8000);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  const heading = await page.locator('#home-heading').boundingBox();
+  assert.ok(Math.abs(heading.y + heading.height / 2 - 400) < 1);
+  const next = page.locator('.dock .actions a');
+  assert.deepEqual(await next.allTextContents(), ['open builder', 'getting started']);
+  await page.locator('.file-demo').evaluate(el => el.scrollIntoView());
+  await page.waitForSelector('.dock a[href="/pricing/"]');
+  await page.locator('.palette').press('Enter');
+  await page.click('[data-color="green"]');
+  await page.click('[data-part="background"]');
+  await page.click('[data-color="black"]');
+  assert.equal(await page.locator('.product-colors [role=status]').textContent(), 'green on black');
+  await page.keyboard.press('Escape');
+  assert.ok(await page.locator('.palette').evaluate(el => el.matches(':focus')));
+  await page.goto('/docs/cloudflare/');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  assert.equal(await page.locator('body').evaluate(el => getComputedStyle(el).color), 'rgb(0, 255, 0)');
+  await page.click('.palette');
+  await page.click('[data-reset]');
+  await page.click('[data-close]');
   await page.goto('/docs/export-selfhost/');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   const nav = page.locator('#site-nav');
   const toggle = page.locator('#header-placeholder .menu-toggle');
   assert.ok(await nav.evaluate(el => el.inert));
   await toggle.press('Enter');
-  assert.equal(await nav.locator('a:focus').innerText(), 'Home');
-  assert.equal(await nav.locator('[aria-current="page"]').innerText(), 'Docs');
+  assert.equal(await nav.locator('a:focus').textContent(), 'Home');
+  assert.equal(await nav.locator('[aria-current="page"]').textContent(), 'Docs');
   await page.keyboard.press('Escape');
   assert.ok(await toggle.evaluate(el => el.matches(':focus')));
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -69,12 +90,66 @@ try {
   page.on('response', res => { if (res.status() >= 400) errors.push(res.url()); });
   await page.reload();
   await page.waitForFunction(() => typeof ProjectStorage !== 'undefined' && ProjectStorage.db);
-  await page.click('.new-project-card');
+  // The offline dashboard should animate from the actual trigger, even inside its shadow root.
+  await page.setViewportSize({width: 710, height: 820});
+  const trigger = page.locator('.palette');
+  const timings = await trigger.evaluate(button => {
+    button.click();
+    return [...button.getRootNode().querySelectorAll('.swatches button')].map(el => {
+      const animation = el.getAnimations()[0];
+      animation.finish();
+      return animation.effect.getTiming().duration;
+    });
+  });
+  assert.deepEqual(timings, [340, 340, 340, 340]);
+  await page.click('[data-part=background]');
+  const blue = await page.locator('.swatches [data-color=blue]').boundingBox();
+  assert.ok(blue.x + blue.width < (await page.locator('.color-tools').boundingBox()).x);
+  await page.click('[data-part=text]');
+  await page.click('[data-color=white]');
+  assert.equal(await page.locator('.product-colors [role=status]').textContent(), 'white on black');
+  await page.click('.product-colors [data-reset]');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.palette:focus');
+  await page.setViewportSize({width: 360, height: 800});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const dot = await trigger.locator('span').first().boundingBox();
+  const again = () => page.mouse.click(dot.x + dot.width / 2, dot.y + dot.height / 2);
+  await again();
+  await page.waitForSelector('.product-colors[open]');
+  assert.equal(await page.locator('.swatches').evaluate(el => el.getAnimations({subtree:true}).length), 0);
+  await again();
+  await page.waitForSelector('.product-colors', {state:'hidden'});
+  await page.getByRole('button', {name: 'Create New Website', exact: true}).click();
   await page.fill('#new-project-name', 'Offline test');
   await page.click('#setup-create-button');
   await page.waitForSelector('#view-editor:visible');
   assert.equal(await page.textContent('#editor-project-name'), 'Offline test');
   assert.deepEqual(errors, []);
+
+  // Compare the rendered text, since different header controls can shift the
+  // baseline even if the links have the same font size.
+  await context.setOffline(false);
+  const wordmarks = new Map();
+  const check = await context.newPage();
+  for (const route of ['/', '/build/', '/qrweb/']) {
+    await check.goto(route);
+    const mark = check.locator('.product-mast .wordmark');
+    await mark.waitFor();
+    await check.evaluate(() => document.fonts.ready);
+    for (const width of [390, 768, 1024, 1366, 2560]) {
+      await check.setViewportSize({width, height: 800});
+      const bounds = await mark.evaluate(el => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const {x, y, width, height} = range.getBoundingClientRect();
+        return [x, y, width, height, getComputedStyle(el).fontSize];
+      });
+      if (route === '/') wordmarks.set(width, bounds);
+      else assert.deepEqual(bounds, wordmarks.get(width), route + ' wordmark at ' + width);
+    }
+  }
+  await check.close();
   console.log('PASS mobile keyboard navigation, hosting table, QR downloads, form editing and storage, offline project creation');
 } finally {
   await browser.close();

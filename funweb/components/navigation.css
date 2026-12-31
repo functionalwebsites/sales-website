@@ -1,0 +1,21 @@
+:host {
+  font: 1rem/1.3 'JetBrains Mono', monospace;
+  color: var(--ink);
+}
+.product-mast, #site-nav { display: flex; align-items: center; gap: 1.7em; text-transform: lowercase; }
+.product-mast { justify-content: space-between; z-index: 10; }
+.product-mast :is(button, a) { min-height: var(--link-height); display: inline-flex; align-items: center; }
+.product-mast .menu-toggle, #site-nav a:first-child { display: none; }
+.product-mast [aria-current]::before { white-space: pre; }
+:host([data-dashboard]) .mast { position: relative; }
+@media (max-width: 768px) {
+  .product-mast { gap: .4em; }
+  .product-mast .menu-toggle, #site-nav a:first-child { display: inline-flex; }
+  #site-nav { display: none; }
+  #site-nav[data-open="true"] {
+    display: flex; align-items: flex-start; flex-direction: column;
+    position: absolute; inset: 100% 0 auto; padding: 1em var(--edge);
+    background: var(--paper); font-size: 1.4rem; gap: 0;
+    max-height: calc(100dvh - 6rem); overflow: auto;
+  }
+}

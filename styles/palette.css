@@ -1,0 +1,112 @@
+.palette, .swatches { display: flex; align-items: center; }
+.palette {
+  --dot: clamp(1.6rem, 2.5vw, 3.2rem);
+  --overlap: calc(var(--dot) * .25);
+  position: relative;
+  flex: none;
+  min-height: 44px;
+}
+.palette::before {
+  content: "";
+  width: var(--dot);
+  aspect-ratio: 1;
+  background: currentColor;
+  mask: url('/img/favicon/fw2027/icon.svg') center / contain no-repeat;
+  margin-right: calc(var(--dot) * .4);
+}
+.palette span, .swatches button {
+  display: block;
+  aspect-ratio: 1;
+  width: var(--dot);
+  background: var(--swatch);
+  border-radius: 50%;
+}
+.palette span + span, .swatches button + button { margin-left: calc(-1 * var(--overlap)); }
+.palette .paper { outline: 1px solid var(--ink); outline-offset: -1px; }
+/* Keep the full gear and dots hit area in place while the picker is open. */
+.palette[aria-expanded=true]::before, .palette[aria-expanded=true] span { visibility: hidden; }
+.palette[aria-expanded=true]::after {
+  content: '×';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  font-size: max(2rem, var(--dot));
+  line-height: 1;
+  text-decoration: underline;
+}
+@media (min-width: 701px), (max-height: 490px) {
+  .palette { align-self: flex-end; }
+  .palette[aria-expanded=true]::after { justify-content: flex-end; }
+}
+
+.color-tools { display: grid; justify-items: start; font-size: var(--nav-size); font-weight: bold; }
+.swatches {
+  /* Four circles minus three overlaps. Leave room for “> background” and focus rings. */
+  --size: min(25vw, 42svh, calc((100vw - 2 * var(--edge) - 8.75rem) / 3.265));
+  --overlap: calc(.245 * var(--size));
+}
+.swatches button {
+  flex: none;
+  width: var(--size);
+  max-width: none;
+  min-height: 0;
+  position: relative;
+  text-decoration: none;
+}
+.swatches button span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: white;
+  opacity: 0;
+}
+.swatches [data-color=green] span, .swatches [data-color=red] span { color: black; }
+.swatches .paper[aria-pressed=false] { box-shadow: 0 0 0 1px var(--ink); }
+.swatches button:hover { z-index: 2; }
+.swatches button[aria-pressed=true] { z-index: 3; }
+.swatches button[aria-pressed=true]::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border: 5px solid var(--paper);
+  border-radius: 50%;
+  /* Keep the paper-colored ring visible where it meets the page. */
+  box-shadow: 0 0 0 2px var(--ink);
+  pointer-events: none;
+}
+.swatches .paper[aria-pressed=true]::after {
+  border-color: var(--ink);
+  box-shadow: none;
+}
+.swatches button:focus-visible { z-index: 4; outline: 3px dashed var(--ink); outline-offset: 10px; }
+.swatches :is(:focus-visible, :hover) span { opacity: 1; }
+.color-options { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5em 1.6em; margin-top: .6em; font-size: clamp(.875rem, 1.4vw, 1.4rem); }
+.color-options button { min-height: 2em; }
+@media (min-width: 701px) {
+  .color-options { margin-top: .4em; }
+}
+@media (max-width: 700px) {
+  .palette { --dot: clamp(1.45rem, 5.85vw, 2rem); }
+  .color-tools button { min-height: 2.45em; }
+  .swatches { display: grid; --size: min(48vw, 25svh); --overlap: calc(.17 * var(--size)); grid-template-columns: repeat(2, auto); justify-content: center; }
+  .swatches button:nth-child(odd) { margin-left: 0; }
+  .swatches button:where(:nth-child(-n+2)) { z-index: 1; }
+  .swatches button:nth-child(n+3) { margin-top: calc(-1 * var(--overlap)); }
+  .color-options { gap: .1em 1.5em; }
+  .color-options span { flex-basis: 100%; }
+}
+@media (max-height: 490px) {
+  .swatches { --size: min(23vw, 36svh); display: flex; }
+  .swatches button:nth-child(n+2) { margin: 0 0 0 calc(-.22 * var(--size)); }
+  .color-tools { display: flex; gap: 1em; }
+}
+@media (forced-colors: active) {
+  .swatches button span { opacity: 1; }
+  .palette { min-width: 6ch; }
+  .palette[aria-expanded=false]::after { content: 'colors'; text-decoration: underline; }
+  .palette::before, .palette span { display: none; }
+  .swatches button { border: 2px solid ButtonText; }
+  .swatches button[aria-pressed=true]::after, .swatches .paper[aria-pressed=true]::after { border-color: Highlight; }
+}

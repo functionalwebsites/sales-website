@@ -15,8 +15,6 @@ const STATE = {
   currentProjectId: null,
   currentPageIndex: 0,
   currentMode: 'visual',
-  currentDevice: 'desktop',
-  currentCodeTab: 'html',
   selectedBlockId: null,
   selectedColumn: null,
   deployTarget: null,
@@ -85,10 +83,13 @@ function maybeShowZipBackupReminder() {
 
   _zipBackupReminderShown = true;
   try { localStorage.setItem(key, String(now)); } catch (error) {}
-  if (document.getElementById('modal-backup-reminder')) {
+  // Opening a dialog during an input event would end the canvas editing session.
+  const editing = document.activeElement?.matches('iframe,input,textarea,select,[contenteditable]') ||
+    document.querySelector('dialog[open]');
+  if (STATE.currentMode !== 'code' && !editing && document.getElementById('modal-backup-reminder')) {
     openModal('modal-backup-reminder');
   } else {
-    toast('Backup reminder: Download a ZIP copy if this website matters.', 'info');
+    toast('Download a ZIP to keep a backup of your website.', 'info');
   }
 }
 
@@ -108,6 +109,8 @@ function markDirty() {
 function _snapshot() {
   return JSON.stringify({
     pages:     _projectData.pages,
+    sectionPresets: _projectData.sectionPresets,
+    sourceFiles: _projectData.sourceFiles,
     brand: _projectData.brand,
     name: _projectData.name,
     brandName: _projectData.brandName,
@@ -125,6 +128,10 @@ function _snapshot() {
 function _restore(snap) {
   const s = JSON.parse(snap);
   _projectData.pages     = s.pages;
+  _projectData.sectionPresets = s.sectionPresets;
+  _projectData.sourceFiles = s.sourceFiles;
+  STATE.currentPageIndex = Math.min(STATE.currentPageIndex, s.pages.length - 1);
+  refreshDesignRecipes();
   if (s.brand) _projectData.brand = s.brand;
   if (s.name) _projectData.name = s.name;
   if (s.brandName) _projectData.brandName = s.brandName;
@@ -139,6 +146,7 @@ function _restore(snap) {
 }
 
 function clearBuilderSelection() {
+  activeLayer = null;
   STATE.selectedBlockId = null;
   STATE.selectedColumn = null;
   STATE.pendingScrollBlockId = null;
@@ -169,11 +177,12 @@ function undo() {
   _restore(_undoStack.pop());
   clearBuilderSelection();
   setProjectIdInUrl(STATE.currentProjectId, STATE.currentPageIndex);
-  renderPagesList();
   renderCanvas();
+  renderLayoutList();
   renderProps();
   renderTemplatesSection();
   _updateUndoUI();
+  markDirty();
   toast('Undone', 'info');
 }
 
@@ -184,11 +193,12 @@ function redo() {
   _restore(_redoStack.pop());
   clearBuilderSelection();
   setProjectIdInUrl(STATE.currentProjectId, STATE.currentPageIndex);
-  renderPagesList();
   renderCanvas();
+  renderLayoutList();
   renderProps();
   renderTemplatesSection();
   _updateUndoUI();
+  markDirty();
   toast('Redone', 'info');
 }
 
@@ -197,12 +207,8 @@ function _updateUndoUI() {
   const canRedo = _redoStack.length > 0;
   const u = document.getElementById('btn-undo');
   const r = document.getElementById('btn-redo');
-  const mu = document.getElementById('mob-btn-undo');
-  const mr = document.getElementById('mob-btn-redo');
   if (u) u.disabled = !canUndo;
   if (r) r.disabled = !canRedo;
-  if (mu) mu.style.opacity = canUndo ? '1' : '0.4';
-  if (mr) mr.style.opacity = canRedo ? '1' : '0.4';
 }
 
 // Clear stacks when a new project is opened
@@ -230,45 +236,114 @@ function applyBuilderLightAppearance() {
   } catch (e) {}
 }
 
+// Keep the original storage keys. The preview fills the remaining width.
+const panelWidths = {
+  left: {min:180, initial:220},
+  right: {min:220, initial:350},
+  preview: {min:268}
+};
+// "left" and "right" identify the two tools, independent of their location.
+const panelOrders = [
+  'left preview right', 'left right preview', 'right left preview',
+  'right preview left', 'preview left right', 'preview right left'
+];
+function labelPanelOrders(labels) {
+  const select = document.getElementById('panel-order');
+  const names = {...labels,preview:'Preview'};
+  for (const [index,order] of panelOrders.entries()) {
+    if (!select.options[index]) select.add(new Option());
+    const option = select.options[index];
+    option.value = order;
+    option.textContent = order.split(' ').map(key=>names[key]).join(' / ');
+  }
+}
 function getBuilderPanelState() {
   const saved = LS.get('builderPanelState') || {};
-  const normalizeWidth = (value, fallback, min, max) => {
-    const width = Number.parseInt(value, 10);
-    if (!Number.isFinite(width)) return fallback;
-    return Math.min(Math.max(width, min), max);
-  };
+  const width = side => Math.max(panelWidths[side].min,Number.parseInt(saved[side+'Width'],10) || panelWidths[side].initial);
   return {
+    order: panelOrders.includes(saved.order) ? saved.order : panelOrders[0],
     leftCollapsed: !!saved.leftCollapsed,
     rightCollapsed: !!saved.rightCollapsed,
-    leftWidth: normalizeWidth(saved.leftWidth, 220, 180, 420),
-    rightWidth: normalizeWidth(saved.rightWidth, 260, 220, 520)
+    leftWidth: width('left'),
+    rightWidth: width('right')
   };
 }
-
+function resetBuilderPanels() {
+  setBuilderPanelState({
+    order:panelOrders[0], leftCollapsed:false, rightCollapsed:false,
+    leftWidth:panelWidths.left.initial, rightWidth:panelWidths.right.initial
+  });
+  document.querySelector('.builder-tools summary').focus();
+}
+function arrangeBuilderPanels(layout,order) {
+  if (layout.dataset.order===order) return;
+  layout.dataset.order = order;
+  document.getElementById('panel-order').value = order;
+  const preview = layout.querySelector('.editor-preview');
+  // Match reading and keyboard order without ever disconnecting the live iframe.
+  let anchor = null;
+  for (const side of order.split(' ').reverse()) {
+    if (side==='preview') {
+      anchor = preview;
+      continue;
+    }
+    const rail = layout.querySelector(`.panel-restore-btn[data-panel="${side}"]`);
+    const panel = document.getElementById(rail.getAttribute('aria-controls'));
+    for (const node of [panel,rail]) {
+      if (node.nextElementSibling!==anchor) {
+        if (layout.moveBefore) layout.moveBefore(node,anchor);
+        else layout.insertBefore(node,anchor);
+      }
+      anchor = node;
+    }
+    const after = order.indexOf(side)>order.indexOf('preview');
+    const position = ['left','middle','right'][order.split(' ').indexOf(side)];
+    const handle = panel.querySelector('.panel-resize-handle');
+    rail.dataset.edge = handle.dataset.edge = after ? 'left' : 'right';
+    handle.setAttribute('aria-label','Resize '+position+' panel');
+    const collapse = panel.querySelector('.panel-collapse-btn');
+    collapse.textContent = after ? '›' : '‹';
+    collapse.title = 'Collapse '+position+' panel';
+    collapse.setAttribute('aria-label',collapse.title);
+  }
+}
 function applyBuilderPanelState(state = getBuilderPanelState()) {
   const layout = document.getElementById('mode-visual');
   if (!layout) return;
-  layout.classList.toggle('panel-left-collapsed', !!state.leftCollapsed);
-  layout.classList.toggle('panel-right-collapsed', !!state.rightCollapsed);
-  layout.style.setProperty('--builder-left-width', `${state.leftWidth}px`);
-  layout.style.setProperty('--builder-right-width', `${state.rightWidth}px`);
-
-  const leftBtn = layout.querySelector('.panel-collapse-btn[aria-label="Collapse left panel"]');
-  const rightBtn = layout.querySelector('.panel-collapse-btn[aria-label="Collapse right panel"]');
-  if (leftBtn) leftBtn.setAttribute('aria-expanded', state.leftCollapsed ? 'false' : 'true');
-  if (rightBtn) rightBtn.setAttribute('aria-expanded', state.rightCollapsed ? 'false' : 'true');
-
-  const leftHandle = layout.querySelector('.panel-resize-handle[data-panel="left"]');
-  const rightHandle = layout.querySelector('.panel-resize-handle[data-panel="right"]');
-  if (leftHandle) {
-    leftHandle.setAttribute('aria-valuemin', '180');
-    leftHandle.setAttribute('aria-valuemax', '420');
-    leftHandle.setAttribute('aria-valuenow', String(state.leftWidth));
+  arrangeBuilderPanels(layout,state.order);
+  const gap = parseFloat(getComputedStyle(layout).columnGap) || 0;
+  let available = (layout.clientWidth || window.innerWidth) - panelWidths.preview.min - 2*gap;
+  // Allocate from the outside in. When Preview is centered each tool
+  // has its own divider and cannot take space from the opposite tool.
+  const order = state.order.split(' ');
+  const split = order[1]==='preview';
+  const sides = order.filter(side=>side!=='preview');
+  if (order[0]==='preview') sides.reverse();
+  const widths = {};
+  for (const side of sides) {
+    if (state[side+'Collapsed']) available -= 36;
   }
-  if (rightHandle) {
-    rightHandle.setAttribute('aria-valuemin', '220');
-    rightHandle.setAttribute('aria-valuemax', '520');
-    rightHandle.setAttribute('aria-valuenow', String(state.rightWidth));
+  for (const side of sides) {
+    const other = side==='left' ? 'right' : 'left';
+    const reserve = widths[other] ?? (state[other+'Collapsed'] ? 0 : panelWidths[other].min);
+    widths[side] = state[side+'Collapsed'] ? 0 : Math.max(panelWidths[side].min,Math.min(available-reserve,Math.round(state[side+'Width'])));
+  }
+  for (const [index,side] of sides.entries()) {
+    const other = sides[1-index];
+    const collapsed = state[side+'Collapsed'];
+    layout.classList.toggle('panel-'+side+'-collapsed',collapsed);
+    const handle = layout.querySelector(`.panel-resize-handle[data-panel="${side}"]`);
+    handle.parentElement.querySelector('.panel-collapse-btn').setAttribute('aria-expanded',String(!collapsed));
+    const coupled = !split && index===0 && !state[other+'Collapsed'];
+    handle.dataset.neighbor = coupled ? other : '';
+    const min = panelWidths[side].min;
+    const max = Math.max(min,available - (coupled ? panelWidths[other].min : widths[other]));
+    const size = widths[side] || min;
+    layout.style.setProperty('--builder-'+side+'-width',size+'px');
+    handle.setAttribute('aria-valuemin',String(min));
+    handle.setAttribute('aria-valuemax',String(max));
+    handle.setAttribute('aria-valuenow',String(size));
+    handle.setAttribute('aria-valuetext',size+' pixels');
   }
 }
 
@@ -283,6 +358,7 @@ function setBuilderPanelState(nextState) {
 
 function toggleBuilderPanel(panel, forceCollapsed) {
   const state = getBuilderPanelState();
+  const trigger = document.activeElement;
   if (panel === 'left') {
     setBuilderPanelState({
       leftCollapsed: typeof forceCollapsed === 'boolean' ? forceCollapsed : !state.leftCollapsed
@@ -292,6 +368,11 @@ function toggleBuilderPanel(panel, forceCollapsed) {
     setBuilderPanelState({
       rightCollapsed: typeof forceCollapsed === 'boolean' ? forceCollapsed : !state.rightCollapsed
     });
+  }
+  if (trigger?.matches('.panel-collapse-btn, .panel-restore-btn')) {
+    const collapsed = getBuilderPanelState()[panel + 'Collapsed'];
+    const selector = collapsed ? `.panel-restore-btn[data-panel="${panel}"]` : `.editor-${panel === 'left' ? 'left' : 'middle'} .panel-collapse-btn`;
+    document.querySelector(selector)?.focus();
   }
 }
 
@@ -344,83 +425,59 @@ function toggleCanvasToolbarSetting(key) {
 
 function initBuilderPanelResizers() {
   const layout = document.getElementById('mode-visual');
-  if (!layout || layout.dataset.resizersReady === 'true') return;
+  if (!layout || layout.dataset.resizersReady) return;
   layout.dataset.resizersReady = 'true';
-
-  const limits = {
-    left: { min: 180, max: 420, fallback: 220 },
-    right: { min: 220, max: 520, fallback: 260 }
-  };
-  const clamp = (value, panel) => {
-    const limit = limits[panel];
-    return Math.min(Math.max(Math.round(value), limit.min), limit.max);
-  };
-  const applyLiveWidth = (panel, width) => {
-    const clamped = clamp(width, panel);
-    layout.style.setProperty(panel === 'left' ? '--builder-left-width' : '--builder-right-width', `${clamped}px`);
-    const handle = layout.querySelector(`.panel-resize-handle[data-panel="${panel}"]`);
-    if (handle) handle.setAttribute('aria-valuenow', String(clamped));
-    return clamped;
-  };
-  const saveWidth = (panel, width) => {
-    if (panel === 'left') {
-      setBuilderPanelState({ leftWidth: clamp(width, panel) });
-    } else {
-      setBuilderPanelState({ rightWidth: clamp(width, panel) });
+  // Fit saved widths to a smaller window without overwriting the user's defaults.
+  new ResizeObserver(()=>applyBuilderPanelState()).observe(layout);
+  for (const handle of layout.querySelectorAll('.panel-resize-handle')) {
+    const side = handle.dataset.panel;
+    const key = side+'Width';
+    function measure() {
+      const width = handle.parentElement.offsetWidth;
+      const direction = handle.dataset.edge==='left' ? -1 : 1;
+      const neighbor = handle.dataset.neighbor;
+      const adjacent = neighbor && layout.querySelector(`.panel-resize-handle[data-panel="${neighbor}"]`).parentElement.offsetWidth;
+      const min = Number(handle.getAttribute('aria-valuemin'));
+      const max = Number(handle.getAttribute('aria-valuemax'));
+      return {width,direction,resize(value) {
+        const next = Math.max(min,Math.min(Math.round(value),max));
+        const changes = {[key]:next};
+        if (neighbor) {
+          changes[neighbor+'Width'] = Math.max(panelWidths[neighbor].min,adjacent+width-next);
+        }
+        return changes;
+      }};
     }
-  };
-
-  layout.querySelectorAll('.panel-resize-handle').forEach(handle => {
-    const panel = handle.dataset.panel;
-    if (!limits[panel]) return;
-
-    handle.addEventListener('pointerdown', event => {
-      if (!window.matchMedia('(min-width: 768px)').matches) return;
-      const panelEl = panel === 'left' ? document.querySelector('.editor-left') : document.querySelector('.editor-right');
-      if (!panelEl) return;
-
+    handle.addEventListener('pointerdown',event=>{
+      if (event.button!==0 || !event.isPrimary || isMobile()) return;
       event.preventDefault();
-      handle.setPointerCapture?.(event.pointerId);
-      document.body.classList.add('panel-resizing');
-      const startX = event.clientX;
-      const startWidth = panelEl.getBoundingClientRect().width || limits[panel].fallback;
-      let nextWidth = startWidth;
-
-      const onMove = moveEvent => {
-        const delta = moveEvent.clientX - startX;
-        nextWidth = panel === 'left' ? startWidth + delta : startWidth - delta;
-        nextWidth = applyLiveWidth(panel, nextWidth);
-      };
-      const onEnd = () => {
-        document.body.classList.remove('panel-resizing');
-        document.removeEventListener('pointermove', onMove);
-        document.removeEventListener('pointerup', onEnd);
-        document.removeEventListener('pointercancel', onEnd);
-        saveWidth(panel, nextWidth);
-      };
-
-      document.addEventListener('pointermove', onMove);
-      document.addEventListener('pointerup', onEnd);
-      document.addEventListener('pointercancel', onEnd);
-    });
-
-    handle.addEventListener('keydown', event => {
-      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-      event.preventDefault();
+      const {width,direction,resize} = measure();
+      const start = event.clientX;
       const state = getBuilderPanelState();
-      const current = panel === 'left' ? state.leftWidth : state.rightWidth;
-      let next = current;
-      if (event.key === 'Home') next = limits[panel].min;
-      if (event.key === 'End') next = limits[panel].max;
-      if (event.key === 'ArrowLeft') next = panel === 'left' ? current - 10 : current + 10;
-      if (event.key === 'ArrowRight') next = panel === 'left' ? current + 10 : current - 10;
-      saveWidth(panel, next);
+      handle.setPointerCapture(event.pointerId);
+      document.body.classList.add('panel-resizing');
+      handle.onpointermove = move=>{
+        if (move.pointerId===event.pointerId) applyBuilderPanelState({...state,...resize(width+direction*(move.clientX-start))});
+      };
+      const end = up=>{
+        if (up.pointerId!==event.pointerId) return;
+        document.body.classList.remove('panel-resizing');
+        handle.onpointermove = handle.onpointerup = handle.onlostpointercapture = null;
+        if (up.type==='pointerup') setBuilderPanelState(resize(width+direction*(up.clientX-start)));
+        else applyBuilderPanelState(state);
+      };
+      handle.onpointerup = handle.onlostpointercapture = end;
     });
-
-    handle.addEventListener('dblclick', () => {
-      saveWidth(panel, limits[panel].fallback);
+    handle.addEventListener('keydown',event=>{
+      const {width,direction,resize} = measure();
+      const step = direction*(event.shiftKey ? 50 : 10);
+      const sizes = {ArrowLeft:width-step,ArrowRight:width+step,Home:0,End:Infinity};
+      if (!Object.hasOwn(sizes,event.key)) return;
+      event.preventDefault();
+      setBuilderPanelState(resize(sizes[event.key]));
     });
-  });
+    handle.ondblclick = ()=>setBuilderPanelState({[key]:panelWidths[side].initial});
+  }
 }
 
 function getProjectIdFromUrl() {
@@ -504,7 +561,7 @@ function clearProjectIdFromUrl() {
 function restoreProjectFromUrl() {
   const projectId = getProjectIdFromUrl();
   if (!projectId) return false;
-  const exists = STATE.projects.some(project => project.id === projectId) && !!LS.get('proj_' + projectId);
+  const exists = (projectId.startsWith('component-') || STATE.projects.some(project => project.id === projectId)) && !!LS.get('proj_' + projectId);
   if (!exists) {
     clearProjectIdFromUrl();
     toast('That saved website could not be found in this browser.', 'error');
@@ -626,13 +683,12 @@ async function validateProTokenWithAPI(token) {
 
 // Show pro upsell modal for a feature
 function showProUpsell(featureName, featureDescription) {
-  const modal = document.createElement('div');
+  const modal = document.createElement('dialog');
   modal.className = 'modal-overlay';
   modal.innerHTML = `
     <div class="modal" style="width: 420px;">
-      <div style="text-align: center; margin-bottom: 24px;">
-        <div style="font-size: 48px; margin-bottom: 16px; color: var(--green); line-height: 1;">◈</div>
-        <h2 style="font-size: 24px; font-weight: 700; margin-bottom: 8px;">Pro Feature</h2>
+      <div>
+        <h2 class="modal-title">Pro Feature</h2>
         <p style="color: var(--text2); font-size: 14px; margin: 0;">${featureDescription}</p>
       </div>
 
@@ -641,24 +697,24 @@ function showProUpsell(featureName, featureDescription) {
         <p style="margin: 0; color: var(--text2); font-size: 13px;">Unlock all premium features for a one-time fee of $9.99</p>
       </div>
 
-      <div style="display: flex; flex-direction: column; gap: 8px;">
-        <button class="btn btn-primary" style="background: var(--green); color: #000;" onclick="window.open('https://funweb.dev/pricing/', '_blank'); this.closest('.modal-overlay').remove();">
+      <div class="modal-actions">
+        <button class="btn btn-primary" onclick="window.open('https://funweb.dev/pricing/', '_blank'); this.closest('dialog').close();">
           Buy Pro
         </button>
-        <button class="btn btn-secondary" onclick="this.closest('.modal-overlay').remove(); showPromoCodeModal();">
+        <button class="btn btn-secondary" onclick="this.closest('dialog').close(); showPromoCodeModal();">
           Use Promo Code
         </button>
-        <button class="btn btn-secondary" onclick="this.closest('.modal-overlay').remove();">
+        <button class="btn btn-secondary" onclick="this.closest('dialog').close();">
           Cancel
         </button>
       </div>
     </div>
   `;
-  document.body.appendChild(modal);
+  openTemporaryDialog(modal);
 }
 
 function showWhyGoProModal() {
-  const modal = document.createElement('div');
+  const modal = document.createElement('dialog');
   modal.className = 'modal-overlay';
   modal.innerHTML = `
     <div class="modal" style="width: 500px;">
@@ -681,25 +737,17 @@ function showWhyGoProModal() {
         </div>
       </div>
       <div class="modal-actions">
-        <button class="btn btn-secondary" onclick="this.closest('.modal-overlay').remove();">Close</button>
-        <button class="btn btn-primary" onclick="this.closest('.modal-overlay').remove(); showProTokenModal();">Unlock Pro</button>
+        <button class="btn btn-secondary" onclick="this.closest('dialog').close();">Close</button>
+        <button class="btn btn-primary" onclick="this.closest('dialog').close(); showProTokenModal();">Unlock Pro</button>
       </div>
     </div>
   `;
-  document.body.appendChild(modal);
-}
-
-function dismissProBanner() {
-  sessionStorage.setItem('fw_pro_banner_dismissed', 'true');
-  const banner = document.getElementById('pro-banner');
-  if (banner) banner.dataset.visible = 'false';
-  const unlockProBtn = document.getElementById('btn-unlock-pro');
-  if (unlockProBtn && !isProUnlocked()) unlockProBtn.style.display = 'inline-flex';
+  openTemporaryDialog(modal);
 }
 
 // Show modal for entering pro token or promo code
 function showProTokenModal() {
-  const modal = document.createElement('div');
+  const modal = document.createElement('dialog');
   modal.className = 'modal-overlay';
   modal.innerHTML = `
     <div class="modal" style="width: 420px;">
@@ -755,7 +803,7 @@ function showProTokenModal() {
       </div>
 
       <div class="modal-actions">
-        <button class="btn btn-secondary" onclick="this.closest('.modal-overlay').remove();">
+        <button class="btn btn-secondary" onclick="this.closest('dialog').close();">
           Cancel
         </button>
         <button class="btn btn-primary" id="unlock-btn" onclick="confirmProToken();">
@@ -764,7 +812,7 @@ function showProTokenModal() {
       </div>
     </div>
   `;
-  document.body.appendChild(modal);
+  openTemporaryDialog(modal);
   document.getElementById('pro-token-input').focus();
   // Set initial state
   document.getElementById('tab-token').className = 'btn btn-primary';
@@ -966,19 +1014,8 @@ function checkProThenDeploy() {
 // Initialize pro features on load
 function initProFeatures() {
   const isPro = isProUnlocked();
-  const proBannerDismissed = sessionStorage.getItem('fw_pro_banner_dismissed') === 'true';
-  const showBanner = !isPro && !proBannerDismissed;
-
-  // Show/hide unlock pro button
   const unlockProBtn = document.getElementById('btn-unlock-pro');
-  if (unlockProBtn) {
-    unlockProBtn.style.display = !isPro && !showBanner ? 'inline-flex' : 'none';
-  }
-
-  const proBanner = document.getElementById('pro-banner');
-  if (proBanner) {
-    proBanner.dataset.visible = showBanner ? 'true' : 'false';
-  }
+  if (unlockProBtn) unlockProBtn.style.display = isPro ? 'none' : 'inline-flex';
 
   const settingsBtn = document.getElementById('btn-settings');
   if (settingsBtn) {
@@ -989,7 +1026,7 @@ function initProFeatures() {
   if (deployDesktopBtn && !isPro) {
     deployDesktopBtn.style.opacity = '0.7';
     deployDesktopBtn.title = 'Pro feature. ZIP export is still free.';
-    deployDesktopBtn.innerHTML = '◈ Deploy';
+    deployDesktopBtn.textContent = 'Deploy';
   }
 
   const deployMobileBtn = document.getElementById('btn-deploy-mobile');
@@ -1132,9 +1169,9 @@ const BRAND_COLORS = [
   { key: 'textDark',         label: 'Text (Dark)',            cssVar: '--color-text-dark',         default: '#111111' },
   { key: 'textMuted',        label: 'Text (Muted)',           cssVar: '--color-text-muted',        default: '#666666' },
   { key: 'textLight',        label: 'Text (Light)',           cssVar: '--color-text-light',        default: '#ffffff' },
-  { key: 'accent',           label: 'Brand Accent',           cssVar: '--color-accent',            default: '#b9482e' },
+  { key: 'accent',           label: 'Brand Accent',           cssVar: '--color-accent',            default: '#173ce6' },
   { key: 'accentText',       label: 'Accent Text',            cssVar: '--color-accent-text',       default: '#ffffff' },
-  { key: 'btnPrimary',       label: 'Button Primary',         cssVar: '--color-btn-primary',       default: '#b9482e' },
+  { key: 'btnPrimary',       label: 'Button Primary',         cssVar: '--color-btn-primary',       default: '#173ce6' },
   { key: 'btnPrimaryText',   label: 'Button Primary Text',    cssVar: '--color-btn-primary-text',  default: '#ffffff' },
   { key: 'btnSecondary',     label: 'Button Secondary',       cssVar: '--color-btn-secondary',     default: '#f0f0f0' },
   { key: 'btnSecondaryText', label: 'Button Secondary Text',  cssVar: '--color-btn-secondary-text',default: '#333333' },
@@ -1172,6 +1209,26 @@ let _canvasBodyResizeObserver = null;
 let _lastCanvasHeight = 0;
 const CANVAS_MIN_HEIGHT = 320;
 
+// Plain pages use the same source-backed editing path as hand-written HTML.
+function plainDocument(title) {
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${escAttr(title)}</title>
+</head>
+<body>
+</body>
+</html>
+`;
+}
+function newSitePage(data,name,slug) {
+  const page={id:uid(),name,slug,blocks:[],meta:{}};
+  if (data.projectType==='plain') page.codeHTML=plainDocument(name);
+  return page;
+}
+
 function createBlankProjectData(name, setup = {}) {
   const brand = {};
   BRAND_COLORS.forEach(c => { brand[c.key] = c.default; });
@@ -1197,44 +1254,80 @@ function createBlankProjectData(name, setup = {}) {
   };
 }
 
-function applyTemplate(data, template) {
-  if (template === 'blank') return data;
-  const p = data.pages[0];
-  if (template === 'landing') {
-    p.blocks = [
-      mkBlock('nav', {}),
-      mkBlock('hero', { heading: 'Welcome to My Website', subheading: 'Build something amazing today.', buttonText: 'Get Started', buttonHref: '#', bgColor: data.brand?.accent || '#b9482e', textColor: '#ffffff' }),
-      mkBlock('features', {}),
-      mkBlock('cta', {}),
-      mkBlock('footer', {}),
-    ];
-    data.globalCSS += `\nsection { padding: 60px 20px; }\n.container { max-width: 1100px; margin: 0 auto; }`;
-  } else if (template === 'portfolio') {
-    p.blocks = [
-      mkBlock('nav', {}),
-      mkBlock('hero', { heading: "Hi, I'm Your Name", subheading: 'Designer & Developer', buttonText: 'View Work', buttonHref: '#work', bgColor: '#1a1a2e', textColor: '#ffffff' }),
-      mkBlock('cards', {}),
-      mkBlock('footer', {}),
-    ];
-  } else if (template === 'blog') {
-    p.blocks = [
-      mkBlock('nav', {}),
-      mkBlock('hero', { heading: 'Welcome to My Blog', subheading: 'Thoughts, stories, and ideas.', buttonText: 'Read Articles', buttonHref: '#', bgColor: '#1e1e2e', textColor: '#ffffff' }),
-      mkBlock('text', { content: '<p>Start writing your blog content here. Add more text blocks, headings, and images to build your first article.</p>' }),
-      mkBlock('footer', {}),
-    ];
-  } else if (template === 'docs') {
-    p.blocks = [
-      mkBlock('nav', {}),
-      mkBlock('heading', { text: 'Documentation', level: 'h1' }),
-      mkBlock('text', { content: '<p>Welcome to the documentation. Use the navigation to explore topics.</p>' }),
-      mkBlock('footer', {}),
-    ];
-    data.pages.push({ id: uid(), name: 'Getting Started', slug: 'getting-started', blocks: [
-      mkBlock('heading', { text: 'Getting Started', level: 'h1' }),
-      mkBlock('text', { content: '<p>This is the getting started guide.</p>' }),
-    ]});
+// Keep example copy together so design review can recognize untouched text.
+const starterExamples = {
+  landing: {
+    title:'Sunday sketch walk',
+    intro:'A pencil, a pocket notebook and an hour by the sea. All drawing levels welcome.',
+    action:'See the route',
+    topics:[
+      ['Meet at the pier','Find the blue sketchbooks by the pier entrance at 10 am. We’ll spend ten minutes drawing the same view.'],
+      ['Follow the shoreline','Walk north together. Pick a moving subject and try drawing it without looking down at the page.'],
+      ['Trade sketches','Back at the pier, compare the details each person noticed. Sharing is optional.']
+    ]
+  },
+  portfolio: {
+    title:'Paper studies',
+    intro:'I make posters with cut paper and a photocopier. These are two experiments from the same sheet.',
+    action:'Selected work',
+    topics:[
+      ['Fold / unfold','Eight folds, one cut. The creases left by the paper became the grid for a concert poster.'],
+      ['Negative space','I kept the scraps from the first print. Rearranging the gaps between them gave me a second alphabet.']
+    ]
+  },
+  blog: {
+    title:'The color of a shadow',
+    intro:'I took a blue pencil to the beach to draw the ocean. I used most of it on the sand.',
+    topics:[
+      ['A second look','At noon the sand looked almost white. Under the pier, each piling cast a long blue stripe. I held the pencil against the horizon and the water looked green.'],
+      ['A little exercise','Pick a color before you go outside. Write down the first three places you see it. Then look for it in the shadows.']
+    ]
+  },
+  docs: {
+    title:'Make your first page',
+    intro:'Start with a sentence. Turn it into a heading, then give it a color.',
+    action:'Open the guide',
+    topics:[
+      ['Write a heading','Add a Heading 1 in Elements. Change the words in Properties. In Code, find the words between the opening and closing h1 tags.'],
+      ['Give it a color','Select your heading and change its text color. In Code, look for the color property and change its value to blue. Check the result in Preview.']
+    ]
   }
+};
+
+function applyTemplate(data, template) {
+  if (!Object.hasOwn(starterExamples,template)) return data;
+  const {title,intro,action,topics}=starterExamples[template];
+  const {accent,pageBg,sectionBg,textDark}=data.brand;
+  const editorial=template==='blog';
+  const portfolio=template==='portfolio';
+  const docs=template==='docs';
+  const width=editorial ? '39rem' : '60rem';
+  Object.assign(data.styleSystem,{
+    sectionWidth:width, buttonRadius:'0px', bodySize:'18px',
+    headingFontFamily:editorial ? 'Georgia, serif' : docs ? 'monospace' : 'system-ui, sans-serif'
+  });
+  const hero=mkBlock('hero',{
+    heading:title, subheading:intro, align:'left', contentWidth:width,
+    padding:editorial ? '3rem 24px 0' : 'clamp(3rem, 9vw, 9rem) 24px',
+    bgColor:editorial || portfolio ? pageBg : accent,
+    buttonText:action || '', buttonHref:docs ? 'getting-started.html' : '#work',
+    btnBg:portfolio ? accent : pageBg, btnColor:portfolio ? pageBg : accent
+  });
+  if (editorial || portfolio) hero.brandLinks=portfolio ? {btnBg:'accent'} : {};
+  const topic=([heading,copy])=>[
+    mkBlock('heading',{text:heading,color:textDark}),
+    mkBlock('text',{content:'<p>'+escapeHtml(copy)+'</p>',color:textDark})
+  ];
+  const body=portfolio
+    ? mkBlock('columns2',{anchor:'work',bgColor:sectionBg,columns:topics.map(topic),padding:'3rem 0'})
+    : mkBlock('section',{anchor:'work',bgColor:pageBg,maxWidth:'calc('+width+' + 48px)',
+        padding:'2rem 0 4rem',blocks:topics.flatMap(topic)});
+  data.pages[0].blocks=[mkBlock('nav'),hero];
+  if (docs) {
+    const page=newSitePage(data,'Getting started','getting-started');
+    page.blocks=[mkBlock('nav'),mkBlock('heading',{level:'h1',text:page.name,color:textDark}),body];
+    data.pages.push(page);
+  } else data.pages[0].blocks.push(body);
   return data;
 }
 
@@ -1322,8 +1415,8 @@ function applySiteBriefStarter(data, brief = {}) {
     sectionWidth: '1120px',
     sectionPadding: '84px 24px',
     contentGap: '24px',
-    buttonRadius: '8px',
-    cardRadius: '10px'
+    buttonRadius: '0px',
+    cardRadius: '0px'
   }));
   data.navbars = {
     main: {
@@ -1358,12 +1451,10 @@ function applySiteBriefStarter(data, brief = {}) {
             textColor: '#ffffff',
             align: 'left',
             contentWidth: '980px',
-            minHeight: '560px'
+            minHeight: 'clamp(22rem, 55vh, 38rem)'
           }),
           mkBlock('features', { title: 'Why people choose us', features: featureItems }),
-          mkBlock('testimonialWall', { title: 'Proof from real customers', highlightFirst: true }),
-          mkBlock('cta', { heading: `Ready to work with ${brandName}?`, subheading: 'Use this section to make the next step obvious.', buttonText: cta, buttonHref: actionHref }),
-          mkBlock('footer', {})
+          mkBlock('footer', {tagline:''})
         ]
       : [
           mkBlock('nav', {}),
@@ -1429,16 +1520,22 @@ function uid() {
   return Math.random().toString(36).slice(2,10) + Date.now().toString(36);
 }
 
+const starterTestimonials = [
+  { name: 'Jordan M.', role: 'Homeowner', quote: 'Fast response, fair pricing, and clear communication from start to finish.', rating: '5' },
+  { name: 'Taylor R.', role: 'Local Customer', quote: 'Professional, efficient, and respectful of our home. We would absolutely hire them again.', rating: '5' },
+  { name: 'Avery S.', role: 'Repeat Client', quote: 'One of the easiest contractor experiences we have had. Everything felt organized and trustworthy.', rating: '5' }
+];
+
 function mkBlock(type, props = {}) {
   const brand = _brandContext || _projectData?.brand || {};
   const projectBrandName = _projectNameContext || _projectData?.brandName || _projectData?.name || 'My Site';
   const defaults = {
     nav: { navbarId: 'main' },
-    hero: { heading: 'Welcome', subheading: 'Your tagline here.', buttonText: 'Learn More', buttonHref: '#', bgColor: brand.accent || '#b9482e', textColor: '#ffffff', btnBg: '#ffffff', btnColor: brand.accent || '#b9482e', minHeight: 'auto', contentWidth: '', padding: '', align: 'center', bgImage: '', bgSize: 'cover', bgPosition: 'center', overlayColor: '#000000', overlayOpacity: '0' },
+    hero: { heading: 'Welcome', subheading: 'Your tagline here.', buttonText: 'Learn More', buttonHref: '#', bgColor: brand.accent || '#173ce6', textColor: '#ffffff', btnBg: '#ffffff', btnColor: brand.accent || '#173ce6', minHeight: 'auto', contentWidth: '', padding: '', align: 'center', bgImage: '', bgSize: 'cover', bgPosition: 'center', overlayColor: '#000000', overlayOpacity: '0' },
     heading: { text: 'Section Title', level: 'h2', align: 'left', color: '#111111' },
     text: { content: '<p>Add your text content here. Click to edit.</p>', align: 'left', color: '#333333' },
     image: { src: '', alt: 'Image', width: '100%', height: 'auto', aspectRatio: '', fit: 'contain', align: 'center', rounded: true, caption: '' },
-    button: { text: 'Click Here', href: '#', bgColor: brand.accent || '#b9482e', textColor: '#ffffff', align: 'center', size: 'medium', rounded: true },
+    button: { text: 'Click Here', href: '#', bgColor: brand.accent || '#173ce6', textColor: '#ffffff', align: 'center', size: 'medium', rounded: true },
     section: { bgColor: '#ffffff', padding: '', maxWidth: '', content: '<h2>Section Title</h2>\n<p>Add your section content here.</p>' },
     columns2: { bgColor: '#ffffff', padding: '', col1: '<p>Column 1 content</p>', col2: '<p>Column 2 content</p>', gap: '', verticalAlign: 'top' },
     columns3: { bgColor: '#ffffff', padding: '', col1: '<p>Column 1</p>', col2: '<p>Column 2</p>', col3: '<p>Column 3</p>', gap: '', verticalAlign: 'top' },
@@ -1454,20 +1551,16 @@ function mkBlock(type, props = {}) {
       { icon: '✦', title: 'Beautiful', desc: 'Stunning designs out of the box.' },
       { icon: '◈', title: 'Secure', desc: 'Built with security in mind.' },
     ]},
-    cta: { bgColor: brand.accent || '#b9482e', textColor: '#ffffff', padding: '', heading: 'Ready to get started?', subheading: 'Join thousands of happy users today.', buttonText: 'Get Started Free', buttonHref: '#', btnBg: '#ffffff', btnColor: brand.accent || '#b9482e' },
+    cta: { bgColor: brand.accent || '#173ce6', textColor: '#ffffff', padding: '', heading: 'Ready to get started?', subheading: 'Join thousands of happy users today.', buttonText: 'Get Started Free', buttonHref: '#', btnBg: '#ffffff', btnColor: brand.accent || '#173ce6' },
     footer: { bgColor: brand.dark || '#1a1a1a', textColor: '#aaaaaa', linkColor: '#cccccc', brand: projectBrandName, tagline: 'Building the web.', copyright: `© ${new Date().getFullYear()} ${projectBrandName}. All rights reserved.` },
-    form: { bgColor: '#f8f8f8', padding: '', title: 'Contact Us', introText: '', submitText: 'Prepare Email', action: '', mailtoEmail: '', subjectTemplate: 'New message from {{name}}', successTitle: 'Your email draft is ready', successMessage: 'Review the message in your email app, then press Send. Your message has not been sent automatically.', btnBg: brand.accent || '#b9482e', btnColor: '#ffffff', fields: [
+    form: { bgColor: '#f8f8f8', padding: '', title: 'Contact Us', introText: '', submitText: 'Prepare Email', action: '', mailtoEmail: '', subjectTemplate: 'New message from {{name}}', successTitle: 'Your email draft is ready', successMessage: 'Review the message in your email app, then press Send. Your message has not been sent automatically.', btnBg: brand.accent || '#173ce6', btnColor: '#ffffff', fields: [
       { id: 'name', label: 'Full Name', type: 'text', required: true, placeholder: 'Your name' },
       { id: 'email', label: 'Email Address', type: 'email', required: true, placeholder: 'your@email.com' },
       { id: 'phone', label: 'Phone Number', type: 'tel', required: false, placeholder: '' },
       { id: 'message', label: 'Message', type: 'textarea', required: false, placeholder: 'How can we help?', defaultValue: '', rows: 5 }
     ] },
     youtubeEmbed: { title: 'Featured Video', description: 'Use a YouTube video to explain your offer or show your work.', videoUrl: '', maxWidth: '960px', aspectRatio: '16 / 9', autoplay: false, showControls: true, privacyMode: true, rounded: true, sectionBg: '#ffffff' },
-    testimonialWall: { title: 'What Customers Say', intro: 'Social proof helps visitors trust you faster. Add a few real reviews to show the quality of your work.', bgColor: '#f5f8fc', padding: '80px 20px', maxWidth: '1100px', columns: '3', showStars: true, highlightFirst: false, testimonials: [
-      { name: 'Jordan M.', role: 'Homeowner', quote: 'Fast response, fair pricing, and clear communication from start to finish.', rating: '5' },
-      { name: 'Taylor R.', role: 'Local Customer', quote: 'Professional, efficient, and respectful of our home. We would absolutely hire them again.', rating: '5' },
-      { name: 'Avery S.', role: 'Repeat Client', quote: 'One of the easiest contractor experiences we have had. Everything felt organized and trustworthy.', rating: '5' }
-    ]},
+    testimonialWall: { title: 'What Customers Say', intro: 'Social proof helps visitors trust you faster. Add a few real reviews to show the quality of your work.', bgColor: '#f5f8fc', padding: '80px 20px', maxWidth: '1100px', columns: '3', showStars: true, highlightFirst: false, testimonials: starterTestimonials.map(item=>({...item}))},
     html: { code: '<div style="padding:20px;background:#f0f0f0;border-radius:8px;text-align:center;">\n  <p>Custom HTML block. Click Properties to edit.</p>\n</div>' },
   };
   // Track which props are linked to brand color keys so they auto-update when brand changes
@@ -1508,8 +1601,8 @@ function getCurrentPageBlocks() {
 }
 
 function getBlockChildGroups(block) {
-  if (!block?.props) return [];
-  if (block.type === 'section') {
+  if (!block?.props || block.props.sectionCode?.html) return [];
+  if (block.type === 'section' || block.type === 'element') {
     return Array.isArray(block.props.blocks) ? [block.props.blocks] : [];
   }
   if (block.type === 'columns2' || block.type === 'columns3') {

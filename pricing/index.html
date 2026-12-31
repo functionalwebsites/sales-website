@@ -4,376 +4,51 @@
 <meta name="color-scheme" content="only light">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Website design, rebuilds, and hosting from Functional Websites. New builds start with a $1,500 planning estimate; final scope is quoted.">
-  <link rel="apple-touch-icon" sizes="180x180" href="/img/favicon/apple-touch-icon.png">
-  <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon/favicon-32x32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon/favicon-16x16.png">
-  <link rel="manifest" href="/img/favicon/site.webmanifest">
-  <link rel="mask-icon" href="/img/favicon/safari-pinned-tab.svg" color="#10100d">
-  <link rel="shortcut icon" href="/img/favicon/favicon-32x32.png">
-  <meta name="msapplication-TileColor" content="#f5efe0">
-  <meta name="msapplication-config" content="/img/favicon/browserconfig.xml">
-  <meta name="theme-color" content="#f5efe0">
+  <meta name="description" content="Compare a one-time $300 website move with a new website from $1,500. Keep your files and choose where to host your site.">
+  <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon/fw2027/icon-16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon/fw2027/icon-32.png">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/img/favicon/fw2027/icon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="/img/favicon/fw2027/icon-180.png">
+  <link rel="manifest" href="/img/favicon/fw2027/site.webmanifest">
+  <meta name="theme-color" content="#ffffff">
   <title>Pricing — Functional Websites</title>
-  <link rel="stylesheet" href="/styles/shared.css">
-  <link rel="stylesheet" href="/components/hero-gear.css">
-  <style>
-    /* HERO */
-    .hero {
-      max-width: 100%;
-      background: var(--hero-gradient);
-      margin: 0 auto;
-      min-height: 0 !important;
-      padding: 56px 24px;
-      box-sizing: border-box;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-    }
 
-    .hero h1 {
-      font-size: 48px;
-      font-weight: 700;
-      margin-bottom: 16px;
-      line-height: 1.2;
-    }
-
-    .hero p {
-      font-size: 18px;
-      color: var(--text2);
-      margin-bottom: 40px;
-      max-width: 600px;
-      margin-left: auto;
-      margin-right: auto;
-    }
-
-    .hero > :last-child {
-      margin-bottom: 0;
-    }
-
-    /* BILLING TOGGLE */
-    .billing-toggle {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 16px;
-      margin-bottom: 60px;
-    }
-
-    .toggle-button {
-      background: var(--bg2);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 6px 16px;
-      color: var(--text2);
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .toggle-button.active {
-      background: var(--green);
-      color: var(--paint-000,#000);
-      border-color: var(--green);
-    }
-
-    /* PRICING GRID */
-    .pricing-grid {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 28px 24px 88px;
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 24px;
-    }
-
-    .pricing-card {
-      background: var(--bg2);
-      border: 2px solid var(--border);
-      border-radius: 12px;
-      padding: 24px;
-      position: relative;
-      transition: all 0.3s;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .pricing-card:hover {
-      border-color: var(--green);
-      box-shadow: 0 10px 40px rgba(74, 222, 128, 0.1);
-    }
-
-    .pricing-card.featured {
-      border-color: var(--green);
-      transform: scale(1.05);
-      box-shadow: 0 20px 60px rgba(74, 222, 128, 0.15);
-    }
-
-    .pricing-badge {
-      position: absolute;
-      top: -12px;
-      left: 20px;
-      background: var(--green);
-      color: var(--paint-000,#000);
-      padding: 4px 12px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .pricing-header {
-      margin-bottom: 16px;
-    }
-
-    .pricing-card h2 {
-      font-size: 22px;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-
-    .pricing-description {
-      color: var(--text2);
-      font-size: 13px;
-      margin-bottom: 16px;
-    }
-
-    .price-display {
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
-      margin-bottom: 4px;
-    }
-
-    .price-display .amount {
-      font-size: 36px;
-      font-weight: 700;
-      color: var(--green);
-    }
-
-    .price-display .currency {
-      font-size: 18px;
-      color: var(--text2);
-    }
-
-    .price-display .period {
-      color: var(--text2);
-      font-size: 13px;
-    }
-
-    .price-note {
-      color: var(--text2);
-      font-size: 12px;
-      margin-bottom: 16px;
-    }
-
-    .pricing-features {
-      list-style: none;
-      margin-bottom: 20px;
-      flex: 1;
-    }
-
-    .pricing-features li {
-      padding: 8px 0;
-      color: var(--text);
-      font-size: 13px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .pricing-features li:last-child {
-      border-bottom: none;
-    }
-
-    .pricing-features li:before {
-      content: "✓";
-      color: var(--fw-rust);
-      font-weight: 700;
-      min-width: 18px;
-    }
-
-    .pricing-features li.disabled {
-      color: var(--text2);
-    }
-
-    .pricing-features li.disabled:before {
-      content: "✗";
-      color: var(--border);
-    }
-
-    .pricing-cta {
-      width: 100%;
-      padding: 12px 24px;
-      border-radius: 6px;
-      font-size: 14px;
-      font-weight: 600;
-      transition: all 0.2s;
-    }
-
-    .pricing-cta.primary {
-      background: var(--green);
-      color: var(--paint-000,#000);
-    }
-
-    .pricing-cta.primary:hover {
-      background: var(--paint-3dc76e,#3dc76e);
-      transform: translateY(-2px);
-    }
-
-    .pricing-cta.secondary {
-      background: var(--bg3);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .pricing-cta.secondary:hover {
-      border-color: var(--text);
-    }
-
-    /* FAQ */
-    .faq {
-      max-width: 900px;
-      margin: 0 auto;
-      padding: 56px 24px;
-    }
-
-    .faq h2 {
-      font-size: 32px;
-      font-weight: 700;
-      margin-bottom: 60px;
-      text-align: center;
-    }
-
-    .faq-item {
-      margin-bottom: 16px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 24px;
-      background: var(--bg2);
-      cursor: pointer;
-      transition: all 0.3s;
-    }
-
-    .faq-item:hover {
-      border-color: var(--accent2);
-    }
-
-    .faq-item.open {
-      border-color: var(--green);
-    }
-
-    .faq-question {
-      font-weight: 600;
-      font-size: 15px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .faq-icon {
-      font-size: 18px;
-      transition: transform 0.3s;
-    }
-
-    .faq-item.open .faq-icon {
-      transform: rotate(180deg);
-    }
-
-    .faq-answer {
-      display: none;
-      margin-top: 16px;
-      color: var(--text2);
-      font-size: 14px;
-      line-height: 1.8;
-    }
-
-    .faq-item.open .faq-answer {
-      display: block;
-    }
-
-    @media (max-width: 768px) {
-      .hero {
-        padding: 40px 24px;
-      }
-
-      .hero h1 {
-        font-size: 32px;
-      }
-
-      .pricing-card.featured {
-        transform: scale(1);
-      }
-
-      .pricing-grid {
-        grid-template-columns: 1fr;
-        gap: 24px;
-        padding: 24px 20px 72px;
-      }
-
-      .pricing-card {
-        padding: 20px;
-      }
-
-    }
-    .builder-pricing-intro {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 48px 24px 0;
-    }
-    .builder-pricing-intro h2 { font-size: clamp(26px, 4vw, 36px); margin-bottom: 12px; }
-    .builder-pricing-intro p { max-width: 740px; color: var(--text2); }
-    .pricing-page .hero { min-height: 0 !important; }
-    .pricing-page .pricing-card.featured { transform: none !important; }
-    .pricing-page .pricing-header { margin-bottom: 12px; }
-    .pricing-page .pricing-description { margin-bottom: 0; }
-    .pricing-page .price-note { margin-bottom: 8px; }
-    .pricing-page .pricing-features { margin-top: 12px; }
-    .pricing-page .pricing-cta { display: flex; justify-content: center; align-items: center; min-height: 48px; text-align: center; }
-    @media (max-width: 768px) {
-      .builder-pricing-intro { padding: 32px 20px 0; }
-    }
-      .faq-item summary { cursor: pointer; font-size: 1rem; font-weight: 700; padding: 1rem; }
-    .faq-item p { padding: 0 1rem 1rem; line-height: 1.7; }
-    .faq-item summary:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
-  </style>
   <script src="/stripe-checkout.js" defer></script>
 <link rel="stylesheet" href="/styles/appearance.css">
 <script src="/components/appearance.js"></script>
 </head>
 <body class="pricing-page">
-  <div id="header-placeholder"></div>
+  <div id="header-placeholder"><noscript><nav><a href="/">functional (websites)</a> · <a href="/services/">services</a> · <a href="/pricing/">pricing</a> · <a href="/hosting/">hosting</a> · <a href="/blog/">notes</a> · <a href="/get-a-quote/">get a quote</a> · <a href="tel:+17149883466">714-988-3466</a></nav></noscript></div>
 
   <!-- HERO -->
-  <section class="hero gear-hero">
-    <h1>Simple, Transparent Pricing</h1>
-    <p>Want us to build your website? Tell us what you have in mind and we’ll put together a quote.</p>
-    <a class="btn btn-primary" href="/get-a-quote/">Get a website quote</a>
+  <main id="main-content">
+  <section class="hero" data-actions="quote faq">
+    <h1>Pricing</h1>
+    <p>A <a href="/services/300-website-clone/">website move</a> costs <span data-type-in>$300</span> once. A new site starts at <span data-type-in>$1,500</span>. You keep the files either way. Edits are <span data-type-in>$150</span> an hour.</p>
+    <a class="btn btn-primary" data-dock-source href="/get-a-quote/">Get a website quote</a>
 
   </section>
 
-  <main id="main-content">
-  <section class="builder-pricing" aria-labelledby="services-pricing-title">
+  <section class="builder-pricing" data-actions="quote custom" aria-labelledby="services-pricing-title">
     <div class="builder-pricing-intro">
-      <h2 id="services-pricing-title">A clear scope before we build</h2>
-      <p>New website builds start with a $1,500 planning estimate. Your final quote depends on the pages, content, and functionality you need.</p>
+      <h2 id="services-pricing-title">What are you paying for?</h2>
+      <p>If your site works and the bill is the problem, start with a move. I’ll check your pages before quoting any extra work.</p>
     </div>
     <div class="pricing-grid">
-      <article class="pricing-card"><h2>New website</h2><p class="price-note">From $1,500 · planning estimate</p><p>A fast, portable website built around your business and the people you want to reach.</p><ul class="pricing-features"><li>Design and development scoped to your needs</li><li>Responsive layouts and accessibility at the core</li><li>Plain website files you can keep</li></ul><a class="pricing-cta primary" href="/get-a-quote/">Get a website quote</a></article>
-      <article class="pricing-card"><h2>Rebuild or cleanup</h2><p class="price-note">Quoted after reviewing your site</p><p>Keep what works. Resolve the structure, maintenance, or performance problems holding your current site back.</p><ul class="pricing-features"><li>Existing-site review</li><li>Content and URL planning</li><li>Rebuild or focused improvements</li></ul><a class="pricing-cta secondary" href="/get-a-quote/">Discuss your current site</a></article>
-      <article class="pricing-card"><h2>Hosting and custom work</h2><p class="price-note">Scoped to your requirements</p><p>Hosting help, integrations, and custom systems when your project needs more than a set of pages.</p><ul class="pricing-features"><li>Hosting options explained</li><li>Integration planning</li><li>Clear responsibilities and handoff</li></ul><a class="pricing-cta secondary" href="/get-a-quote/?service=custom-system">Discuss your project</a></article>
+      <article class="pricing-card"><h2>New website</h2><p class="price-note">From <span data-type-in>$1,500</span> · planning estimate</p><p>A fast, portable website built around your business and the people you want to reach.</p><details><summary>What’s included</summary><ul class="pricing-features"><li>Design and development scoped to your needs</li><li>Responsive layouts and accessibility at the core</li><li>Plain website files you can keep</li></ul></details><a class="pricing-cta primary" data-dock-source href="/get-a-quote/">Get a website quote</a></article>
+      <article class="pricing-card"><h2>Rebuild or cleanup</h2><p class="price-note">Quoted after reviewing your site</p><p>Keep what works. Resolve the structure, maintenance, or performance problems holding your current site back.</p><details><summary>What’s included</summary><ul class="pricing-features"><li>Existing-site review</li><li>Content and URL planning</li><li>Rebuild or focused improvements</li></ul></details><a class="pricing-cta secondary" data-dock-source href="/get-a-quote/">Discuss your current site</a></article>
+      <article class="pricing-card"><h2>Hosting and custom work</h2><p class="price-note">Scoped to your requirements</p><p>Hosting help, integrations, and custom systems when your project needs more than a set of pages.</p><details><summary>What’s included</summary><ul class="pricing-features"><li>Hosting options explained</li><li>Integration planning</li><li>Clear responsibilities and handoff</li></ul></details><a class="pricing-cta secondary" data-dock-source href="/get-a-quote/?service=custom-system" data-action="custom" data-label="custom quote">Discuss your project</a></article>
     </div>
   </section>
-  <section class="faq" id="faq" aria-labelledby="faq-heading">
+  <section class="faq" data-actions="quote phone" id="faq" aria-labelledby="faq-heading">
     <h2 id="faq-heading">Before you request a quote</h2>
     <details class="faq-item"><summary>Is $1,500 a fixed price?</summary><p>No. It is a starting planning estimate for a new build. We agree on the scope and final price before work begins.</p></details>
-    <details class="faq-item"><summary>Can you work with my existing website?</summary><p>Yes. Share your current URL and what you want to improve. We can discuss a focused cleanup or a rebuild.</p></details>
-    <details class="faq-item"><summary>Can I host the finished website elsewhere?</summary><p>Yes. Static website files are portable. Hosting and any external services are discussed as part of your project.</p></details>
+    <details class="faq-item"><summary>Can you work with my existing website?</summary><p>Yes. Send me your web address and what you pay now. I’ll check whether a move makes sense and flag anything that needs rebuilding.</p></details>
+    <details class="faq-item"><summary>What if my next host raises prices?</summary><p>You can take your files to another static host without buying a new design. Your web address, email, and any booking tools have their own costs.</p></details>
     <details class="faq-item"><summary>What should I include in my request?</summary><p>Your business, current website if you have one, the pages or features you need, and your preferred timing.</p></details>
   </section>
   </main>
   <div id="footer-placeholder"></div>
-  <script src="/components/components.js" defer></script>
+  <script src="/components/site.js" defer></script>
 </body>
 </html>

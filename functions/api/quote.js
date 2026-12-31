@@ -35,12 +35,12 @@ function estimateQuote(data) {
   if (service === 'simple-clone' && !easyToEdit) {
     return {
       tier: 'simple-clone',
-      label: 'Simple website clone',
+      label: 'Website move',
       hoursLow: null,
       hoursHigh: null,
       priceLow: 300,
       priceHigh: null,
-      summary: 'Flat $300 for an as-is static copy. Edits and feature setup are extra at $150/hour.',
+      summary: 'Flat $300 to move the agreed pages to free static hosting. Edits and feature setup are extra at $150/hour.',
     };
   }
 
@@ -101,9 +101,9 @@ function estimateQuote(data) {
 
 function serviceLabel(value) {
   return {
-    'simple-clone': 'Basic clone - $300 as-is website copy',
+    'simple-clone': 'Move my website — $300',
     'new-static-site': 'New static website',
-    'rebuild-existing-site': 'Rebuild or clone an existing site',
+    'rebuild-existing-site': 'Rebuild an existing site',
     'custom-templates-blocks': 'Custom builder templates or blocks',
     'custom-system': 'Larger custom system',
   }[value] || value || 'Not specified';
@@ -156,7 +156,7 @@ function fieldRows(data, estimate) {
     ['Phone', clean(data.phone, 80)],
     ['Business / Project', clean(data.business, 180)],
     ['Service', serviceLabel(clean(data.service))],
-    ['Make clone easy to edit', data.easyToEdit ? 'Yes' : 'No'],
+    ['Organize website code for easier editing', data.easyToEdit ? 'Yes' : 'No'],
     ['Pages', clean(data.pages, 20)],
     ['Existing URL', clean(data.existingUrl, 300)],
     ['Content status', optionLabel(clean(data.contentStatus, 120), contentLabels)],
@@ -178,7 +178,7 @@ function fieldRows(data, estimate) {
 function itemizedWork(estimate) {
   if (estimate.tier === 'simple-clone') {
     return [
-      'Copy the existing website as a static HTML/CSS version',
+      'Move the agreed pages to free static hosting',
       'Preserve the current look, content, and page structure as closely as practical',
       'Collect and organize the copied assets',
       'Basic mobile and desktop spot check',
@@ -208,7 +208,7 @@ function itemizedWork(estimate) {
 
 function estimateText(estimate) {
   if (estimate.tier === 'simple-clone') {
-    return `${estimate.label}: flat ${money(estimate.priceLow)} for an as-is static copy. Edits, code cleanup, and feature setup are extra at $150/hour.`;
+    return `${estimate.label}: flat ${money(estimate.priceLow)} to move the agreed pages to free static hosting. Edits, code cleanup, and feature setup are extra at $150/hour.`;
   }
 
   if (estimate.hoursHigh) {

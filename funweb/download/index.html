@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Download the offline builder · fun(web)</title>
+  <meta name="description" content="Download fun(web) Free or Pro, back up your websites, and keep editing them in your browser offline.">
+  <link rel="canonical" href="https://build.funweb.dev/download/">
+</head>
+<body>
+  <div id="header-placeholder"></div>
+  <main id="main">
+    <h1>download fun(web).</h1>
+    <div class="download-layout">
+      <section aria-labelledby="edition-heading">
+        <h2 id="edition-heading">Choose your edition.</h2>
+        <p>Keep editing your websites offline, even if funweb.dev goes away.</p>
+        <p><strong>Free</strong> lets you build, preview and export sites. <strong>Pro</strong> adds extra blocks, templates and custom library tools. You only need your Pro token for the download.</p>
+        <label class="backup-choice"><input type="checkbox" id="include-projects" aria-describedby="backup-info"> Include my saved websites</label>
+        <div id="token-entry" hidden>
+          <label for="download-token">Pro purchase token</label>
+          <input type="password" id="download-token" autocomplete="off" maxlength="512" spellcheck="false">
+        </div>
+        <div class="download-editions">
+          <button type="button" id="download-free">Download Free</button>
+          <button type="button" id="download-pro" aria-controls="token-entry">Download Pro</button>
+        </div>
+        <p id="download-status" role="status"></p>
+        <p id="backup-info">Optional backups include a ZIP for each website saved in this browser, with uploaded images and the latest version of each page. Pro includes your custom library too. Revision history stays in this browser.</p>
+        <p>Website backups include the components on each page. To keep the originals, <a href="/docs/components/#backup">download their ZIPs separately</a> from Components.</p>
+        <noscript><a href="/funweb-free-local.zip" download>Download the free builder</a>. Enable JavaScript to include websites or download Pro.</noscript>
+      </section>
+      <section aria-labelledby="offline-heading">
+        <h2 id="offline-heading">Open it offline.</h2>
+        <ol>
+          <li>Unzip the download and keep the whole folder.</li>
+          <li>Open <strong>index.html</strong> inside <strong>funweb-free</strong> or <strong>funweb-pro</strong> in a desktop browser. For help with browser storage, see START-HERE.txt.</li>
+          <li>To restore a site, choose <strong>Upload Existing Site</strong> and select its ZIP from the <strong>websites</strong> folder. Leave that ZIP intact. In Pro, import <strong>library.json</strong> through Custom Library.</li>
+        </ol>
+        <p><strong class="callout">Back up your edits.</strong> The local builder saves changes in your browser. Use Download beside each website to save a fresh ZIP. Keep backups private.</p>
+        <p>Download a fresh copy for updates. Publishing, remote images and connected services still need internet access.</p>
+      </section>
+    </div>
+  </main>
+  <div id="footer-placeholder"></div>
+  <script src="/build/vendor/jszip.min.js"></script>
+  <script src="/build/js/core.js"></script>
+  <script src="/build/vendor/editor-kit.min.js"></script>
+  <script src="/build/js/html-source.js"></script>
+  <script src="/build/js/section-source.js"></script>
+  <script src="/build/js/renderers.js"></script>
+  <script src="/build/js/site-settings.js"></script>
+  <script src="/build/js/design-tools.js"></script>
+  <script src="/build/js/export.js"></script>
+  <script src="/build/js/site-files.js"></script>
+  <script src="/build/js/project-storage.js"></script>
+  <script src="/build/js/portable-download.js"></script>
+</body>
+</html>

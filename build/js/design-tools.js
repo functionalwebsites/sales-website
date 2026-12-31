@@ -8,25 +8,87 @@ const DESIGN_RECIPES = [
   "gallery",
   "comparison",
 ];
+const sectionPresets = {
+    split: { label: 'Split Hero' },
+    bento: { label: 'Bento Grid' },
+    editorial: { label: 'Editorial Story' },
+    faq: { label: 'FAQ Accordion' },
+    tabs: { label: 'Content Tabs' },
+    gallery: { label: 'Gallery' },
+    comparison: { label: 'Comparison Table' },
+    offer: { label: 'Offer Section' },
+    proof: { label: 'Proof Section' },
+    process: { label: 'Process Section' },
+    contact: { label: 'Contact Section' },
+};
+const layoutLabels = {
+  section:'Section', columns2:'2 Columns', columns3:'3 Columns', divider:'Divider', spacer:'Spacer',
+  nav:'Navbar', hero:'Hero', heading:'Heading', text:'Text', image:'Image', button:'Button',
+  cards:'Cards', features:'Features', cta:'CTA', footer:'Footer', form:'Contact Form', html:'Custom HTML'
+};
+
 function refreshDesignRecipes() {
-  const el = document.getElementById("design-recipes");
-  if (!el) return;
-  // Use the same row and icon treatment as every other left-panel block.
-  const presets = {
-    split: { label: 'Split Hero', icon: '◧' },
-    bento: { label: 'Bento Grid', icon: '⊞' },
-    editorial: { label: 'Editorial Story', icon: '¶' },
-    faq: { label: 'FAQ Accordion', icon: '≡' },
-    tabs: { label: 'Content Tabs', icon: '▤' },
-    gallery: { label: 'Gallery', icon: '▧' },
-    comparison: { label: 'Comparison Table', icon: '▦' },
-  };
-  el.innerHTML = DESIGN_RECIPES.map(name => {
-    const preset = presets[name];
-    return `<button class="block-btn" type="button" onclick="insertDesignRecipe('${name}')"><span class="block-icon" aria-hidden="true">${preset.icon}</span> ${preset.label}</button>`;
-  }).join('');
+  const layouts = document.getElementById('design-components');
+  const presets = document.getElementById('design-recipes');
+  if (!layouts || !presets) return;
+  layouts.replaceChildren();
+  presets.replaceChildren();
+  if (_projectData?.projectType==='plain') return;
+  function row(parent,key,label,insert,kind) {
+    const item = document.createElement('div');
+    item.className = 'preset-row';
+    item.dataset.design = key;
+    const add = document.createElement('button');
+    add.type = 'button';
+    add.className = 'block-btn';
+    add.textContent = label;
+    add.onclick = insert;
+    const edit = document.createElement('button');
+    edit.type = 'button';
+    edit.className = 'preset-edit';
+    edit.textContent = 'Code';
+    edit.setAttribute('aria-label','Edit '+label+' '+kind+' code');
+    edit.onclick = () => openSectionCode(key);
+    item.append(add,edit);
+    parent.append(item);
+  }
+  for (const [type,label] of Object.entries(layoutLabels)) {
+    row(layouts,'layout-'+type,label,()=>addBlock(type),'layout');
+  }
+  if (!isComponentEditor() && _projectData) {
+    for (const id of savedComponentIds()) {
+      const data = getProjectData(id);
+      if (data.pages[0]?.blocks.length) row(layouts,id,data.name,()=>insertComponent(id),'component');
+    }
+  }
+  for (const [key,{label}] of Object.entries(sectionPresets)) {
+    row(presets,key,label,()=>insertDesignRecipe(key),'preset');
+  }
+  filterDesignRows();
 }
+
+function filterDesignRows() {
+  const term = document.getElementById('element-search').value.toLowerCase().trim();
+  for (const group of document.querySelectorAll('.classic-blocks,.section-presets')) {
+    for (const row of group.querySelectorAll('.preset-row')) {
+      row.hidden = !row.firstChild.textContent.toLowerCase().includes(term);
+    }
+    group.hidden = !group.querySelector('.preset-row:not([hidden])');
+    if (term && !group.hidden) {
+      if (!group.open) group.dataset.searchOpened = '';
+      group.open = true;
+    } else if (!term && group.hasAttribute('data-search-opened')) {
+      group.open = false;
+      delete group.dataset.searchOpened;
+    }
+  }
+}
+
 function insertDesignRecipe(kind) {
+  insertPageSection(sectionRecipeBlocks(kind));
+}
+
+function createDesignBlock(kind) {
   let block;
   if (kind === "split" || kind === "editorial") {
     block = mkBlock("columns2", {
@@ -120,10 +182,7 @@ function insertDesignRecipe(kind) {
       },
     };
   }
-  pushUndo();
-  getCurrentPageBlocks().push(block);
-  refreshDesignEditor();
-  selectBlock(block.id);
+  return block;
 }
 function refreshDesignEditor() {
   renderCanvas();
@@ -379,4 +438,70 @@ function resetResponsiveOverrides(id) {
     "mobileGrid",
   ].forEach((key) => delete block.props[key]);
   refreshDesignEditor();
+}
+
+// Earlier projects had no recipe keys. Recognize their distinctive presets
+// and intact groups before assigning remaining native layouts by type.
+function identifyLegacyDesigns(pages) {
+  const signature = block=>JSON.stringify([block.type,block.props],(key,val)=>key==='id'||key==='ids' ? undefined : val);
+  const recipes = Object.keys(sectionPresets).map(key=>[key,sectionRecipeBlocks(key).map(signature)]);
+  const cache = new WeakMap();
+  function matches(block,part) {
+    if (!cache.has(block)) cache.set(block,signature(block));
+    return cache.get(block)===part;
+  }
+  function visit(blocks,insideDesign=false) {
+    blocks.forEach((block,i)=>{
+      if (block.componentId) return;
+      if (!insideDesign && !block.recipeKey) {
+        const match = recipes.find(([,parts])=>parts.every((part,j)=>{
+          const candidate = blocks[i+j];
+          return candidate && !candidate.componentId && !candidate.recipeKey && matches(candidate,part);
+        }));
+        if (match) {
+          match[1].forEach((_,j)=>Object.assign(blocks[i+j],{recipeKey:match[0],recipePart:j}));
+        } else {
+          const key = ({'1.6fr 1fr':'bento','1fr 1fr':'split','1.5fr 1fr':'editorial'})[block.props.columnTemplate];
+          if (block.type==='columns2' && key) block.recipeKey=key;
+          else if (['faq','tabs','comparison','gallery'].includes(block.type)) block.recipeKey=block.type;
+          else if (Object.hasOwn(layoutLabels,block.type)) block.recipeKey='layout-'+block.type;
+          if (block.recipeKey) block.recipePart=0;
+        }
+      }
+      for (const group of getBlockChildGroups(block)) visit(group,insideDesign || !!block.recipeKey);
+    });
+  }
+  for (const page of pages) visit(page.blocks);
+}
+
+function updateSiteDesign(key,changes) {
+  const previous = sectionRecipeBlocks(key);
+  const next = sectionRecipeBlocks(key,false,changes);
+  const draft = {..._projectData,pages:structuredClone(_projectData.pages)};
+  identifyLegacyDesigns(draft.pages);
+  next.forEach((block,i)=>updateDesignSources(draft,key+'-'+i,()=>cloneDesignBlock(block)));
+  for (const page of draft.pages) {
+    // When a visual page becomes authored HTML, its generated blocks still
+    // carry their stable IDs. Preserve unrelated edits outside those elements.
+    const source = page.codeHTML && htmlTree(page.codeHTML,true).nodes;
+    const patches = [];
+    walkBuilderBlocks(page.blocks,block=>{
+      if (block.componentId || block.recipeKey!==key) return;
+      const i = block.recipePart;
+      if (previous[i]?.type!==block.type || !next[i]) return;
+      applyDesignDelta(block.props,previous[i].props,next[i].props);
+      if (!source) return;
+      for (const node of source.filter(n=>n.attrs['data-fw-block']===block.id)) {
+        const {startOffset:from,endOffset:to} = node.loc;
+        if (patches.some(p=>p.from<=from && p.to>=to)) continue;
+        patches.push({from,to,value:designSource(draft,page,cloneDesignBlock(block))});
+      }
+    });
+    if (patches.length) page.codeHTML=patchSource(page.codeHTML,patches);
+  }
+  pushUndo();
+  _projectData.pages = draft.pages;
+  _projectData.sectionPresets ??= {};
+  if (changes.some(Boolean)) _projectData.sectionPresets[key] = changes;
+  else delete _projectData.sectionPresets[key];
 }

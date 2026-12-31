@@ -12,7 +12,7 @@ function inlineItemEditAttrs(block, list, index, key, mode = 'text') {
 function blockResizeHandles(block) {
   const type = block?.type || '';
   const heightTypes = new Set(['hero', 'section', 'columns2', 'columns3', 'spacer', 'image', 'cards', 'features', 'testimonialWall', 'cta', 'form', 'youtubeEmbed']);
-  return heightTypes.has(type) ? '<div class="block-resize-handle block-resize-y" data-resize-axis="y" title="Drag to resize height"></div>' : '';
+  return heightTypes.has(type) ? '<div class="block-resize-handle block-resize-y" data-resize-axis="y" title="Drag to resize height. Hold Shift to snap to nearby edges or 10px steps."></div>' : '';
 }
 
 function getColumnRatios(block, count) {
@@ -36,25 +36,87 @@ function columnResizeHandles(block, count, editing) {
   return ratios.slice(0, -1).map((value, index) => {
     running += value;
     const left = (running / total) * 100;
-    return `<div class="column-width-handle" data-column-resize-index="${index}" data-column-ratios="${escAttr(ratios.join(','))}" style="left:${left}%;" title="Drag to resize columns"></div>`;
+    return `<div class="column-width-handle" data-column-resize-index="${index}" data-column-ratios="${escAttr(ratios.join(','))}" style="left:${left}%;" title="Drag to resize columns. Hold Shift for equal widths, common splits or 10px steps."></div>`;
   }).join('');
 }
 
-function renderBlock(block, editing = false, ctx = null) {
-  const html = renderEnhancedBlock(block, editing, ctx) ?? _renderBlockInner(block, editing, ctx);
-  const responsiveCSS = buildBlockResponsiveCSS(block) + buildVisualEffectsCSS(block, editing);
+// Each copy gets a new selector, even when the HTML came from a shared preset.
+function renderSectionSource(block, editing, project, children = '') {
+  const source = block.props.sectionCode;
+  let html = String(source.html);
+  for (const [i, id] of (source.ids || []).entries()) {
+    if (id) html = html.replaceAll(id, block.id + '-part-' + i);
+  }
+  if (!project?._imageMap) {
+    for (const image of project?.images || []) {
+      if (image.dataURL) html = html.replaceAll(imageRef(image.id), () => image.dataURL);
+    }
+  }
+  if (editing) {
+    // The visual editor only needs a static rendering. The isolated preview runs scripts.
+    const fragment = document.createElement('template');
+    fragment.innerHTML = html;
+    fragment.content.querySelectorAll('script,iframe,object,embed,base,meta,link').forEach(el => el.remove());
+    fragment.content.querySelectorAll('*').forEach(el => {
+      for (const attr of [...el.attributes]) {
+        if (/^on/i.test(attr.name) || /^javascript:/i.test(attr.value.trim())) el.removeAttribute(attr.name);
+      }
+    });
+    html = fragment.innerHTML;
+  }
+  // Insert separately rendered child controls only after sanitizing authored HTML.
+  const end = html.lastIndexOf('</');
+  if (children && end>=0) html = html.slice(0,end)+children+html.slice(end);
+  if (block.type==='element' && !editing) return html;
+  return `<div data-fw-block="${escAttr(block.id)}" class="fw-block fw-custom">${html}</div>`;
+}
+
+function renderBlock(block, editing = false, ctx = null, formatSource = false) {
+  const code = block.props.sectionCode;
+  let html = code?.html ? renderSectionSource(block, editing, ctx || _projectData)
+    : renderEnhancedBlock(block, editing, ctx) ?? _renderBlockInner(block, editing, ctx);
+  if (!code?.html && (code?.replaceStyles || code?.replaceScript)) {
+    html=generatedComponentParts(html,block,!!code.replaceStyles,!!code.replaceScript).html;
+  }
+  if (!code?.html && block.props.htmlAttrs) html = applyVisualAttributes(block,html);
+  const selector = `[data-fw-block="${escAttr(block.id)}"]`;
+  let responsiveCSS = block.type==='element' ? '' : buildBlockResponsiveCSS(block,html.includes('fw-grid'),editing) + buildVisualEffectsCSS(block, editing);
+  if (block.type==='nav' && (code?.replaceStyles || code?.html)) {
+    responsiveCSS+='\nhtml:has(dialog.nav-panel[open]) { overflow:hidden; }';
+  }
+  let css = code?.css;
+  if ((formatSource || code?.rules || code?.css) && !code?.html && !['element','html'].includes(block.type)) {
+    const source = sectionSource(html,editing,block);
+    html = source.html;
+    css = sectionStyles(source.rules,code,source.rootSelector);
+  }
+  // Plain HTML has no generated root for scoped styles. Match the canvas
+  // wrapper in preview and export only when the author adds scoped CSS.
+  if (css && !editing && block.type==='element') {
+    html = `<div data-fw-block="${escAttr(block.id)}" class="fw-block fw-custom">${html}</div>`;
+  }
+  if (css) responsiveCSS += `\n@scope (${selector}) {\n${css.replace(/<\/style/gi, '<\\/style')}\n}`;
+  // Page source keeps generated CSS in the head, including nested media rules.
+  if (ctx?._sectionStyles && responsiveCSS) {
+    ctx._sectionStyles.push(responsiveCSS.trim());
+    responsiveCSS = '';
+  }
   const outWithResponsiveCSS = responsiveCSS ? `<style>\n${responsiveCSS}\n</style>\n${html}` : html;
   if (editing) {
-    return `<div data-block-id="${block.id}" data-block-type="${escAttr(block.type)}" class="block-wrapper" draggable="false" style="position:relative;cursor:pointer;" onclick="event.stopPropagation();window.parent.selectBlock('${block.id}')">${outWithResponsiveCSS}${blockResizeHandles(block)}<div class="block-controls"><button class="block-ctrl-btn" onclick="event.stopPropagation();window.parent.moveBlock('${block.id}',-1)" title="Move up" aria-label="Move up">↑</button><button class="block-ctrl-btn" onclick="event.stopPropagation();window.parent.moveBlock('${block.id}',1)" title="Move down" aria-label="Move down">↓</button><button class="block-ctrl-btn block-ctrl-danger" onclick="event.stopPropagation();window.parent.removeBlock('${block.id}')" title="Delete" aria-label="Delete">✕</button></div></div>`;
+    return `<div data-block-id="${block.id}" data-block-type="${escAttr(block.type)}" class="block-wrapper" draggable="false" style="position:relative;cursor:pointer;" onclick="event.stopPropagation();window.parent.selectBlock('${block.id}')">${outWithResponsiveCSS}${code?.html ? '' : blockResizeHandles(block)}<div class="block-controls"><button class="block-ctrl-btn" onclick="event.stopPropagation();window.parent.moveBlock('${block.id}',-1)" title="Move up" aria-label="Move up">↑</button><button class="block-ctrl-btn" onclick="event.stopPropagation();window.parent.moveBlock('${block.id}',1)" title="Move down" aria-label="Move down">↓</button><button class="block-ctrl-btn block-ctrl-danger" onclick="event.stopPropagation();window.parent.removeBlock('${block.id}')" title="Delete" aria-label="Delete">✕</button></div></div>`;
   }
-  if (!editing) {
-    const p = block.props;
-    let out = outWithResponsiveCSS;
-    if (p.blockCSS) out = `<style>\n${p.blockCSS}\n</style>\n` + out;
-    if (p.blockJS)  out += `\n<script>\n${p.blockJS}\n<\/script>`;
-    return out;
+  const p = block.props;
+  let out = outWithResponsiveCSS;
+  if (code?.js) {
+    const js = code.js.replace(/<\/script/gi, '<\\/script');
+    out += `\n<script>(function(section) {\n${js}\n})(document.currentScript.previousElementSibling);<\/script>`;
   }
-  return outWithResponsiveCSS;
+  if (p.blockCSS) out = `<style>\n${p.blockCSS}\n</style>\n` + out;
+  if (p.blockJS) out += `\n<script>\n${p.blockJS}\n<\/script>`;
+  if (ctx?._sectionStyles && /^component-[a-z0-9]+$/.test(block.componentId)) {
+    return componentMarkup(block.componentId,out);
+  }
+  return out;
 }
 
 function normalizeFormFields(fields) {
@@ -138,7 +200,7 @@ function renderMailtoFormBlock(block, sel, p, opts) {
   (function(){
     var form = document.getElementById(${JSON.stringify(formId)});
     if (!form) return;
-    var config = ${safeJsonForScript(config)};
+    var config = ${safeJsonForScript(config,2).replaceAll('\n','\n    ')};
     form.addEventListener('submit', function(event) {
       event.preventDefault();
       var values = {};
@@ -164,6 +226,125 @@ function renderMailtoFormBlock(block, sel, p, opts) {
   })();
   <\/script>
 </section>`;
+}
+
+function mobileMenuOptions(nav) {
+  return {
+    size:Math.min(64,Math.max(16,Math.round(Number(nav.hamburgerSize) || 24))),
+    from:['left','right'].includes(nav.menuFrom) ? nav.menuFrom : 'top',
+    fullScreen:nav.fullScreenMenu===true,
+    animate:nav.animateMenu===true
+  };
+}
+
+// Serialized with each navbar, including in standalone downloads.
+function setupMobileMenu(breakpoint) {
+  const nav = document.currentScript.closest('nav');
+  const toggle = nav.querySelector('.nav-toggle');
+  const links = nav.querySelector('.nav-links');
+  const panel = nav.querySelector('.nav-panel');
+  const drawer = panel.querySelector('.nav-drawer');
+  const close = drawer.querySelector('.nav-close');
+  const mobile = matchMedia('(max-width: ' + breakpoint + 'px)');
+  const initiallyOpen = nav.dataset.open === 'true';
+
+  // Share one set of links with the desktop header. The native dialog keeps
+  // focus inside the drawer and restores it when the drawer closes.
+  function openMenu() {
+    if (!mobile.matches || panel.open) return;
+    drawer.append(links);
+    panel.showModal();
+    drawer.getBoundingClientRect(); // Resolve the starting position before sliding in.
+    nav.dataset.open = 'true';
+    toggle.setAttribute('aria-expanded', 'true');
+  }
+  async function closeMenu(instant = false) {
+    nav.dataset.open = 'false';
+    toggle.setAttribute('aria-expanded', 'false');
+    if (!panel.open) return;
+    if (!instant) {
+      const slides = drawer.getAnimations().filter(a => a.transitionProperty === 'transform');
+      if (slides.length) await Promise.allSettled(slides.map(a => a.finished));
+    }
+    if (!panel.open || nav.dataset.open === 'true') return;
+    panel.close();
+    panel.after(links);
+  }
+  function sync() {
+    if (mobile.matches && initiallyOpen) openMenu();
+    else closeMenu(true);
+  }
+  mobile.addEventListener('change', sync);
+  toggle.addEventListener('click', event => {
+    event.stopPropagation();
+    openMenu();
+  });
+  panel.addEventListener('cancel', event => {
+    event.preventDefault();
+    closeMenu();
+  });
+  panel.addEventListener('click', event => {
+    event.stopPropagation();
+    if (event.target === panel || close.contains(event.target)) closeMenu();
+    else if (event.target.closest('a')) closeMenu(true);
+  });
+  sync();
+}
+
+function mobileMenuCSS(id,nav,breakpoint,align,textAlign,editing) {
+  const {from,size,animate,fullScreen} = mobileMenuOptions(nav);
+  const offset = from==='top' ? 'translateY(-100%)' : from==='left' ? 'translateX(-100%)' : 'translateX(100%)';
+  const drawer = '#'+id+' .nav-drawer';
+  const button = '#'+id+' :is(.nav-toggle,.nav-close)';
+  // Keep floating canvas controls off the toggle. Move and Delete remain in Properties.
+  return `@media (max-width:${breakpoint}px) {
+      ${editing ? `#${id} ~ .block-controls { display:none; }` : ''}
+      #${id} .nav-brand { min-width:0; overflow-wrap:anywhere; }
+      #${id} .nav-brand img { max-width:100%; min-width:0; }
+      #${id} > .nav-links { display:none; }
+      ${button} {
+        display:inline-flex; position:relative; flex:none; align-items:center; justify-content:center;
+        appearance:none; background:transparent; color:${nav.textColor||'#333'};
+        padding:0; border:0; border-radius:0; cursor:pointer;
+        font-size:${size}px; width:max(44px,1em); height:max(44px,1em);
+      }
+      ${button}:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+      ${button}::before, ${button}::after {
+        content:""; position:absolute; width:1em; height:max(2px,.08em); background:currentColor;
+      }
+      #${id}[data-open="true"] .nav-toggle { opacity:0; }
+      #${id} .nav-toggle::before { box-shadow:0 -.31em currentColor,0 .31em currentColor; }
+      #${id} .nav-close { align-self:flex-end; margin:0 12px 8px; }
+      #${id} .nav-close::before { transform:rotate(45deg); }
+      #${id} .nav-close::after { transform:rotate(-45deg); }
+      html:has(dialog.nav-panel[open]) { overflow:hidden; }
+      #${id} .nav-panel {
+        position:fixed; inset:0; width:100%; height:100%; max-width:none; max-height:none;
+        margin:0; border:0; border-radius:0; box-shadow:none; padding:0; overflow:clip;
+        color:inherit; background:transparent; font:inherit;
+      }
+      #${id} .nav-panel::backdrop { background:rgb(0 0 0 / .25); }
+      ${drawer} {
+        display:flex; flex-direction:column; box-sizing:border-box; max-height:100%;
+        width:${fullScreen || from==='top'?'100%':'min(86%, 20rem)'}; height:${fullScreen || from!=='top'?'100%':'auto'};
+        margin-left:${from==='right'?'auto':'0'}; background:${nav.bgColor||'#fff'}; border-radius:0;
+        padding:max(14px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+          max(14px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+        transform:${offset};
+      }
+      #${id}[data-open="true"] .nav-drawer { transform:none; }
+      ${drawer} .nav-links {
+        overflow-y:auto; overscroll-behavior:contain; min-height:0; padding:6px;
+        flex-flow:column nowrap; align-items:${align}; justify-content:flex-start; gap:0; text-align:${textAlign};
+      }
+      ${drawer} .nav-links a {
+        box-sizing:border-box; flex:none; max-width:100%; overflow-wrap:anywhere; display:flex;
+        align-items:center; min-height:44px; padding-inline:6px;
+      }
+    }${animate ? `
+    @media (max-width:${breakpoint}px) and (prefers-reduced-motion:no-preference) {
+      ${drawer} { transition:transform 220ms ease; }
+    }` : ''}`;
 }
 
 function _renderBlockInner(block, editing = false, ctx = null) {
@@ -209,7 +390,7 @@ function _renderBlockInner(block, editing = false, ctx = null) {
       }
       if (!pd) return `<nav ${sel}></nav>`;
       if (!pd.navbars) pd.navbars = {};
-      if (!pd.navbars[p.navbarId]) ensureNavbar(p.navbarId);
+      if (!pd.navbars[p.navbarId]) ensureNavbar(p.navbarId, pd);
       const nc = pd.navbars[p.navbarId];
       const pages = pd.pages || [];
       const brand = pd.brand || {};
@@ -220,8 +401,11 @@ function _renderBlockInner(block, editing = false, ctx = null) {
         ...pageLinks.map(pg => ({ label: pg.name, href: (pg.slug||'index') + '.html' })),
         ...(nc.customLinks || [])
       ];
-      const navId = `nav-${block.id}`;
-      const menuId = `${navId}-menu`;
+      // sel already includes an optional page anchor. Keep a single id so
+      // the responsive rules still target a navbar with a custom anchor.
+      const navId = p.anchor ? CSS.escape(p.anchor) : `nav-${block.id}`;
+      const navAttr = p.anchor ? '' : ` id="${navId}"`;
+      const menuId = `nav-${block.id}-menu`;
       const breakpoint = Math.max(320, Number(nc.mobileBreakpoint || 768) || 768);
       const mobileLayout = nc.mobileLayout || 'hamburger';
       const previewMenuOpen = editing && mobileLayout === 'hamburger' && nc.previewMenuOpen;
@@ -233,7 +417,7 @@ function _renderBlockInner(block, editing = false, ctx = null) {
         const styles = isButton
           ? `color:${brand.btnPrimaryText || brand.accentText || '#ffffff'};background:${brand.btnPrimary || brand.accent || '#b9482e'};border:1px solid ${brand.btnPrimary || brand.accent || '#b9482e'};border-radius:6px;padding:10px 16px;text-decoration:none;font-weight:600;display:inline-flex;align-items:center;justify-content:center;`
           : `color:${nc.linkColor||'#333'};text-decoration:none;font-weight:500;`;
-        return `<a href="${escAttr(l.href || '#')}" data-nav-link="true" style="${styles}">${escapeHtmlForTextarea(l.label || 'Link')}</a>`;
+        return `<a href="${escAttr(l.href || '#')}" data-nav-link="true" style="${styles}">${escapeHtml(l.label || 'Link')}</a>`;
       }).join('');
       const mobileAlignItems = align === 'right' ? 'flex-end' : align === 'center' ? 'center' : 'flex-start';
       const mobileJustify = align === 'right' ? 'flex-end' : align === 'center' ? 'center' : 'flex-start';
@@ -246,19 +430,27 @@ function _renderBlockInner(block, editing = false, ctx = null) {
           ? `@media (max-width:${breakpoint}px){#${navId}{flex-direction:column;align-items:center;gap:12px;text-align:center;}#${navId} .nav-links{display:flex !important;flex-direction:column;align-items:center;gap:12px;width:100%;padding-top:8px;}#${navId} .nav-toggle{display:none !important;}}`
           : mobileLayout === 'inline'
             ? `@media (max-width:${breakpoint}px){#${navId}{flex-wrap:wrap;justify-content:${justify};}#${navId} .nav-links{display:flex !important;flex-direction:row;justify-content:${mobileJustify};gap:8px;flex-wrap:wrap;width:100%;}#${navId} .nav-toggle{display:none !important;}}`
-            : `@media (max-width:${breakpoint}px){#${navId}{z-index:30;}#${navId} .nav-toggle{display:inline-flex !important;}#${navId} .nav-links{display:none !important;position:absolute;z-index:9999;top:calc(100% + 10px);left:24px;right:24px;background:${nc.bgColor||'#fff'};border:1px solid rgba(0,0,0,.08);border-radius:12px;box-shadow:0 16px 50px rgba(0,0,0,.18);padding:14px;flex-direction:column;align-items:${mobileAlignItems};gap:12px;text-align:${textAlign};}#${navId}[data-open=\"true\"] .nav-links{display:flex !important;}}`;
-      return `<nav ${sel} id="${navId}" data-open="${previewMenuOpen ? 'true' : 'false'}" style="background:${nc.bgColor||'#fff'};padding:14px 24px;display:flex;align-items:center;justify-content:${justify};text-align:${textAlign};gap:16px;box-shadow:0 1px 4px rgba(0,0,0,0.08);position:relative;z-index:20;">
+            : mobileMenuCSS(navId,nc,breakpoint,mobileAlignItems,textAlign,editing);
+      const links = `<div class="nav-links" id="${menuId}">${linkHtml}</div>`;
+      const menu = mobileLayout==='hamburger' ? `<button type="button" class="nav-toggle" aria-label="Menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="${menuId}-panel"></button>
+  <dialog class="nav-panel" id="${menuId}-panel" aria-label="Navigation">
+    <div class="nav-drawer">
+      <button type="button" class="nav-close" aria-label="Close menu"></button>
+    </div>
+  </dialog>
+  ${links}
+  <script>(${setupMobileMenu.toString()})(${breakpoint});<\/script>` : links;
+      return `<nav ${sel}${navAttr} data-open="${previewMenuOpen ? 'true' : 'false'}" style="background:${nc.bgColor||'#fff'};padding:14px 24px;display:flex;align-items:center;justify-content:${justify};text-align:${textAlign};gap:16px;position:relative;z-index:20;">
   <style>
     #${navId} .nav-brand{font-weight:700;font-size:18px;color:${nc.textColor||'#333'};display:inline-flex;align-items:center;gap:10px;text-decoration:none;}
     #${navId} .nav-links{display:flex;align-items:center;justify-content:${mobileJustify};gap:0;flex-wrap:wrap;}
     #${navId} .nav-links a{padding:0 12px;}
     #${navId} .nav-links a[style*="inline-flex"]{padding:10px 16px;}
-    #${navId} .nav-toggle{display:none;align-items:center;justify-content:center;background:transparent;border:1px solid rgba(0,0,0,.12);border-radius:8px;color:${nc.textColor||'#333'};padding:8px 10px;font-size:18px;line-height:1;}
+    #${navId} .nav-toggle{display:none;position:relative;}
     ${stackCss}
   </style>
   <div class="nav-brand">${logoHtml}${brandTextHtml}</div>
-  <button type="button" class="nav-toggle" aria-expanded="${previewMenuOpen ? 'true' : 'false'}" aria-controls="${menuId}" onclick="event.stopPropagation();const nav=this.closest('nav');const open=nav.getAttribute('data-open')==='true';nav.setAttribute('data-open',open?'false':'true');this.setAttribute('aria-expanded',open?'false':'true');">☰</button>
-  <div class="nav-links" id="${menuId}">${linkHtml}</div>
+  ${menu}
 </nav>`;
     }
     case 'hero': {
@@ -331,7 +523,7 @@ function _renderBlockInner(block, editing = false, ctx = null) {
         p.col2 ? [{ id: `${block.id}-legacy-2`, type: 'html', props: { code: p.col2 } }] : []
       ];
       return `<div ${sel} style="background:${p.bgColor||'#fff'};padding:${p.padding||siteSectionPadding};">
-  <div class="fw-grid fw-grid-2" style="grid-template-columns:${columnTemplate};gap:${p.gap||siteContentGap};align-items:${alignItems};max-width:${siteSectionWidth};margin:0 auto;position:relative;">
+  <div class="fw-grid fw-grid-2" style="display:grid;grid-template-columns:${columnTemplate};gap:${p.gap||siteContentGap};align-items:${alignItems};max-width:${siteSectionWidth};margin:0 auto;position:relative;">
     ${renderColumn(block, columns, 0)}
     ${renderColumn(block, columns, 1)}
     ${columnResizeHandles(block, 2, editing)}
@@ -347,7 +539,7 @@ function _renderBlockInner(block, editing = false, ctx = null) {
         p.col3 ? [{ id: `${block.id}-legacy-3`, type: 'html', props: { code: p.col3 } }] : []
       ];
       return `<div ${sel} style="background:${p.bgColor||'#fff'};padding:${p.padding||siteSectionPadding};">
-  <div class="fw-grid fw-grid-3" style="grid-template-columns:${columnTemplate};gap:${p.gap||siteContentGap};align-items:${alignItems};max-width:${siteSectionWidth};margin:0 auto;position:relative;">
+  <div class="fw-grid fw-grid-3" style="display:grid;grid-template-columns:${columnTemplate};gap:${p.gap||siteContentGap};align-items:${alignItems};max-width:${siteSectionWidth};margin:0 auto;position:relative;">
     ${renderColumn(block, columns, 0)}
     ${renderColumn(block, columns, 1)}
     ${renderColumn(block, columns, 2)}
@@ -441,7 +633,12 @@ function _renderBlockInner(block, editing = false, ctx = null) {
         siteHeadingFont
       });
     }
+    case 'element': {
+      if (!editing && !p.blocks?.length) return p.code || '';
+      return renderSectionSource({...block,props:{sectionCode:{html:p.code}}},editing,pd,renderNestedBlocks(p.blocks));
+    }
     case 'html': {
+      if (editing) return renderSectionSource({...block,props:{sectionCode:{html:p.code}}},true,pd);
       return `<div ${sel}>${p.code||''}</div>`;
     }
     default:
@@ -454,8 +651,8 @@ function _renderBlockInner(block, editing = false, ctx = null) {
 // ============================================================
 function escAttr(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 function escapeHtml(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-function safeJsonForScript(value) {
-  return JSON.stringify(value).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
+function safeJsonForScript(value,indent) {
+  return JSON.stringify(value,null,indent).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
 }
 
 function hexToRgb(hex) {
@@ -481,7 +678,7 @@ function buildGeneratedComponentCSS() {
 .fw-testimonial { border: 1px solid; padding: 24px; box-shadow: 0 16px 40px rgba(19,41,61,.07); }`;
 }
 
-function buildBlockResponsiveCSS(block) {
+function buildBlockResponsiveCSS(block, hasGrid = true, editing = false) {
   const p = block?.props || {};
   const rules = [];
   const rawBreakpoint = Number(p.mobileBreakpoint || 760);
@@ -495,8 +692,11 @@ function buildBlockResponsiveCSS(block) {
     rules.push(`${selector},${selector} h1,${selector} h2,${selector} h3,${selector} h4,${selector} p{text-align:${p.mobileTextAlign}!important;}`);
     rules.push(`${selector} > div{align-items:${alignItems}!important;}`);
   }
-  if ((p.mobileGrid || 'stack') === 'stack') rules.push(`${selector} .fw-grid{grid-template-columns:1fr!important;}`);
-  if (p.mobileGrid === 'two') rules.push(`${selector} .fw-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;}`);
+  if (hasGrid && (p.mobileGrid || 'stack') === 'stack') {
+    rules.push(`${selector} .fw-grid{grid-template-columns:1fr!important;}`);
+    if (editing) rules.push(`${selector} .column-width-handle{display:none}`);
+  }
+  if (hasGrid && p.mobileGrid === 'two') rules.push(`${selector} .fw-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;}`);
   if (!rules.length) return '';
   return `@media (max-width:${breakpoint}px){${rules.join('')}}`;
 }
@@ -632,7 +832,7 @@ function createPortableProjectData(projectData, imageMap) {
       id: img.id,
       name: img.name || fname,
       type: img.type || mimeFromFilename(fname),
-      path: `images/${fname}`,
+      ...portableAssetPath(projectData, 'images/' + fname, img),
       size: dataUrlBytes(img.dataURL)
     };
   });
@@ -641,11 +841,12 @@ function createPortableProjectData(projectData, imageMap) {
     type: asset.type,
     rel: asset.rel,
     sizes: asset.sizes,
-    path: asset.name,
+    ...portableAssetPath(projectData, asset.name, asset),
     content: asset.content || undefined
   }));
   replaceDataUrlsWithImageRefs(portable.pages, dataUrlToRef);
   replaceDataUrlsWithImageRefs(portable.templates, dataUrlToRef);
+  replaceDataUrlsWithImageRefs(portable.sectionPresets, dataUrlToRef);
   replaceDataUrlsWithImageRefs(portable.meta, dataUrlToRef);
   return portable;
 }
@@ -701,6 +902,46 @@ function toYouTubeEmbedUrl(url, privacyMode = true, autoplay = false, showContro
 
 function buildMetaTags(projectData, page) {
   return buildSiteMetaTags(projectData, page);
+}
+
+function ensureNavbar(navbarId, project = _projectData) {
+  if (!project.navbars) project.navbars = {};
+  if (!project.navbars[navbarId]) {
+    project.navbars[navbarId] = {
+      name: navbarId === 'main' ? 'Default Nav' : navbarId,
+      brand: project?.brandName || project?.name || 'My Site',
+      logoSrc: project?.logo?.src || '',
+      logoAlt: project?.logo?.alt || project?.brandName || project?.name || 'Logo',
+      logoHeight: '32px',
+      showBrandText: true,
+      bgColor: '#ffffff',
+      textColor: '#333333',
+      linkColor: '#333333',
+      align: 'split',
+      mobileLayout: 'hamburger',
+      mobileBreakpoint: '768',
+      pageLinks: 'all',
+      customLinks: []
+    };
+  }
+}
+
+function buildBrandCSS(projectData) {
+  const b = projectData.brand || {};
+  const vars = BRAND_COLORS
+    .filter(c => b[c.key])
+    .map(c => `  ${c.cssVar}: ${b[c.key]};`)
+    .join('\n');
+  return vars ? `:root {\n${vars}\n}` : '';
+}
+
+function buildStyleSystemCSS(projectData) {
+  const s = normalizeStyleSystem(projectData.styleSystem);
+  const sectionPaddingY = String(s.sectionPadding || '72px 20px').trim().split(/\s+/)[0] || '72px';
+  const vars = STYLE_SYSTEM_FIELDS
+    .map(field => `  ${field.cssVar}: ${s[field.key] || field.default};`)
+    .join('\n');
+  return `:root {\n${vars}\n  --site-section-padding-y: ${sectionPaddingY};\n}`;
 }
 
 function buildSiteThemeCSS(projectData) {

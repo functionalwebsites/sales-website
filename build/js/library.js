@@ -86,8 +86,7 @@ function addTemplateBlock(templateId) {
   if (!template) return;
   pushUndo();
   const page = _projectData.pages[STATE.currentPageIndex];
-  const newBlock = JSON.parse(JSON.stringify(template.block));
-  newBlock.id = uid();
+  const newBlock = cloneDesignBlock(template.block);
   page.blocks.push(newBlock);
   STATE.selectedBlockId = newBlock.id;
   STATE.selectedColumn = null;
@@ -112,9 +111,8 @@ function addLibraryBlock(libraryBlockId) {
     return;
   }
   const page = _projectData.pages[STATE.currentPageIndex];
-  const newBlock = JSON.parse(JSON.stringify(entry.block));
+  const newBlock = cloneDesignBlock(entry.block);
   pushUndo();
-  newBlock.id = uid();
   page.blocks.push(newBlock);
   STATE.selectedBlockId = newBlock.id;
   STATE.selectedColumn = null;

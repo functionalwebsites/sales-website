@@ -888,9 +888,10 @@ footer {
   color: var(--fw-steel) !important;
 }
 
-input,
-textarea,
-select,
+/* Pages using the builder-style fields supply their own control styles. */
+:where(body:not(.site-fields)) input,
+:where(body:not(.site-fields)) textarea,
+:where(body:not(.site-fields)) select,
 .marketplace-token-input {
   border: var(--fw-border-width) solid var(--fw-ink) !important;
   border-radius: var(--fw-radius) !important;
@@ -902,7 +903,7 @@ select,
   font-weight: 800;
 }
 
-select {
+:where(body:not(.site-fields)) select {
   appearance: none;
   -webkit-appearance: none;
   padding-right: 36px !important;
@@ -917,7 +918,7 @@ select {
   box-shadow: var(--fw-shadow-sm) !important;
 }
 
-select:hover {
+:where(body:not(.site-fields)) select:hover {
   background-color: var(--fw-paper) !important;
   transform: none !important;
   box-shadow: var(--fw-shadow-sm) !important;

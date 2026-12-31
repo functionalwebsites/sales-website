@@ -18,16 +18,14 @@
   <meta name="twitter:title" content="Hello World">
   <meta name="twitter:description" content="A practical guide from Functional Websites.">
   <meta name="twitter:image" content="https://functionalwebsites.com/blog/assets/hello-world.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="/img/favicon/apple-touch-icon.png">
-  <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon/favicon-32x32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon/favicon-16x16.png">
-  <link rel="manifest" href="/img/favicon/site.webmanifest">
-  <link rel="mask-icon" href="/img/favicon/safari-pinned-tab.svg" color="#10100d">
-  <link rel="shortcut icon" href="/img/favicon/favicon-32x32.png">
-  <meta name="theme-color" content="#f5efe0">
+  <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon/fw2027/icon-16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon/fw2027/icon-32.png">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/img/favicon/fw2027/icon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="/img/favicon/fw2027/icon-180.png">
+  <link rel="manifest" href="/img/favicon/fw2027/site.webmanifest">
+  <meta name="theme-color" content="#ffffff">
   <title>Hello World - Functional Websites</title>
-  <link rel="stylesheet" href="/styles/shared.css">
-  <link rel="stylesheet" href="/blog/blog.css">
+
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -51,11 +49,11 @@
 <link rel="stylesheet" href="/styles/appearance.css">
 <script src="/components/appearance.js"></script>
 </head>
-<body>
+<body class="reading">
   <div class="blog-progress" aria-hidden="true"><span class="blog-progress-bar" data-blog-progress></span></div>
-  <div id="header-placeholder"></div>
+  <div id="header-placeholder"><noscript><nav><a href="/">functional (websites)</a> · <a href="/services/">services</a> · <a href="/pricing/">pricing</a> · <a href="/hosting/">hosting</a> · <a href="/blog/">notes</a> · <a href="/get-a-quote/">get a quote</a> · <a href="tel:+17149883466">714-988-3466</a></nav></noscript></div>
+  <main class="blog-page">
   <header class="blog-hero">
-    <img class="blog-hero-art" src="/blog/assets/hello-world.png" alt="" width="1200" height="630" fetchpriority="high">
     <div class="blog-hero-inner">
       <div class="blog-kicker">Website Guide</div>
       <h1>Hello World</h1>
@@ -66,9 +64,21 @@
         <span>6 min read</span>
       </div>
     </div>
+    <figure class="ascii-art" style="--columns: 38">
+      <pre role="img" aria-label="A terminal prints Hello, world.">
+<span aria-hidden="true">.----------------------------------.
+| o o o                  terminal  |##
+|----------------------------------|##
+|                                  |##
+|  &gt; echo "Hello, world!"          |##
+|  Hello, world!                   |##
+|                                  |##
+|  &gt; _                             |##
+|__________________________________|##
+  ####################################</span></pre>
+    </figure>
   </header>
 
-  <main class="blog-page">
     <article class="blog-article" data-blog-article>
       <p>Start with a short intro paragraph.</p>
       <h2 id="first-section-heading">First section heading</h2>
@@ -80,13 +90,13 @@
       <h2 id="another-section">Another section</h2>
       <p>Add as many H2 sections as you need. The table of contents will be generated automatically.</p>
     </article>
-    <aside class="blog-toc" data-blog-toc aria-labelledby="toc-heading">
+    <aside id="contents" class="blog-toc" data-blog-toc aria-labelledby="toc-heading">
       <h2 id="toc-heading">Table of Contents</h2>
     </aside>
   </main>
 
   <div id="footer-placeholder"></div>
-  <script src="/components/components.js" defer></script>
+  <script src="/components/site.js" defer></script>
   <script src="/blog/blog.js" defer></script>
 </body>
 </html>

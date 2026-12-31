@@ -4,285 +4,61 @@
 <meta name="color-scheme" content="only light">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Website design and $300 website cloning from Functional Websites. Get a new site or keep your existing look, with portable files you own.">
-  <link rel="apple-touch-icon" sizes="180x180" href="/img/favicon/apple-touch-icon.png">
-  <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon/favicon-32x32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon/favicon-16x16.png">
-  <link rel="manifest" href="/img/favicon/site.webmanifest">
-  <link rel="mask-icon" href="/img/favicon/safari-pinned-tab.svg" color="#10100d">
-  <link rel="shortcut icon" href="/img/favicon/favicon-32x32.png">
-  <meta name="msapplication-TileColor" content="#f5efe0">
-  <meta name="msapplication-config" content="/img/favicon/browserconfig.xml">
-  <meta name="theme-color" content="#f5efe0">
+  <meta name="description" content="Website design and $300 website moves from Functional Websites. Get a new site or keep your existing look, with portable files you own.">
+  <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon/fw2027/icon-16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon/fw2027/icon-32.png">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/img/favicon/fw2027/icon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="/img/favicon/fw2027/icon-180.png">
+  <link rel="manifest" href="/img/favicon/fw2027/site.webmanifest">
+  <meta name="theme-color" content="#ffffff">
   <title>Website Services — Functional Websites</title>
-  <link rel="stylesheet" href="/styles/shared.css">
-  <style>
-    /* PROJECT FLOW */
-    .flow-inline-button {
-      display: inline;
-      padding: 0;
-      background: transparent;
-      border: 0;
-      color: var(--fw-rust);
-      font: inherit;
-      font-weight: 700;
-      text-decoration: underline;
-      text-underline-offset: 3px;
-      cursor: pointer;
-    }
 
-    .flow-modal {
-      width: min(860px, calc(100vw - 32px));
-      max-height: min(92vh, 980px);
-      padding: 0;
-      position: fixed;
-      inset: 0;
-      margin: auto;
-      background: var(--bg);
-      border: var(--fw-border-width) solid var(--fw-ink);
-      border-radius: var(--fw-radius);
-      box-shadow: var(--fw-shadow);
-      color: var(--text);
-      overflow: auto;
-    }
-
-    .flow-modal::backdrop {
-      background: rgba(16, 16, 13, 0.58);
-    }
-
-    .flow-sheet {
-      padding: 28px;
-      background: var(--fw-paper);
-    }
-
-    .flow-sheet-header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 18px;
-      margin-bottom: 22px;
-      border-bottom: var(--fw-border-width) solid var(--fw-ink);
-      padding-bottom: 18px;
-    }
-
-    .flow-sheet h2 {
-      font-size: 26px;
-      line-height: 1.1;
-      margin-bottom: 8px;
-      color: var(--fw-rust);
-    }
-
-    .flow-sheet-header p {
-      color: var(--text2);
-      font-size: 13px;
-      line-height: 1.6;
-      max-width: 620px;
-    }
-
-    .flow-close {
-      flex: 0 0 auto;
-      width: 38px;
-      height: 38px;
-      background: var(--bg2);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      color: var(--text);
-      font-size: 20px;
-      line-height: 1;
-      cursor: pointer;
-    }
-
-    .flow-steps {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-      counter-reset: flow-step;
-    }
-
-    .flow-step {
-      counter-increment: flow-step;
-      background: var(--bg2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 18px;
-      min-height: 150px;
-    }
-
-    .flow-step h3 {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 16px;
-      margin-bottom: 8px;
-    }
-
-    .flow-step h3::before {
-      content: counter(flow-step);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 28px;
-      height: 28px;
-      background: var(--fw-rust);
-      color: var(--fw-paper);
-      border: 1px solid var(--border);
-      border-radius: 50%;
-      font-size: 13px;
-      font-weight: 800;
-      flex: 0 0 auto;
-    }
-
-    .flow-step p {
-      color: var(--text2);
-      font-size: 12px;
-      line-height: 1.6;
-    }
-
-    .flow-footer {
-      margin-top: 18px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
-      color: var(--text2);
-      font-size: 12px;
-      line-height: 1.6;
-    }
-
-    /* CTA */
-    .cta {
-      width: min(800px, calc(100% - 48px));
-      margin: 80px auto;
-      padding: 60px 40px;
-      background: linear-gradient(135deg, rgba(74,222,128,0.1) 0%, rgba(74,222,128,0.05) 100%);
-      border: 1px solid var(--green);
-      border-radius: 16px;
-      text-align: center;
-    }
-
-    .cta h2 {
-      font-size: 28px;
-      font-weight: 700;
-      margin-bottom: 16px;
-    }
-
-    .cta p {
-      color: var(--text2);
-      margin-bottom: 24px;
-      font-size: 16px;
-    }
-
-    .cta-buttons {
-      display: flex;
-      gap: 16px;
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-
-    .cta-button {
-      padding: 12px 28px;
-      border-radius: 6px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      border: none;
-      transition: all 0.2s;
-    }
-
-    .cta-button.primary {
-      background: var(--green);
-      color: var(--paint-000,#000);
-    }
-
-    .cta-button.primary:hover {
-      background: var(--paint-3dc76e,#3dc76e);
-      transform: translateY(-2px);
-    }
-
-    .cta-button.secondary {
-      background: transparent;
-      border: 1px solid var(--green);
-      color: var(--green);
-    }
-
-    .cta-button.secondary:hover {
-      background: rgba(74,222,128,0.1);
-    }
-
-    @media (max-width: 768px) {
-      .header-content {
-        flex-direction: column;
-        gap: 16px;
-      }
-
-      nav {
-        flex-direction: column;
-        gap: 16px;
-      }
-
-      .hero {
-        padding: 40px 24px;
-      }
-
-      .hero h1 {
-        font-size: 32px;
-      }
-
-      .flow-steps {
-        grid-template-columns: 1fr;
-      }
-
-      .flow-sheet {
-        padding: 20px;
-      }
-
-      .flow-sheet-header {
-        align-items: flex-start;
-      }
-    }
-  </style>
-<link rel="stylesheet" href="/styles/landing-pages.css">
-  <link rel="stylesheet" href="/styles/clone-offer.css">
-  <link rel="stylesheet" href="/services/services.css">
 <link rel="stylesheet" href="/styles/appearance.css">
 <script src="/components/appearance.js"></script>
 </head>
 <body>
-  <div id="header-placeholder"></div>
+  <div id="header-placeholder"><noscript><nav><a href="/">functional (websites)</a> · <a href="/services/">services</a> · <a href="/pricing/">pricing</a> · <a href="/hosting/">hosting</a> · <a href="/blog/">notes</a> · <a href="/get-a-quote/">get a quote</a> · <a href="tel:+17149883466">714-988-3466</a></nav></noscript></div>
 
-  <a class="clone-skip" href="#main">Skip to content</a>
   <main id="main">
-  <section class="services-hero" aria-labelledby="services-title">
+  <section class="services-hero" data-actions="move new industry" aria-labelledby="services-title">
     <div class="services-hero-inner">
       <div class="services-hero-copy">
-        <p class="services-kicker">Built for your business. Yours to keep.</p>
-        <h1 id="services-title">Website services that fit the job.</h1>
-        <p>A new website, a more capable one, or the site you already like without the monthly hosting bill. Start with what you need. Leave with website files you own.</p>
-        <nav class="services-jump" aria-label="Explore services">
-          <a class="btn btn-primary btn-large" href="#web-design-services">New website builds</a>
-          <a class="btn btn-secondary btn-large" href="#website-cloning">Clone your website</a>
+        <p class="services-kicker">Web design for small businesses</p>
+        <h1 id="services-title">Like your site more than your bill?</h1>
+        <p>If your builder keeps raising the price, I’ll check whether we can move your pages as they are. Want a fresh design? I build new sites too. Either way, you keep the files.</p>
+        <nav class="services-jump" data-dock-source aria-label="Explore services">
+          <a class="btn btn-primary btn-large" href="#web-design-services" data-action="new" data-label="new sites">New website builds</a>
+          <a class="btn btn-secondary btn-large" href="#website-cloning" data-action="move" data-label="move a site">Move your website</a>
+          <a href="#find-your-fit" data-action="industry" data-label="by industry">By industry</a>
         </nav>
       </div>
-      <svg class="services-art" viewBox="0 0 560 440" aria-hidden="true" focusable="false">
-        <rect x="8" y="8" width="544" height="424" fill="#ebe2ce" stroke="#10100d" stroke-width="6"/>
-        <g stroke="#10100d" opacity=".18" stroke-width="1"><path d="M40 80H520M40 150H520M40 220H520M40 290H520M40 360H520M90 40V400M185 40V400M280 40V400M375 40V400M470 40V400"/></g>
-        <g class="art-page" stroke="#10100d" stroke-width="6">
-          <rect x="132" y="64" width="330" height="244" fill="#f5efe0"/>
-          <path d="M132 100H462"/><path d="M150 82H172M184 82H206" stroke-width="5"/>
-          <rect x="156" y="124" width="130" height="100" fill="#b9482e"/>
-          <path d="M308 133H434M308 158H410M308 183H428" stroke-width="8"/>
-          <rect x="308" y="207" width="104" height="25" fill="#7cff6b"/>
-          <path d="M156 258H280M308 258H434M156 280H250M308 280H402" stroke-width="7"/>
-        </g>
-        <g class="art-block" stroke="#10100d" stroke-width="6"><rect x="42" y="174" width="105" height="108" fill="#e2ad30"/><path d="M65 200H124M65 222H110M65 244H124"/></g>
-        <g class="art-file" stroke="#10100d" stroke-width="6"><rect x="398" y="292" width="112" height="96" fill="#7cff6b"/><path d="M423 320L410 338L423 356M485 320L498 338L485 356M463 315L447 361" fill="none" stroke-width="5"/></g>
-      </svg>
+
+      <figure class="ascii-art" style="--columns: 50">
+        <pre role="img" aria-label="A website in progress, with a pencil drawing its layout.">
+<span aria-hidden="true"> ______________________________________       __
+| o o o   /index.html                  |     / /\
+|--------------------------------------|    /_/##/
+|                                      |   / /#/
+|   .----------------.    ==========   |  / /#/
+|   |            (o) |    --------     | / /#/
+|   |      /\        |    ----------   |/ /#/
+|   |  /\ /  \  /\   |                / /#/
+|   | /  \    \/  \  |    .--------. / /#/
+|   '----------------'    '--------'/_/#/
+|                                  /  /
+|   ==========================    /_.' |
+|                                      |
+|______________________________________|#
+  #######################################</span></pre>
+      </figure>
     </div>
   </section>
 
   <!-- SERVICES -->
-  <section class="services" id="web-design-services" aria-labelledby="design-title">
+  <section class="services" id="web-design-services" data-actions="newQuote flow" aria-labelledby="design-title">
     <div class="services-inner">
     <h2 id="design-title">Web Design Services</h2>
-    <p class="section-intro">Choose the level of website build that fits your business now. Start simple, make it custom, or add the tools your business needs. <button class="flow-inline-button" type="button" data-flow-open>See how a web design project works.</button></p>
+    <p class="section-intro">Choose the level of website build that fits your business now. Start simple, make it custom, or add the tools your business needs. <a href="#project-flow" data-action="flow" data-label="project flow" data-dock-source>See the project flow</a></p>
 
     <div class="services-grid">
       <!-- LAUNCH -->
@@ -290,9 +66,9 @@
         <h3>Launch Site</h3>
         <p class="service-description">A proven starting point, adapted to your brand and content.</p>
 
-        <ul class="service-features"><li>Proven template, styled for your brand</li><li>Content, images, mobile layout & SEO</li><li>Contact form setup</li><li>One focused revision round</li></ul>
+        <details><summary>What’s included</summary><ul class="service-features"><li>Proven template, styled for your brand</li><li>Content, images, mobile layout & SEO</li><li>Contact form setup</li><li>One focused revision round</li></ul></details>
 
-        <a class="service-cta" href="/get-a-quote/?service=new-static-site">Get a Quote</a>
+        <a class="service-cta" href="/get-a-quote/?service=new-static-site" data-action="newQuote" data-label="new site quote" data-dock-source>Get a Quote</a>
       </div>
 
       <!-- SIGNATURE -->
@@ -300,9 +76,9 @@
         <h3>Signature Site</h3>
         <p class="service-description">A distinctive site designed around your brand and how your customers use it.</p>
 
-        <ul class="service-features"><li>Custom layouts & reusable sections</li><li>Brand direction & clear paths to inquire</li><li>SEO, performance & analytics</li><li>Collaborative revision rounds</li></ul>
+        <details><summary>What’s included</summary><ul class="service-features"><li>Custom layouts & reusable sections</li><li>Brand direction & clear paths to inquire</li><li>SEO, performance & analytics</li><li>Collaborative revision rounds</li></ul></details>
 
-        <a class="service-cta" href="/get-a-quote/?service=new-static-site">Get a Quote</a>
+        <a class="service-cta" href="/get-a-quote/?service=new-static-site" data-dock-source>Get a Quote</a>
       </div>
 
       <!-- SYSTEMS -->
@@ -310,7 +86,7 @@
         <h3>Systems Site</h3>
         <p class="service-description">A website with tools that support the way your business works.</p>
 
-        <ul class="service-features"><li>Bookings, payments or client portals</li><li>Custom forms & business workflows</li><li>Third-party service integrations</li><li>Technical planning & flow testing</li></ul>
+        <details><summary>What’s included</summary><ul class="service-features"><li>Bookings, payments or client portals</li><li>Custom forms & business workflows</li><li>Third-party service integrations</li><li>Technical planning & flow testing</li></ul></details>
 
         <a class="service-cta" href="/get-a-quote/?service=custom-system">Get a Quote</a>
       </div>
@@ -318,65 +94,68 @@
     </div>
   </section>
 
-  <!-- WEBSITE CLONING -->
-  <section class="services" id="website-cloning" aria-labelledby="cloning-title">
+  <!-- WEBSITE MOVES -->
+  <section class="services" id="website-cloning" data-actions="details moveQuote" aria-labelledby="cloning-title">
     <div class="services-inner">
-    <h2 id="cloning-title">Website Cloning</h2>
+    <h2 id="cloning-title">Move your website</h2>
     <div class="clone-pitch">
       <div class="clone-offer-summary">
         <div class="clone-offer-copy">
-          <h3>Keep the site you like.<br>Leave the hosting bill behind.</h3>
-          <p>A basic clone copies your existing website as-is and moves suitable pages to free static hosting. Keep the familiar look, own the files, and take them wherever you like.</p>
-          <p>For a little more than a year of hosting, you could save hundreds each year for the foreseeable future.</p>
+          <h3>Same front door. New landlord.</h3>
+          <p>Your customers can use the same web address. I’ll move your pages to free hosting and give you a copy you can take elsewhere.</p>
+          <p>Send me your site before you renew. I’ll check what can move and what needs extra work.</p>
         </div>
-        <aside class="clone-offer-price" aria-label="Basic clone price and example savings">
-          <p class="clone-offer-label">Basic website clone</p>
-          <p class="clone-offer-amount">$300<span>one time</span></p>
+        <aside class="clone-offer-price" aria-label="Website move price and example savings">
+          <p class="clone-offer-label">Website move</p>
+          <p class="clone-offer-amount"><span data-type-in>$300</span><span>one time</span></p>
           <dl class="clone-offer-savings">
-            <div><dt>If you pay $20/month</dt><dd>$240 saved per year</dd></div>
-            <div><dt>The clone pays for itself in</dt><dd>15 months</dd></div>
+            <div><dt>If you pay <span data-type-in>$20/month</span></dt><dd><span data-type-in>$240</span> saved per year</dd></div>
+            <div><dt>The move pays for itself in</dt><dd><span data-type-in>15 months</span></dd></div>
           </dl>
         </aside>
       </div>
-      <div class="clone-inquiry">
+      <div class="clone-inquiry" data-actions="moveQuote text moveMail">
         <p class="clone-inquiry-title">Find out if your site is a good fit.</p>
-        <div class="clone-actions"><a class="btn btn-primary" href="sms:+17149883466">Text for more info</a><a class="btn btn-secondary" href="tel:+17149883466">Call 714-988-3466</a><a class="btn btn-secondary" href="mailto:cooper@functionalwebsites.com?subject=Website%20clone">Email for more info</a></div>
-        <p><a href="/services/300-website-clone/">See the $300 website clone deal</a> or <a href="/get-a-quote/?service=simple-clone">use the quote calculator</a>.</p>
+        <div class="clone-actions" data-dock-source><a class="btn btn-primary" href="sms:+17149883466">Text for more info</a><a class="btn btn-secondary" href="tel:+17149883466">Call 714-988-3466</a><a class="btn btn-secondary" href="mailto:cooper@functionalwebsites.com?subject=Website%20move" data-action="moveMail" data-label="email me">Email for more info</a></div>
+        <p data-dock-source><a href="/services/300-website-clone/" data-action="details" data-label="$300 move">See what the $300 move includes</a> or <a href="/get-a-quote/?service=simple-clone" data-action="moveQuote" data-label="get a move quote">use the quote calculator</a>.</p>
       </div>
       <p class="clone-small">Savings depend on your current bill and staying on a suitable free hosting plan. Domain renewal, business email, optional edits, and paid services are separate. Free hosting has provider limits and terms; forms and other interactive features may need extra setup.</p>
-    </div>
-    <div class="clone-explainer">
-      <h3>Basic clone or easier-to-edit clone?</h3>
-      <p>Every clone is technically editable. The difference is how much extra work goes into making the code human-readable and organized for the next person who changes it.</p>
-      <div class="services-grid">
-        <div class="service-card">
-          <h4>Basic Clone</h4><div class="service-price">$300 one time</div>
-          <p class="service-note">An as-is copy with a fast turnaround</p>
-          <p class="service-description">Keep your current design, text, images, and page layout. The copied code stays largely as-is to keep the price low. I’ll confirm that your site is suitable and agree on a delivery date before starting.</p>
-          <ul class="service-features"><li>A static copy of the agreed pages</li><li>Move to suitable free static hosting</li><li>Your website files to keep and move</li><li>Future changes require coding knowledge</li><li>Optional edits at $150/hour</li></ul>
-          <a class="service-cta" href="/services/300-website-clone/">Explore the $300 clone</a>
-        </div>
-        <div class="service-card">
-          <h4>Easier-to-Edit Clone</h4><div class="service-price">Extra work at $150/hour</div>
-          <p class="service-note">A clearer starting point for future updates</p>
-          <p class="service-description">I spend extra time organizing the pages, styles, and images and making the code more human-readable. That makes it easier for you or another developer to find and change things later.</p>
-          <ul class="service-features"><li>Cleaner, more understandable code</li><li>Organized files and page sections</li><li>Reusable pieces where they help</li><li>Coding knowledge is still needed</li><li>Cleanup and changes quoted before work starts</li></ul>
-          <a class="service-cta" href="/get-a-quote/?service=simple-clone&amp;easyToEdit=yes">Quote an easier-to-edit clone</a>
-        </div>
-      </div>
-      <div class="clone-note"><div><h4>What doesn’t come with the copy?</h4><p> The old platform’s behind-the-scenes services. For example, a copied contact form won’t send messages until it’s connected to a new service. Booking tools, shops, and member logins may also need separate work. I’ll flag these before the move; changes and setup are $150/hour, with any outside service fees separate.</p></div><div><h4>You own the files.</h4><p> Keep a backup and take them to any host that supports static websites. An organized clone doesn’t automatically include a drag-and-drop editor. This service is for a site you own or have permission to copy.</p></div></div>
     </div>
     </div>
   </section>
 
-  <dialog class="flow-modal" id="project-flow-modal" aria-labelledby="project-flow-title">
+  <section class="clone-explainer" data-actions="details cleanup">
+      <h2>Will you need to edit your site later?</h2>
+      <p>Both options give you the website files. If you plan to make frequent updates, I can also organize the code so it’s easier to change.</p>
+      <div class="services-grid">
+        <div class="service-card">
+          <h3>Website move</h3><div class="service-price"><span data-type-in>$300</span> one time</div>
+          <p class="service-note">An as-is copy with a fast turnaround</p>
+          <p class="service-description">Keep your current design, text, images, and page layout. The copied code stays largely as-is to keep the price low. I’ll confirm that your site is suitable and agree on a delivery date before starting.</p>
+          <details><summary>What’s included</summary><ul class="service-features"><li>A static copy of the agreed pages</li><li>Move to suitable free static hosting</li><li>Your website files to keep and move</li><li>Future changes require coding knowledge</li><li>Optional edits at <span data-type-in>$150/hour</span></li></ul></details>
+          <a class="service-cta" href="/services/300-website-clone/" data-dock-source>Explore the $300 move</a>
+        </div>
+        <div class="service-card">
+          <h3>Move with code cleanup</h3><div class="service-price">Extra work at <span data-type-in>$150/hour</span></div>
+          <p class="service-note">A clearer starting point for future updates</p>
+          <p class="service-description">I spend extra time organizing the pages, styles, and images and making the code more human-readable. That makes it easier for you or another developer to find and change things later.</p>
+          <details><summary>What’s included</summary><ul class="service-features"><li>Cleaner, more understandable code</li><li>Organized files and page sections</li><li>Reusable pieces where they help</li><li>Coding knowledge is still needed</li><li>Cleanup and changes quoted before work starts</li></ul></details>
+          <a class="service-cta" href="/get-a-quote/?service=simple-clone&amp;easyToEdit=yes" data-action="cleanup" data-label="add code cleanup" data-dock-source>Get a quote with code cleanup</a>
+        </div>
+      </div>
+  </section>
+
+  <section class="clone-note" data-actions="details cleanup"><div><h2>What needs separate setup?</h2><p>A contact form won’t send messages until it’s connected to a new service. Booking tools, shops, and member logins may also need separate work. I’ll flag these before the move; changes and setup are <span data-type-in>$150/hour</span>, with any outside service fees separate.</p></div><div><h2>You own the files.</h2><p> Keep a backup and take them to any host that supports static websites. Code cleanup doesn’t add a drag-and-drop editor. This service is for a site you own or have permission to copy.</p></div>
+  </section>
+
+  <section id="project-flow" data-actions="quote pricing" aria-labelledby="project-flow-title">
     <div class="flow-sheet">
       <div class="flow-sheet-header">
         <div>
           <h2 id="project-flow-title">Project Flow</h2>
           <p>A practical overview of how a custom website project moves from first conversation to launch. Scope can change by project, but this is the usual path.</p>
         </div>
-        <button class="flow-close" type="button" data-flow-close aria-label="Close project flow">×</button>
+
       </div>
       <div class="flow-steps">
         <div class="flow-step">
@@ -404,11 +183,11 @@
           <p>The final site is exported, handed off, and published or prepared for your preferred static hosting setup.</p>
         </div>
       </div>
-      <p class="flow-footer">For clones, templates, or systems work, the same basic flow applies, but the plan step is where we define the exact technical scope.</p>
+      <p class="flow-footer">For website moves, templates, or systems work, the same basic flow applies, but the plan step is where we define the exact technical scope.</p>
     </div>
-  </dialog>
+  </section>
 
-  <section class="website-menu-section" aria-labelledby="find-your-fit">
+  <section class="website-menu-section" data-actions="quote phone" aria-labelledby="find-your-fit">
     <div class="website-menu">
       <header class="website-menu-heading">
         <p class="website-menu-kicker">The website menu</p>
@@ -427,38 +206,18 @@
   </section>
 
   <!-- CTA -->
-  <section class="cta">
+  <section class="cta" data-actions="quote builder">
     <h2>Ready to Build?</h2>
     <p>Whether you want to build it yourself or let us handle it, we're here to help.</p>
-    <div class="cta-buttons">
-      <button class="cta-button primary" onclick="window.location.href='/get-a-quote/'">Get a Quote</button>
-      <button class="cta-button secondary" onclick="window.location.href='https://build.functionalwebsites.com/'">Try the Builder Free</button>
+    <div class="cta-buttons" data-dock-source>
+      <a href="/get-a-quote/">Get a Quote</a>
+      <a href="https://funweb.dev/" data-action="builder" data-label="try the builder">Try the Builder Free</a>
     </div>
   </section>
 
   </main>
   <div id="footer-placeholder"></div>
-  <script src="/components/components.js" defer></script>
-  <script>
-    (() => {
-      const modal = document.getElementById('project-flow-modal');
-      const openButton = document.querySelector('[data-flow-open]');
-      const closeButton = document.querySelector('[data-flow-close]');
-      if (!modal || !openButton || !closeButton) return;
+  <script src="/components/site.js" defer></script>
 
-      openButton.addEventListener('click', () => {
-        if (typeof modal.showModal === 'function') {
-          modal.showModal();
-          return;
-        }
-        modal.setAttribute('open', '');
-      });
-
-      closeButton.addEventListener('click', () => modal.close());
-      modal.addEventListener('click', event => {
-        if (event.target === modal) modal.close();
-      });
-    })();
-  </script>
 </body>
 </html>

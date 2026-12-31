@@ -38,7 +38,13 @@ for(const template of ['blank','landing','blog','portfolio','docs']) {
  assert.ok(context.compilePageHTML(data,0).includes('<html'));
 }
 const scratch=context.buildWebsiteSetupProject({...setup,template:'library:missing'},true);
-assert.equal(scratch.name,'Untitled Site');
+assert.equal(scratch.name,setup.name);
+const plain=context.buildWebsiteSetupProject({...setup,plain:true,template:'library:missing'});
+assert.equal(plain.projectType,'plain');
+assert.equal(plain.pages.length,1);
+assert.match(plain.pages[0].codeHTML,/<title>Setup QA<\/title>/);
+assert.doesNotMatch(plain.pages[0].codeHTML,/fw-|class=|style=|script|stylesheet/);
+assert.equal(context.newSitePage(plain,'Next','next').codeHTML,context.plainDocument('Next'));
 assert.equal(scratch.pages.length,1);
 assert.equal(scratch.pages[0].blocks.length,0);
 assert.equal(scratch.logo.src,'');

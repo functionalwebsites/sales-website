@@ -14,6 +14,10 @@ export async function onRequest(context) {
   if (url.pathname === '/marketplace' || url.pathname.startsWith('/marketplace/')) {
     return Response.redirect('https://build.funweb.dev/', 308);
   }
+  // Backups must run on the origin that owns the saved websites and Pro token.
+  if (url.hostname === 'funweb.dev' && ['/download', '/download/', '/download/index.html'].includes(url.pathname)) {
+    return Response.redirect('https://build.funweb.dev/download/', 302);
+  }
   if (url.hostname === 'funweb.dev' && (['/build', '/build/', '/build/index.html'].includes(url.pathname) || url.pathname.startsWith('/tools/contact-form'))) {
     const target = new URL(url.pathname.startsWith('/tools/') ? url.pathname : '/', 'https://build.funweb.dev');
     target.search = url.search;

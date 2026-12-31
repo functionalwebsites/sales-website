@@ -10,6 +10,11 @@ fun(Web) Pro — your local copy
 
 Bring your work with you
 
+If you included projects in your download, use Upload Existing Site for each
+ZIP in the websites folder. Import library.json from Custom Library. The
+archive includes the latest saved versions, without revision history. Keep it
+private. For a builder-only download, use the steps below.
+
 - In the online builder, download a ZIP backup of each website.
 - Open the local copy and choose Upload Existing Site to import each ZIP.
 - Export your custom library bundle separately and import it in the local copy.
@@ -46,9 +51,18 @@ use the optional local server if your browser blocks file-based storage.
 
 This copy is a snapshot and does not update itself. New versions require a new
 download. Future browser/OS changes can affect older software.
-No passwords, API credentials, personal data or customer Pro tokens are bundled.
+A personal backup includes your own site content and library. Keep it private.
 
 Use and third-party notices
 
 Copyright Functional Websites. The third-party notices in this folder apply
 to their respective code and fonts.
+
+Reusable components
+
+Choose Components on the dashboard to create a header, section, contact form
+or footer. Save it, then click its name under Layout and components in Elements.
+Saving the original updates linked copies across sites in this browser. Save each
+website before backing it up. Website backups contain the placed copies.
+For an editable original, use Download ZIP in Components. On another device,
+choose Import ZIP in Components to create an independent original.

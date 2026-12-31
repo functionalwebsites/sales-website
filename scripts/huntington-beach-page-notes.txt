@@ -10,7 +10,8 @@ References: [Google Organization structured data](https://developers.google.com/
 
 ## Artwork
 
-- `img/surf-city-pier.svg`: original native vector scene, animated once for four seconds and static for reduced-motion users. Also embedded inline on the page.
+- The hometown mark in the letter is a 56-column ASCII drawing. It scales with the figure and inherits the selected text color.
+- `img/surf-city-pier.svg`: original vector scene retained as source artwork for the social sharing image.
 - `img/hb-mark-cream.png`: supplied HB logo recolored using the built-in image generation/editing tool; resized for web use. Original user image and full-size generated version were preserved outside this repository.
 - `img/surf-city-pier.png`: 1200 × 630 social sharing image rendered from the scene, logo, and page headline.
 

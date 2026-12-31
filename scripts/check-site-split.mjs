@@ -36,7 +36,7 @@ for (const id of ['features', 'comparison', 'services']) {
   assert.match(staticGuide, new RegExp(`id="${id}"`));
   assert.doesNotMatch(salesHome, new RegExp(`id="${id}"`));
 }
-await access('dist/sales/styles/static-websites.css');
+await access('dist/sales/styles/appearance.css');
 await assert.rejects(access('dist/funweb/static-websites/index.html'));
 assert.doesNotMatch(salesHome, /<h2[^>]*>DIY Site Builder/);
 const salesPricing = await readFile('dist/sales/pricing/index.html', 'utf8');
@@ -46,14 +46,25 @@ assert.doesNotMatch(builder, /Moving to funweb.dev/);
 assert.match(builder, /'build.funweb.dev'/);
 assert.match(await readFile('dist/funweb/pricing/index.html', 'utf8'), /9.99/);
 await assert.rejects(access('dist/funweb/tools/invoice/index.html'));
-// Sales appearance controls must not leak into the separately deployed builder.
-for (const page of ['index.html','services/index.html','get-a-quote/index.html','static-websites/index.html','qr/index.html']) {
-  assert.match(await readFile(`dist/sales/${page}`, 'utf8'), /src="\/components\/appearance.js"/);
+// Every listed sales page should use FW2027. Keep the product shell separate.
+await assert.rejects(access('dist/sales/styles/themes'));
+const sitemap = await readFile('dist/sales/sitemap.xml', 'utf8');
+for (const [, route] of sitemap.matchAll(/<loc>https:\/\/functionalwebsites\.com(.*?)<\/loc>/g)) {
+  const page = await readFile(`dist/sales${route}index.html`, 'utf8');
+  for (const asset of ['styles/appearance.css', 'components/appearance.js', 'components/site.js', 'img/favicon/fw2027/icon.svg']) {
+    assert.ok(page.includes(`"/${asset}"`), `${route} missing ${asset}`);
+  }
+  assert.doesNotMatch(page, /styles\/themes|components\/components.js/);
 }
-for (const page of ['index.html','docs/index.html','tools/index.html','build/index.html']) {
-  assert.doesNotMatch(await readFile(`dist/funweb/${page}`, 'utf8'), /src="\/components\/appearance.js"/);
+for (const asset of ['components/site.js', 'components/search.js']) {
+  await access(`dist/sales/${asset}`);
+  await assert.rejects(access(`dist/funweb/${asset}`));
 }
-for (const asset of ['ink.css','dark.css','ink-dark.css','assets/frame-light.svg','assets/button-light.svg','assets/frame.svg','assets/button.svg','assets/handdrawn-logo.jpg','assets/PermanentMarker-Regular.ttf']) {
-  await access(`dist/sales/styles/themes/${asset}`);
+for (const page of ['index.html','docs/index.html','tools/index.html','build/index.html','qr/index.html']) {
+  const html = await readFile(`dist/funweb/${page}`, 'utf8');
+  assert.doesNotMatch(html, /components\/site\.js|styles\/themes/);
+  assert.match(html, /components\/appearance\.js/);
+  assert.match(html, /fw2027\/icon\.svg/);
+  assert.match(html, /styles\/funweb\.css/);
 }
 console.log('Site split checks passed: host routes, backend forwarding, assets, pricing, and builder routing.');

@@ -361,8 +361,6 @@
       }
     }
   </style>
-<link rel="stylesheet" href="/styles/appearance.css">
-<script src="/components/appearance.js"></script>
 </head>
 <body>
   <div id="header-placeholder"></div>
@@ -404,21 +402,19 @@
       </article>
 
       <article class="doc-card">
-        <h2>Step 1: Export Your Site</h2>
+        <h2>Export your website</h2>
         <ol>
-          <li>Open your project in the Site Builder</li>
-          <li>Click <strong>Download ZIP</strong> in the top toolbar</li>
-          <li>A ZIP file downloads with all your site files and builder project data</li>
-          <li>Extract the ZIP to a folder</li>
+          <li>Save the website. If you changed a component, preview the pages with <a href="/docs/components/#update">linked copies</a> before exporting.</li>
+          <li>Check <strong>Design health</strong> in Tools for sample text. Download and Deploy also remind you about likely placeholders. You can still back up a draft.</li>
+          <li>Choose <strong>Download ZIP</strong> from Tools in the editor, or <strong>Download</strong> next to the website on the dashboard.</li>
+          <li>Keep the original ZIP private. To continue editing, choose <strong>Upload Existing Site</strong> on the dashboard and select that ZIP.</li>
+          <li>Extract a copy. Open the folder containing <code>index.html</code>. Prepare the public files in a separate folder for upload.</li>
         </ol>
-        <p>For backup or transfer, keep the ZIP intact instead of extracting and editing it. From the builder dashboard, choose <strong>Upload Existing Site</strong> and upload the ZIP to restore the editable project in this browser or another browser.</p>
-        <h3>What's Included?</h3>
-        <ul>
-          <li><strong>HTML Pages:</strong> index.html, about.html, etc.</li>
-          <li><strong>CSS/JS:</strong> All styles and scripts</li>
-          <li><strong>Images:</strong> All your media files</li>
-          <li><strong>.htaccess:</strong> Optional server config</li>
-        </ul>
+        <h3>Which files should you publish?</h3>
+        <p>Keep the HTML pages, stylesheets, scripts, images, icons and any other public files your site uses. Preserve the folder structure. Place <code>index.html</code> at the root of your upload.</p>
+        <p>Plain HTML starts with only <code>index.html</code>. Upload it with any other pages and assets you added. FW starter also needs its generated CSS and JavaScript files.</p>
+        <p>Leave <code>functional-websites-manifest.json</code>, <code>functional-websites-project.json</code>, <code>site.json</code> (FW starter only) and <code>README.md</code> in your private backup. They contain project data or editing instructions.</p>
+        <p>For offline editing, <a href="https://build.funweb.dev/download/">download the builder</a>. Back up standalone component originals separately from the Components screen.</p>
       </article>
 
       <article class="doc-card">
@@ -482,7 +478,7 @@
 
         <h3>If You Need a Domain:</h3>
         <ol>
-          <li>Buy from registrar (Namecheap, GoDaddy, etc.)</li>
+          <li>Buy a domain from a registrar of your choice</li>
           <li>Configure DNS to point to your host</li>
           <li>Many hosts sell domains bundled cheaper</li>
         </ol>

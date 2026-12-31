@@ -18,11 +18,18 @@ Builder project: funweb-builder
   Command: cd .. && node scripts/package-sites.mjs --cloudflare-funweb && node scripts/check-site-split.mjs
   Output relative to build root: dist (generated funweb/dist)
   Pages host: funweb-builder.pages.dev
-  Intended custom host: funweb.dev
+  Hosts: funweb.dev and build.funweb.dev
+  The old funweb-67a.pages.dev project remains available for rollback.
 
-Migration status: Git-connected replacement prepared; validate first Git build,
-then move funweb.dev from the original direct-upload project named funweb.
-Original project at funweb-67a.pages.dev is retained as a rollback deployment.
+QR studio: funweb-qrweb (Cloudflare Worker with static assets)
+  Host: qr.funweb.dev
+  The /qrweb/ copy stays available for offline installs and old reader links.
+  Publish the standalone host separately after changing the studio or its assets.
+  From the repository root:
+    node scripts/package-sites.mjs
+    node scripts/check-site-split.mjs
+    wrangler deploy --config funweb/qrweb.wrangler.toml
+  Check that a reader link opens at https://qr.funweb.dev/#q1... in a fresh browser.
 
 Updating
   Edit source, run the package and check scripts, commit and push to main.

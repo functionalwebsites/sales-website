@@ -1,4 +1,4 @@
-const FW_BUILDER_CACHE = 'fw-builder-offline-2026-11-29-pro-extras';
+const FW_BUILDER_CACHE = 'fw-builder-offline-2026-12-29-actions';
 const FW_IS_ROOT_WORKER = new URL(self.location.href).pathname === '/sw.js';
 
 const FW_APP_ASSETS = [
@@ -16,6 +16,22 @@ const FW_APP_ASSETS = [
   '/build/js/deploy/ui.js',
   '/build/js/deploy/github.js',
   '/build/js/deploy/cloudflare.js',
+  '/build/js/section-source.js',
+  '/build/js/section-code.js',
+  '/build/js/site-files.js',
+  '/build/vendor/editor-kit.min.js',
+  '/build/js/code-editor.js',
+  '/build/js/html-source.js',
+  '/build/js/element-editor.js',
+  '/build/js/html-layers.js',
+  '/build/js/file-properties.js',
+  '/build/js/code-workspace.js',
+  '/build/js/components.js',
+  '/build/js/preview-width.js',
+  '/build/js/code-scope.js',
+  '/build/js/context-menu.js',
+  '/build/js/learn.js',
+  '/build/learn.css',
   '/build/js/app.js',
   '/build/js/project-setup.js',
   '/build/setup.css',

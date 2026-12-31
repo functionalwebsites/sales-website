@@ -1,0 +1,28 @@
+fun(web) Free — your local copy
+
+Unzip this folder and open index.html in a current desktop browser. The builder,
+fonts, and scripts are included. Create, edit, preview, and export websites
+without signing in. This version does not expire or update itself.
+
+If you chose to include your work, open Upload Existing Site and select a ZIP
+from the websites folder. Repeat for each project. Only the latest saved version
+is included. The website ZIP contains your editable site, including uploaded
+images. Keep it private. Embedded services and external assets need internet.
+
+Projects are saved in the browser. Download a fresh ZIP after editing and keep
+a backup outside the browser. Deleting browser data can remove saved projects.
+If your browser blocks file storage, run "python3 serve.py" on macOS or Linux,
+or "py serve.py" on Windows, and open http://localhost:8787/. This optional
+method requires Python 3. Use the same address and browser each time.
+
+Keep the included notices. Copyright Functional Websites. Third-party notices
+apply to their respective code and fonts.
+
+Reusable components
+
+Choose Components on the dashboard to create a header, section, contact form
+or footer. Save it, then click its name under Layout and components in Elements.
+Saving the original updates linked copies across sites in this browser. Save each
+website before backing it up. Website backups contain the placed copies.
+For an editable original, use Download ZIP in Components. On another device,
+choose Import ZIP in Components to create an independent original.

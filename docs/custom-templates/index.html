@@ -326,8 +326,6 @@
       }
     }
   </style>
-<link rel="stylesheet" href="/styles/appearance.css">
-<script src="/components/appearance.js"></script>
 </head>
 <body>
   <div id="header-placeholder"></div>
@@ -357,6 +355,7 @@
     <section class="section">
       <article class="doc-card">
         <h2>How Template Packs Work</h2>
+        <p>A website template starts a new project. To reuse a single design on pages you already have, see <a href="/docs/components/">Reusable Components</a>.</p>
         <p>The builder expects imported templates inside a <code>functional-websites-library</code> JSON file. Templates live in <code>pageTemplates</code>, and each one contains a full <code>projectData</code> object similar to what the builder stores internally.</p>
         <div class="doc-grid">
           <div class="mini-card">
@@ -512,8 +511,8 @@
         <h3>Fastest Workflow For Making New Templates</h3>
         <ol>
           <li>Build a site in the builder until the layout feels right.</li>
-          <li>Save the current page as a website template from the Custom Library tools.</li>
-          <li>Export your library bundle.</li>
+          <li>With Pro, select the page in <strong>Files</strong>, open <strong>Tools</strong>, choose <strong>Section library</strong> and select <strong>Save Current Page As Template</strong>. This page becomes the homepage of the template.</li>
+          <li>Choose <strong>Download My Library Bundle</strong>.</li>
           <li>Open the exported JSON and duplicate the template object.</li>
           <li>Rename it, tweak <code>projectData</code>, and re-import it as a pack.</li>
         </ol>

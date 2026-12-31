@@ -3,6 +3,10 @@ function openDeployModal() {
   if (!checkProThenDeploy()) return;
   if (!STATE.currentProjectId) return;
 
+  const reminder=document.getElementById('deploy-placeholders');
+  reminder.textContent=placeholderReminder(placeholderIssues(_projectData));
+  reminder.hidden=!reminder.textContent;
+
   const gh = LS.get('github') || {};
   const cf = LS.get('cloudflare') || {};
 
@@ -22,13 +26,14 @@ function openDeployModal() {
   document.getElementById('btn-deploy-cloudflare').innerHTML = `<span style="font-size:24px;color:var(--green);line-height:1;">☁︎</span><span>Cloudflare Pages</span>${!cf.verified?'<span style="font-size:10px;color:#f87171;">Not connected</span>':'<span style="font-size:10px;color:#4ade80;">Connected</span>'}`;
 
   STATE.deployTarget = null;
+  document.querySelectorAll('.deploy-target-btn').forEach(button=>button.setAttribute('aria-pressed','false'));
   openModal('modal-deploy');
 }
 
 function selectDeployTarget(t) {
   STATE.deployTarget = t;
-  document.getElementById('btn-deploy-github').style.borderColor = t==='github' ? 'var(--accent)' : '';
-  document.getElementById('btn-deploy-cloudflare').style.borderColor = t==='cloudflare' ? 'var(--accent)' : '';
+  document.getElementById('btn-deploy-github').setAttribute('aria-pressed',String(t==='github'));
+  document.getElementById('btn-deploy-cloudflare').setAttribute('aria-pressed',String(t==='cloudflare'));
   document.getElementById('deploy-github-config').classList.toggle('hidden', t !== 'github');
   document.getElementById('deploy-cloudflare-config').classList.toggle('hidden', t !== 'cloudflare');
   document.getElementById('btn-deploy-go').disabled = false;

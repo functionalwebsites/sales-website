@@ -1,0 +1,10 @@
+# Build from the repository root with node scripts/package-sites.mjs.
+# Deploy with wrangler deploy --config funweb/qrweb.wrangler.toml.
+name = "funweb-qrweb"
+compatibility_date = "2025-10-01"
+workers_dev = false
+preview_urls = false
+routes = [{ pattern = "qr.funweb.dev", custom_domain = true }]
+
+[assets]
+directory = "../dist/funweb/qrweb"

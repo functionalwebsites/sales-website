@@ -15,33 +15,39 @@ const ProjectStorage = {
         reject(tx.error || new Error("Storage transaction aborted"));
     });
   },
+  openDatabase() {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open("functional-websites-projects", 1);
+      request.onupgradeneeded = () => {
+        request.result.createObjectStore("projects");
+        request.result.createObjectStore("revisions");
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+      request.onblocked = () =>
+        reject(new Error("Close other builder tabs to upgrade storage."));
+    });
+  },
+  readProjects(db) {
+    return new Promise((resolve, reject) => {
+      const out = [];
+      const tx = db.transaction("projects");
+      const request = tx.objectStore("projects").openCursor();
+      request.onsuccess = () => {
+        const c = request.result;
+        if (c) {
+          out.push([c.key, c.value]);
+          c.continue();
+        }
+      };
+      tx.oncomplete = () => resolve(out);
+      tx.onerror = () => reject(tx.error);
+    });
+  },
   async init() {
     try {
-      this.db = await new Promise((resolve, reject) => {
-        const request = indexedDB.open("functional-websites-projects", 1);
-        request.onupgradeneeded = () => {
-          request.result.createObjectStore("projects");
-          request.result.createObjectStore("revisions");
-        };
-        request.onsuccess = () => resolve(request.result);
-        request.onerror = () => reject(request.error);
-        request.onblocked = () =>
-          reject(new Error("Close other builder tabs to upgrade storage."));
-      });
-      const records = await new Promise((resolve, reject) => {
-        const out = [];
-        const tx = this.db.transaction("projects");
-        const request = tx.objectStore("projects").openCursor();
-        request.onsuccess = () => {
-          const c = request.result;
-          if (c) {
-            out.push([c.key, c.value]);
-            c.continue();
-          }
-        };
-        tx.oncomplete = () => resolve(out);
-        tx.onerror = () => reject(tx.error);
-      });
+      this.db = await this.openDatabase();
+      const records = await this.readProjects(this.db);
       records.forEach(([key, value]) => this.cache.set(key, value));
       const legacyKeys = LS.keys().filter(this.owns);
       await this.transaction(["projects"], (tx) =>
@@ -79,29 +85,7 @@ const ProjectStorage = {
         this.cache.set(key, copy);
         this.enqueue(key, () =>
           this.transaction(["projects", "revisions"], (tx) => {
-            const projects = tx.objectStore("projects");
-            const read = projects.get(key);
-            read.onsuccess = () => {
-              const previous = read.result;
-              projects.put(copy, key);
-              // Revision history must reflect committed data, including after a failed save/retry.
-              if (
-                key.startsWith("proj_") &&
-                previous &&
-                JSON.stringify(previous) !== JSON.stringify(copy)
-              ) {
-                const revisions = tx.objectStore("revisions");
-                const history = revisions.get(key);
-                history.onsuccess = () =>
-                  revisions.put(
-                    [
-                      { savedAt: Date.now(), data: previous },
-                      ...(history.result || []),
-                    ].slice(0, 5),
-                    key,
-                  );
-              }
-            };
+            this.writeRecord(tx, key, copy);
           }),
         );
       };
@@ -130,6 +114,56 @@ const ProjectStorage = {
         "info",
       );
     }
+  },
+  writeRecord(tx, key, copy, checkVersion = false) {
+    const projects = tx.objectStore("projects");
+    const read = projects.get(key);
+    read.onsuccess = () => {
+      const previous = read.result;
+      if (checkVersion && JSON.stringify(previous) !== JSON.stringify(this.cache.get(key))) {
+        tx.abort();
+        return;
+      }
+      projects.put(copy, key);
+      // Revision history must reflect committed data, including after a failed save/retry.
+      if (
+        key.startsWith("proj_") &&
+        previous &&
+        JSON.stringify(previous) !== JSON.stringify(copy)
+      ) {
+        const revisions = tx.objectStore("revisions");
+        const history = revisions.get(key);
+        history.onsuccess = () =>
+          revisions.put(
+            [
+              { savedAt: Date.now(), data: previous },
+              ...(history.result || []),
+            ].slice(0, 5),
+            key,
+          );
+      }
+    };
+  },
+  // Commit a component rollout and its revisions together, or leave every site alone.
+  async saveBatch(records) {
+    await this.flush();
+    if (!this.db) {
+      const before = new Map();
+      try {
+        for (const [key, value] of records) {
+          before.set(key, LS.get(key));
+          LS.set(key, value);
+        }
+      } catch (error) {
+        for (const [key, old] of [...before].reverse()) old == null ? LS.del(key) : LS.set(key, old);
+        throw error;
+      }
+      return;
+    }
+    await this.transaction(["projects", "revisions"], (tx) => {
+      for (const [key, value] of records) this.writeRecord(tx, key, value, true);
+    });
+    for (const [key, value] of records) this.cache.set(key, structuredClone(value));
   },
   enqueue(key, action) {
     this.pending = this.pending.then(action).then(
@@ -169,14 +203,15 @@ async function openProjectRevisions() {
       revisions = await ProjectStorage.revisions(projectId);
     let el = document.getElementById("project-revisions");
     if (!el) {
-      el = document.createElement("div");
+      el = document.createElement("dialog");
       el.id = "project-revisions";
       el.className = "modal-overlay";
       document.body.append(el);
     }
-    el.classList.remove("hidden");
-    el.innerHTML = `<div class="modal"><div class="modal-title">Saved revisions</div><p>The five previous saved versions are kept in this browser. Restoring is undoable; save to keep the restored version.</p>${revisions.length ? revisions.map((r, i) => `<button class="btn btn-secondary" data-revision="${i}" style="display:block;margin:8px 0">Restore version saved before ${new Date(r.savedAt).toLocaleString()}</button>`).join("") : "<p>No revisions yet. Save a change to create one.</p>"}<div class="modal-actions"><button class="btn btn-secondary" data-close>Close</button></div></div>`;
-    el.querySelector("[data-close]").onclick = () => el.classList.add("hidden");
+    el.innerHTML = `<div class="modal"><h2 class="modal-title" id="project-revisions-title">Saved revisions</h2><p>The five previous saved versions are kept in this browser. Restoring is undoable; save to keep the restored version.</p>${revisions.length ? revisions.map((r, i) => `<button class="btn btn-secondary" data-revision="${i}" style="display:block;margin:8px 0">Restore version saved before ${new Date(r.savedAt).toLocaleString()}</button>`).join("") : "<p>No revisions yet. Save a change to create one.</p>"}<div class="modal-actions"><button class="btn btn-secondary" data-close>Close</button></div></div>`;
+    el.setAttribute("aria-labelledby","project-revisions-title");
+    openModal("project-revisions");
+    el.querySelector("[data-close]").onclick = () => el.close();
     el.querySelectorAll("[data-revision]").forEach(
       (button) =>
         (button.onclick = () => {
@@ -196,9 +231,10 @@ async function openProjectRevisions() {
             _projectData.pages.length - 1,
           );
           clearBuilderSelection();
-          renderPagesList();
+          propertyPath = null;
           refreshDesignEditor();
-          el.classList.add("hidden");
+          if (STATE.currentMode === "code") openSiteFile();
+          el.close();
         }),
     );
   } catch (e) {

@@ -1,0 +1,430 @@
+// Lessons are local UI state. Reading a hint never inserts or rewrites project code.
+const learning = (() => {
+  const toggle=document.getElementById('learn-toggle');
+  const tips=document.getElementById('learn-tips');
+  const term=document.getElementById('learn-term');
+  const meaning=document.getElementById('learn-meaning');
+  const action=document.getElementById('learn-action');
+  const props=document.getElementById('props-panel');
+  const search=document.getElementById('element-search');
+  const elements={
+    html:'The root of your document. Set lang so screen readers can pronounce the words correctly.',
+    head:'The page’s settings live here. Give the browser tab a title and link your stylesheets.',
+    title:'Give the browser tab a name you’d recognize among twenty open tabs.',
+    meta:'Describe this page to the browser. The viewport setting helps it fit a phone.',
+    body:'Everything visitors see on the page starts here. Try a heading and a paragraph.',
+    main:'Put the main content here so visitors can skip repeated navigation.',
+    link:'Connect another file, like a CSS stylesheet, to this page with href.',
+    style:'CSS here applies to this page. A linked stylesheet can style many pages.',
+    script:'JavaScript adds behavior. A script can respond to clicks and change the page.',
+    h1:'What is this page about? Give it a main heading. Change the size with CSS.',
+    h2:'Name a major section of the page. A list of these headings should read like an outline.',
+    p:'One paragraph, one idea. Use CSS margin to change the space between paragraphs.',
+    a:'Take someone somewhere. The text says where, and href holds the address.',
+    button:'Do something here, like opening a menu. Use a link to go to another page.',
+    span:'Pick out a few words to style without starting a new line.',
+    strong:'Mark important words. Browsers usually show them in bold.',
+    em:'Stress a word, like changing your voice when reading aloud.',
+    blockquote:'Set apart a quotation from another source. Credit the author outside the quote.',
+    pre:'Keep spaces and line breaks exactly where you put them. Perfect for ASCII art.',
+    code:'Mark a piece of computer code. Pair it with <pre> to keep indentation.',
+    br:'Start a new line in a poem or address. Use paragraphs for separate ideas.',
+    hr:'Mark a change of topic. Browsers usually draw a horizontal line.',
+    div:'Group elements so you can style or arrange them together. Try Display → flex.',
+    section:'Group related content under a heading. Put a heading and a paragraph inside.',
+    article:'A story, review or post that makes sense on its own, even outside this page.',
+    header:'Introduce a page or article. A site logo and navigation often go here.',
+    nav:'Group important links into a menu people can find with a screen reader.',
+    aside:'Add related information, like a side note that can stand on its own.',
+    footer:'Finish a page or article with credits, contact details or related links.',
+    details:'Make a question that opens to show an answer. The browser handles the click.',
+    summary:'Give a disclosure a label that tells people what they’ll find inside.',
+    ul:'Group items when their order doesn’t matter, like a shopping list.',
+    ol:'Number items when order matters, like the steps in a recipe.',
+    li:'One item in a list. Nest it inside <ul> or <ol>.',
+    table:'Compare data in rows and columns. Use CSS grid for page layout.',
+    th:'Name a row or column so readers know what the cells refer to.',
+    td:'One data cell inside a table row.',
+    tr:'One row of heading or data cells in a table.',
+    img:'Show a picture. Set src to its address and alt to its meaning. Use empty alt for decoration.',
+    figure:'Keep an illustration or photo with its caption.',
+    figcaption:'Give the figure a visible caption. The image still needs its own alt attribute.',
+    video:'Play a movie. Add controls and captions so more people can use it.',
+    audio:'Play a recording. Include a transcript for people who can’t hear it.',
+    form:'Collect answers. Each field needs a name, and action says where to send the answers.',
+    label:'Tell people what to enter. Match for to the input’s id so the label is clickable.',
+    input:'Ask for one value. Try type="email" to bring up an email keyboard on phones.',
+    textarea:'Give people room to write a message across several lines.',
+    select:'Offer a dropdown of choices. Put an <option> inside for each choice.',
+    option:'One choice in a dropdown. Its value is what the form sends.',
+    fieldset:'Keep related form fields together. A <legend> names the group.'
+  };
+  for (let i=3;i<=6;i++) elements['h'+i]='A subheading inside an h'+(i-1)+' topic. Choose the level for the outline, then style it with CSS.';
+  const aliases={
+    h1:'title main headline big text',h2:'subtitle subheading',p:'body copy writing',a:'url hyperlink visit',
+    img:'photo picture logo',nav:'menu links',div:'box wrapper group layout',button:'click action',
+    details:'accordion faq show hide',input:'field checkbox radio',textarea:'message long answer',
+    select:'dropdown drop down choices',ul:'bullets',ol:'steps',hr:'line separator',pre:'ascii art',
+    form:'contact signup',header:'top banner',footer:'bottom credits',strong:'bold',em:'italic'
+  };
+  const attributes={
+    href:'Where the link goes. Try #about to jump to an element with id="about".',
+    src:'Where to find this file. A relative path starts from the current document.',
+    alt:'What would someone miss if the image disappeared? Put that meaning here.',
+    id:'A unique name on this page. CSS can find it with # and links can jump to it.',
+    class:'Give several elements a shared name. A dot before that name selects them in CSS.',
+    'aria-label':'Give a control an accessible name when a visible label isn’t available.',
+    style:'These CSS declarations apply to this one element. A class can share them.'
+  };
+  const css={
+    color:'Change the text color. Check it against the background so the words stay readable.',
+    'background-color':'Paint the space behind the content, including its padding.',
+    'font-size':'Set the size of the letters. Try 1.5rem for one and a half times the root font size.',
+    'font-weight':'Change how heavy the letters look. Try 400 for regular and 700 for bold.',
+    'text-align':'Line up text inside its box. The box itself stays put.',
+    'line-height':'Set the distance between lines. Try 1.5 to follow the text size.',
+    width:'How wide can this be? Try 50% and resize Preview to see it follow its container.',
+    height:'Fixing the height can squeeze longer text. Try min-height to leave room to grow.',
+    'min-height':'Give the box a starting height. More content can still make it taller.',
+    'max-width':'Limit how wide a box grows. Try 60ch to keep long lines readable.',
+    padding:'Space inside a box. Add a background color to see where the padding ends.',
+    margin:'Space outside a box. Try changing the gap between two paragraphs.',
+    display:'Try flex to arrange children along one axis or grid to work in rows and columns.',
+    gap:'Set the space between items inside a flex or grid layout.',
+    'flex-direction':'Choose row for side by side or column for a vertical stack.',
+    'justify-content':'In flex layouts this distributes extra space along the main axis.',
+    'align-items':'In flex layouts this aligns the children across the main axis.',
+    'grid-template-columns':'Try 1fr 2fr. The second column gets twice the share of free space.',
+    'border-radius':'Round the corners. Try 50% on a square to make a circle.',
+    filter:'Change how the element looks. Try invert(1) to flip the colors.',
+    opacity:'Fade the whole element, including its children. At 0 it can still receive clicks.'
+  };
+  const js={
+    querySelector:'Find the first element that matches a CSS selector. A missing match gives you null.',
+    getElementById:'Look up one element by its unique id. Leave off the # here.',
+    addEventListener:'Listen for an event like a click. The browser calls your function when it happens.',
+    textContent:'Read or replace the words inside an element. Setting this also replaces any child elements.',
+    classList:'Add, remove or toggle a class. Let CSS decide what changes on screen.',
+    const:'Name a value you won’t reassign. You can still change properties of an object it points to.',
+    let:'Name a value you plan to change, like a click count.',
+    function:'Give a set of instructions a name, then call it whenever you need them.'
+  };
+  function matches(button,term) {
+    const tag=button.dataset.tag;
+    return (button.textContent+' '+(aliases[tag] || '')).toLowerCase().includes(term);
+  }
+  function show(label,description,link,go) {
+    if (term.textContent!==label) term.textContent=label;
+    if (meaning.textContent!==description) {
+      meaning.textContent=description;
+      tips.scrollTop=0;
+    }
+    action.hidden=!go;
+    action.textContent=link || '';
+    action.onclick=go || null;
+  }
+  function openLayers() {
+    setWorkspacePanels('layers',STATE.currentMode);
+    if (isMobile()) switchMobileTab('add');
+    else if (workspace.classList.contains('panel-left-collapsed')) toggleBuilderPanel('left',false);
+  }
+  function findElement(tag,placement) {
+    browseElements(placement);
+    const button=palette.querySelector('[data-tag="'+tag+'"]');
+    button.closest('details').open=true;
+    button.focus();
+    button.scrollIntoView({block:'nearest'});
+  }
+  function findHeading() { findElement('h1','page'); }
+  function layers() {
+    openLayers();
+    const target=currentLayer() || layerNodes.find(row=>row.block?.id===STATE.selectedBlockId) || layerNodes[0];
+    if (!target) return document.getElementById('left-tab-layout').focus();
+    for (let node=target.parent;node;node=node.parent) foldedLayers.delete(node.id);
+    renderHTMLLayers();
+    focusLayer(target.id);
+  }
+  function explainTag(tag,selected=false) {
+    const tip=Object.hasOwn(elements,tag) ? elements[tag] : 'An HTML element. Its opening tag can hold attributes that describe it.';
+    const label='<'+tag+'>';
+    if (!selected) return show(label,tip);
+    const entry=currentLayer();
+    if (entry && ['section','div','main'].includes(tag) && !entry.children.length && !layerText(entry.node)) {
+      return show(label,tip,'Find a heading',()=>findElement('h1','inside'));
+    }
+    if (entry && tag==='h1') {
+      const text=props.querySelector('[data-layer-text]');
+      if (text && (!text.value.trim() || text.value==='Heading 1')) {
+        return show(label,tip,'Name this heading',()=>{ text.focus(); text.select(); });
+      }
+      if (!layerNodes.some(row=>row.node.tag==='p')) return show(label,tip,'Find a paragraph',()=>findElement('p','after'));
+    }
+    show(label,tip,'Find in Layers',layers);
+  }
+  function explainCSS(key,value) {
+    const label=value && value.length<=16 ? key+': '+value : key;
+    show(label || 'CSS',Object.hasOwn(css,key) ? css[key] : (key?.startsWith('--')
+      ? 'A custom property. Reuse its value with var('+key+') wherever it’s in scope.'
+      : 'A selector picks what to style. Inside the braces, each declaration pairs a property with a value.'));
+  }
+  // Parse only when the source changes. Use offsets, including embedded CSS
+  // and JavaScript, so a word in a comment is never mistaken for a tag.
+  const languages={html:EditorKit.html(),css:EditorKit.css(),js:EditorKit.js()};
+  let parsed,documentKey;
+  function codeTip() {
+    const file=currentFile;
+    if (!file) return;
+    const ext=file.path.split('.').pop().toLowerCase();
+    if (!Object.hasOwn(languages,ext) || !sourceEditor.state) return show(file.path,'This file travels with your website. Its path is how your pages find it.');
+    const {doc,selection}=sourceEditor.state;
+    if (!document.getElementById('link-page-file').hidden) return show(file.path,'Choose “Link to page” so this page can use the file. Each page decides which files to load.');
+    let syntax;
+    if (doc.length<120000) {
+      if (documentKey!==doc) {
+        parsed=languages[ext].language.parser.parse(doc.toString());
+        documentKey=doc;
+      }
+      const at=selection.main.from;
+      syntax=parsed.resolveInner(at,at===doc.length?-1:1);
+    }
+    const read=n=>doc.sliceString(n.from,n.to);
+    for (let n=syntax;n;n=n.parent) {
+      if (/Comment/.test(n.name)) return show('Comment','A note to yourself or another person reading this file. The browser skips it.');
+      if (n.name==='Declaration') return explainCSS(read(n.firstChild));
+      if (n.name==='StyleSheet') return explainCSS();
+      if (n.name==='Script') {
+        const word=syntax.to-syntax.from<32 ? read(syntax) : '';
+        return show(Object.hasOwn(js,word) ? word : 'JavaScript',Object.hasOwn(js,word) ? js[word] : 'Make the page respond to people. Choose Run JS to test a script you trust in Preview.');
+      }
+      if (n.name==='Attribute') {
+        const key=read(n.firstChild);
+        return show(key,Object.hasOwn(attributes,key) ? attributes[key] : 'An attribute gives the browser another detail about this element.');
+      }
+      if (n.name==='Element') {
+        const name=n.firstChild?.getChild('TagName');
+        if (name) return explainTag(read(name).toLowerCase());
+      }
+    }
+    if (ext==='css') return explainCSS();
+    if (ext==='js') return show('JavaScript','Respond to a click or change the page. Use Properties to set up a click action.');
+    show('HTML','Give the page structure. Put a heading inside <body> or choose one in Elements.','Find a heading',findHeading);
+  }
+  function visualTip() {
+    const focused=document.activeElement;
+    if (props.contains(focused)) {
+      const row=focused.closest('[data-css-property]');
+      if (row) return explainCSS(row.dataset.cssProperty,row.querySelector('.input')?.value);
+      const attr=focused.closest('label')?.firstChild?.textContent.trim();
+      if (attr && Object.hasOwn(attributes,attr)) return show(attr,attributes[attr]);
+    }
+    const entry=currentLayer();
+    if (entry) return explainTag(entry.node.tag,true);
+    const file=siteFiles?.get(propertyPath);
+    if (file?.path.endsWith('.css')) return explainCSS();
+    if (file?.path.endsWith('.js')) return show('JavaScript','Make a button do something. Link this file to your page and open “Add a click action”.');
+    const block=findBlockById(STATE.selectedBlockId);
+    if (block) {
+      const root=layerNodes.find(row=>row.block===block);
+      if (root) return explainTag(root.node.tag,true);
+    }
+    if (!layerNodes.length) return show('Start small.','Give your page a main heading, then add a paragraph underneath.','Find a heading',findHeading);
+    show('DOM','Layers shows the tree the browser builds from HTML. Inside a section, headings and paragraphs are its children.','Explore Layers',layers);
+  }
+  let timer;
+  function refresh() {
+    if (tips.hidden) return;
+    clearTimeout(timer);
+    timer=setTimeout(()=>{
+      if (tips.hidden || !STATE.currentProjectId) return;
+      if (STATE.currentMode==='code') codeTip();
+      else visualTip();
+    },60);
+  }
+  function start(enabled) {
+    if (enabled!=null) {
+      try { LS.set('learning',enabled); } catch { toast('Learning preference changed for this session.'); }
+    }
+    toggle.checked=enabled ?? LS.get('learning')===true;
+    tips.hidden=!toggle.checked || isComponentEditor();
+    workspace.classList.toggle('learning',!tips.hidden);
+    search.placeholder=tips.hidden?'Find an element':'Try “photo” or “menu”';
+    for (const button of palette.querySelectorAll('[data-tag]')) {
+      if (tips.hidden) button.removeAttribute('title');
+      else button.title=elements[button.dataset.tag] || '';
+    }
+    parsed=documentKey=null;
+    refresh();
+  }
+  toggle.onchange=()=>start(toggle.checked);
+  props.addEventListener('focusin',refresh);
+  const palette=document.getElementById('element-list');
+  props.addEventListener('input',refresh);
+  props.addEventListener('focusout',refresh);
+  palette.addEventListener('focusin',event=>{
+    const tag=event.target.closest('[data-tag]')?.dataset.tag;
+    if (tag && !tips.hidden) { clearTimeout(timer); explainTag(tag); }
+  });
+  palette.addEventListener('focusout',refresh);
+  return {start,refresh,matches};
+})();
+
+
+// Runs inside an opaque sandbox. Only text snapshots come back to the editor.
+function runLearningExample(source,run,nonce) {
+  const send=message=>parent.postMessage({run,...message},'*');
+  addEventListener('error',event=>send({error:event.message}));
+  const style=document.createElement('style');
+  style.textContent=source.css;
+  document.head.append(style);
+  document.body.innerHTML=source.html;
+  let queued=false;
+  function snapshot() {
+    if (queued) return;
+    queued=true;
+    requestAnimationFrame(()=>{
+      queued=false;
+      send({html:document.body.innerHTML.slice(0,16000)});
+    });
+  }
+  new MutationObserver(snapshot).observe(document.body,{subtree:true,attributes:true,childList:true,characterData:true});
+  snapshot();
+  const script=document.createElement('script');
+  script.nonce=nonce;
+  script.textContent=source.js;
+  document.head.append(script);
+}
+
+(() => {
+  const lab=document.getElementById('learn-lab');
+  const frame=lab.querySelector('iframe');
+  const output=document.getElementById('lab-dom');
+  const status=document.getElementById('lab-status');
+  const tabs=[...lab.querySelectorAll('[data-lang]')];
+  const example={
+    html:`<p aria-live="polite">What is the DOM?</p>
+<button>Show Answer</button>`,
+    css:`body {
+  margin: 0;
+  font: 1rem/1.4 monospace;
+}
+
+p {
+  color: blue;
+  margin: 0 0 0.5rem;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}`,
+    js:`const message = document.querySelector("p");
+const button = document.querySelector("button");
+const question = message.textContent;
+const answer = "The Document Object Model is a tree of objects the browser builds from HTML.";
+
+button.addEventListener("click", () => {
+  const showAnswer = message.textContent === question;
+  message.textContent = showAnswer ? answer : question;
+  button.textContent = showAnswer ? "Show Question" : "Show Answer";
+});`
+  };
+  const instructions={
+    html:'Edit the question, then hit Run.',
+    css:'Change blue to purple, then choose Run.',
+    js:'Edit the answer. Choose Run, then Show Answer.'
+  };
+  const drafts={...example};
+  const editors=new Map();
+  let active='html', run=0;
+  function choose(key) {
+    active=key;
+    for (const tab of tabs) {
+      const name=tab.dataset.lang;
+      tab.setAttribute('aria-pressed',String(name===key));
+      if (!editors.has(name)) {
+        const pane=document.createElement('div');
+        document.getElementById('lab-code').append(pane);
+        const editor=compactCodeEditor(pane,name,drafts[name],{
+          'aria-label':'Practice '+tab.textContent,'aria-describedby':'lab-tip','data-view-only':''
+        },value=>{
+          drafts[name]=value;
+          status.textContent='Choose Run to preview your changes.';
+        });
+        editors.set(name,{pane,editor});
+      }
+      editors.get(name).pane.hidden=name!==key;
+    }
+    document.getElementById('lab-tip').textContent=instructions[key];
+  }
+  const edited=()=>tabs.some(tab=>drafts[tab.dataset.lang]!==example[tab.dataset.lang]);
+  let previous;
+  function showDOM(html) {
+    if (previous===html) return;
+    if (previous===undefined) output.textContent=html;
+    else {
+      // Highlight text changes separately so unchanged tags stay legible.
+      // Never parse the frame's markup in the parent document.
+      const before=previous.split('\n'),after=html.split('\n');
+      const fragment=document.createDocumentFragment();
+      after.forEach((line,i)=>{
+        if (i) fragment.append('\n');
+        const old=before[i] || '';
+        if (old===line) return fragment.append(line);
+        let start=0,end=0;
+        const limit=Math.min(old.length,line.length);
+        while (start<limit && old[start]===line[start]) start++;
+        while (end<limit-start && old.at(-1-end)===line.at(-1-end)) end++;
+        const mark=document.createElement('mark');
+        mark.textContent=line.slice(start,line.length-end);
+        fragment.append(line.slice(0,start),mark,line.slice(line.length-end));
+      });
+      output.replaceChildren(fragment);
+      if (!status.textContent) status.textContent='DOM updated. Source unchanged.';
+    }
+    previous=html;
+  }
+  function preview() {
+    previous=undefined;
+    status.textContent='';
+    const nonce=crypto.getRandomValues(new Uint32Array(4)).join('');
+    const policy="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'nonce-"+nonce+"'";
+    const data=JSON.stringify(drafts).replaceAll('<','\\u003c');
+    frame.srcdoc='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="'+policy+'"></head>'+
+      '<body><script nonce="'+nonce+'">('+runLearningExample.toString()+')('+data+','+(++run)+',"'+nonce+'")<\/script></body></html>';
+    output.textContent='';
+  }
+  window.addEventListener('message',event=>{
+    if (!lab.open || event.source!==frame.contentWindow || event.data?.run!==run) return;
+    if (typeof event.data.html==='string') showDOM(event.data.html.slice(0,16000));
+    if (typeof event.data.error==='string') status.textContent='Check your JavaScript. '+event.data.error.slice(0,300);
+  });
+  document.getElementById('learn-play').onclick=()=>{
+    document.querySelectorAll('#toasts .success').forEach(toast=>toast.remove());
+    openModal(lab.id);
+    choose(active);
+    if (edited()) {
+      output.textContent='';
+      status.textContent='Choose Run to preview your changes.';
+    } else preview();
+    document.getElementById('lab-title').focus();
+  };
+  for (const tab of tabs) tab.onclick=()=>choose(tab.dataset.lang);
+  document.getElementById('lab-run').onclick=()=>{
+    preview();
+    if (isMobile()) frame.scrollIntoView({block:'center'});
+  };
+  document.getElementById('lab-close').onclick=()=>lab.close();
+  document.getElementById('lab-reset').onclick=()=>{
+    if (edited() &&
+        !confirm('Reset HTML, CSS and JavaScript in the playground? Your website will stay as it is.')) return;
+    Object.assign(drafts,example);
+    for (const [name,{editor}] of editors) editor.value=drafts[name];
+    preview();
+  };
+  lab.addEventListener('close',()=>{
+    run++;
+    frame.removeAttribute('srcdoc');
+    for (const {pane,editor} of editors.values()) { editor.destroy(); pane.remove(); }
+    editors.clear();
+  });
+})();

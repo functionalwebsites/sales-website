@@ -139,8 +139,11 @@ a { color: var(--accent); text-decoration: none; }
 select.input { appearance: none; }
 
 /* ===== MODAL ===== */
+dialog.modal-overlay:not([open]) { display:none; }
 .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; z-index: 1000; backdrop-filter: blur(2px); }
 .modal { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 24px; width: 480px; max-width: 95vw; max-height: 90vh; overflow-y: auto; }
+dialog.modal { margin: auto; color: var(--text); overflow-wrap: anywhere; }
+dialog.modal::backdrop { background: rgba(0,0,0,.6); }
 .modal-title { font-size: 18px; font-weight: 600; margin-bottom: 16px; }
 .modal-storage-warning { background: var(--rust); color: var(--paper); border: var(--line); box-shadow: var(--shadow-sm); padding: 12px; margin: 0 0 16px; line-height: 1.5; font-size: 12px; }
 .modal-storage-warning a { color: var(--paper); font-weight: 900; text-decoration: underline; text-underline-offset: 3px; }
@@ -195,24 +198,34 @@ select.input { appearance: none; }
 .logo-mark svg { width: 100%; height: 100%; fill: var(--green); } */
 .dash-body { padding: 32px 24px; flex: 1; min-height: 0; overflow-y: auto; max-width: 1100px; width: 100%; margin: 0 auto; }
 .dash-section-title { font-size: 20px; font-weight: 600; margin-bottom: 20px; }
-.projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
-.project-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; transition: border-color .15s; cursor: pointer; }
-.project-card:hover { border-color: var(--accent); }
-.project-thumb { height: 140px; background: var(--bg3); display: flex; align-items: center; justify-content: center; color: var(--text2); font-size: 32px; position: relative; overflow: hidden; }
-.project-thumb iframe { width: 100%; height: 100%; border: none; pointer-events: none; transform: scale(1); transform-origin: top left; }
-.project-info { padding: 12px; }
-.project-name { font-weight: 600; margin-bottom: 4px; }
-.project-meta { color: var(--text2); font-size: 12px; }
-.project-actions { padding: 8px 12px; border-top: 1px solid var(--border); display: flex; gap: 6px; flex-wrap: wrap; align-items: stretch; }
-.project-actions .btn { flex: 1 1 72px; min-width: 0; }
-.new-project-card { border: 2px dashed var(--border); border-radius: 10px; height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--text2); cursor: pointer; transition: all .15s; background: transparent; width: 100%; }
-.new-project-card:hover { border-color: var(--accent); color: var(--accent); background: rgba(255,255,255,0.04); }
-.new-project-icon { font-size: 32px; color: var(--green); line-height: 1; }
+.project-list { list-style: none; }
+.project-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25em 2em; align-items: center; padding-block: .85em; }
+.project-name { font-weight: 700; overflow-wrap: anywhere; }
+.project-meta { margin-top: .25em; font-size: .85em; color: var(--text2); }
+.project-actions, .dashboard-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0 1.4em; }
+.dashboard-actions { flex: none; justify-content: space-between; padding: .6em 24px max(1em, env(safe-area-inset-bottom)); }
+.project-actions button, .dashboard-actions button {
+  font: inherit; color: inherit; background: none; border: 0; cursor: pointer;
+  min-height: 44px; text-decoration: underline; text-underline-offset: .15em;
+}
+.project-actions button:hover, .dashboard-actions button:hover { text-decoration-thickness: 2px; }
+.project-actions .delete-project { font-size: 1.3em; min-width: 2em; text-decoration: none; }
+.project-actions .delete-project:hover { background: var(--text); color: var(--bg); }
+@media (max-width: 45rem) {
+  .project-row { grid-template-columns: minmax(0, 1fr); }
+  .project-actions { gap: 0 .55em; justify-content: space-between; max-width: 26rem; }
+  .dashboard-actions { gap: 0 .8em; padding-inline: 12px; }
+  .dashboard-actions .long-label { display: none; }
+}
+
+@media (max-width: 23rem) {
+  .dashboard-actions { display:grid; grid-template-columns:1fr auto; justify-items:start; }
+}
 
 /* ===== EDITOR LAYOUT ===== */
 #view-editor { flex-direction: column; }
 .header-wrapper { max-width: 1200px; margin: 0 auto; height: 72px; min-height: 72px; padding: 6px 24px; display: flex; align-items: center; justify-content: space-between; line-height: 1; gap: 16px; }
-.editor-header { background: var(--bg); border-bottom: 1px solid var(--border); height: 72px; min-height: 72px; display: flex; align-items: center; padding: 0 12px; gap: 8px; flex-shrink: 0; }
+.editor-header { background: var(--bg); border-bottom: 1px solid var(--border); height: 44px; min-height: 44px; display: flex; align-items: center; padding: 0 12px; gap: 8px; flex-shrink: 0; }
 .editor-header-left,
 .editor-header-right { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .editor-header-left { flex: 1; }
@@ -240,18 +253,13 @@ select.input { appearance: none; }
 .library-card-title { font-weight: 600; margin-bottom: 4px; }
 .library-card-meta { color: var(--text2); font-size: 12px; line-height: 1.5; }
 .library-card-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-/* Left panel tabs (Add / Layout) */
-.left-tabs { display: flex; border-bottom: 1px solid var(--border); flex-shrink: 0; margin-top: 8px; }
-.left-tab { flex: 1; padding: 8px 4px; border: none; background: transparent; color: var(--text2); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; cursor: pointer; transition: all .1s; }
-.left-tab.active { color: var(--text); background: var(--bg3); border-bottom: 2px solid var(--accent); }
-.left-tab-panel { display: none; flex-direction: column; }
-.left-tab-panel.active { display: flex; }
+.left-tab-panel { display:flex; flex:1; flex-direction:column; min-height:0; overflow-y:auto; }
 /* Layout overview list */
 .layout-item { display: flex; align-items: center; gap: 6px; padding: 7px 8px; border-bottom: 1px solid var(--border); cursor: pointer; }
 body.command-drag .layout-item { cursor: grab; }
 body.command-drag .layout-item:active { cursor: grabbing; }
 .layout-item:hover { background: var(--bg3); }
-.layout-item.selected { background: rgba(255,255,255,.06); border-left: 2px solid var(--accent); }
+
 .layout-item.dragging { opacity: .45; }
 .layout-item.drop-before { box-shadow: inset 0 2px 0 var(--green); }
 .layout-item.drop-after { box-shadow: inset 0 -2px 0 var(--green); }
@@ -262,41 +270,40 @@ body.command-drag .layout-item:active { cursor: grabbing; }
 .layout-item-actions { display: flex; gap: 4px; flex-shrink: 0; opacity: 0; transition: opacity .1s; }
 .layout-item:hover .layout-item-actions { opacity: 1; }
 
-/* Pages list */
-.pages-list { padding: 8px; display: flex; flex-direction: column; gap: 2px; }
-.page-item { display: flex; align-items: center; padding: 6px 8px; border-radius: 6px; cursor: pointer; gap: 6px; }
-.page-item:hover { background: var(--bg3); }
-.page-item.active { background: rgba(255,255,255,.08); color: var(--text); }
-.page-item-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.page-item-action { opacity: 0; transition: opacity .1s; }
-.page-item:hover .page-item-action { opacity: 1; }
 
-/* Center - canvas */
-.editor-center { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; background: #18181b; position: relative; }
+/* Preview */
+.editor-preview { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; background: #18181b; position: relative; }
 .editor-toolbar { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 6px 12px; display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-.device-btn { width: 42px; height: 32px; padding: 0; border-radius: 5px; background: transparent; border: 1px solid transparent; color: var(--ink); font-size: 16px; display: inline-flex; align-items: center; justify-content: center; }
-.device-btn.active, .device-btn:hover { border-color: var(--border); background: var(--bg3); color: var(--ink); }
 .canvas-tool-toggle.active { background: var(--gold) !important; color: var(--ink) !important; border-color: var(--ink) !important; }
-.device-icon { display: block; border: 2px solid currentColor; background: transparent; box-shadow: inset 0 -3px 0 currentColor; }
-.device-icon-desktop { width: 28px; height: 16px; }
-.device-icon-tablet { width: 17px; height: 23px; }
-.device-icon-mobile { width: 12px; height: 23px; }
 .canvas-wrap { flex: 1; min-height: 0; overflow: auto; padding: 24px; display: flex; justify-content: center; align-items: flex-start; }
 .canvas-frame { background: #fff; border-radius: 2px; box-shadow: none; transition: width .2s; min-height: 320px; width: 100%; max-width: 100%; position: relative; }
-#canvas-iframe { width: 100%; border: none; display: block; min-height: 320px; }
+#canvas-frame:has(#canvas-iframe[data-drawer-open]), #canvas-iframe[data-drawer-open] { height:100% !important; min-height:0; }
+#canvas-iframe { width: 100%; border: none; display: block; min-height: 320px; background: #fff; }
+/* Panel controls occupy toolbar space, including when narrow windows wrap. */
+.editor-preview { min-width: 0; }
+.editor-toolbar { flex-wrap: wrap; max-height: 35vh; overflow: auto; }
 .panel-restore-btn {
-  display: none;
-  position: absolute;
-  top: 54px;
-  z-index: 20;
-  min-width: 0;
-  padding: 6px 10px !important;
+  display:none; writing-mode:vertical-rl; flex:0 0 36px; align-self:stretch;
+  justify-content:flex-start; align-items:center; gap:10px; padding:14px 0;
 }
-.panel-restore-btn[data-panel="left"] { left: 12px; }
-.panel-restore-btn[data-panel="right"] { right: 12px; }
+.panel-restore-btn::before { content:"›" / ""; writing-mode:horizontal-tb; font-size:20px; }
+.panel-restore-btn:hover { text-decoration-thickness:2px; }
+#page-url-display { overflow-wrap: anywhere; min-width: 0; }
+#section-chooser {
+  margin: auto; padding: clamp(1.25rem, 4vw, 2.5rem); width: min(32rem, 92vw);
+  max-height: 88dvh; background: var(--paper); color: var(--ink); border: 1px solid currentColor;
+}
+#section-chooser::backdrop { background: rgb(0 0 0 / .5); }
+#section-chooser h2 { font-size: 1.6rem; }
+#section-chooser p { margin-block: .5rem 1.25rem; }
+#section-chooser .section-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 0 1rem; }
+#section-chooser button { background: none; color: inherit; text-align: left; min-height: 44px; text-decoration: underline; font-size: 1rem; text-underline-offset: .15em; }
+#section-chooser button:focus-visible { outline: 2px solid currentColor; }
+#section-chooser [data-cancel] { margin-top: 1rem; }
+@media (max-width: 767px) { #page-url-display { display: none; } }
 
-/* Right panel - properties */
-.editor-right { width: var(--builder-right-width, 260px); background: var(--bg2); border-left: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; overflow: hidden; height: 100%; min-height: 0; position: relative; }
+/* Middle panel */
+.editor-middle { width: var(--builder-right-width, 350px); background: var(--bg2); border-left: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; overflow: hidden; height: 100%; min-height: 0; position: relative; }
 .panel-resize-handle {
   display: none;
   position: absolute;
@@ -320,39 +327,27 @@ body.command-drag .layout-item:active { cursor: grabbing; }
 .panel-resize-handle:hover::after,
 .panel-resize-handle:focus-visible::after,
 body.panel-resizing .panel-resize-handle::after {
-  background: var(--rust);
+  background: var(--ink);
 }
-.panel-resize-handle[data-panel="left"] {
-  right: 0;
-}
-.panel-resize-handle[data-panel="left"]::after {
-  right: 0;
-}
-.panel-resize-handle[data-panel="right"] {
-  left: 0;
-}
-.panel-resize-handle[data-panel="right"]::after {
-  left: 0;
+/* Put the divider in the gap so it never covers a panel scrollbar. */
+.panel-resize-handle { right:-12px; width:12px; }
+.panel-resize-handle[data-edge=left] { left:-12px; right:auto; }
+.panel-restore-btn[data-edge=left]::before { content:"‹" / ""; }
+.panel-resize-handle::after { right:5px; width:2px; }
+.panel-resize-handle::before {
+  content:""; position:absolute; top:50%; left:4px; width:4px; height:24px;
+  background:radial-gradient(circle, currentColor 1.4px, transparent 1.6px) center / 4px 8px;
 }
 @media (min-width: 768px) {
   .panel-resize-handle {
     display: block;
   }
 }
-.props-panel { flex: 1; min-height: 0; overflow-y: auto; padding: 12px; }
+.props-panel { --props-inset: 12px; flex: 1; min-height: 0; overflow-y: auto; padding: var(--props-inset); }
 .props-section { margin-bottom: 16px; }
 .props-section-title { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--text2); margin-bottom: 8px; }
 .color-input-wrap { display: flex; gap: 6px; align-items: center; }
 .color-swatch { width: 30px; height: 30px; border-radius: 5px; border: 2px solid var(--border); cursor: pointer; flex-shrink: 0; }
-
-/* Code editor mode */
-.code-editor-wrap { flex: 1; display: flex; overflow: hidden; }
-.code-tabs { background: var(--bg2); border-bottom: 1px solid var(--border); display: flex; padding: 0 12px; gap: 2px; align-items: flex-end; }
-.code-tab { padding: 7px 14px; border-radius: 6px 6px 0 0; font-size: 12px; cursor: pointer; color: var(--text2); border: 1px solid transparent; border-bottom: none; }
-.code-tab.active { background: var(--bg3); color: var(--text); border-color: var(--border); }
-.code-area { flex: 1; background: var(--bg3); display: flex; flex-direction: column; overflow: hidden; }
-.code-textarea { flex: 1; background: transparent; color: var(--text); border: none; padding: 16px; font-family: 'Consolas', 'Monaco', monospace; font-size: 13px; line-height: 1.6; resize: none; overflow: auto; tab-size: 2; }
-.code-textarea:focus { outline: none; }
 
 /* Selected block highlight */
 .block-selected { outline: 2px solid var(--accent) !important; outline-offset: 2px; }
@@ -460,9 +455,6 @@ body.panel-resizing .panel-resize-handle::after {
   .dash-header { padding: 0 12px; height: 60px; }
   .dash-logo { font-size: 15px; }
   .dash-body { padding: 16px 12px; }
-  .projects-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
-  .project-thumb { height: 110px; }
-  .new-project-card { height: 180px; }
 
   /* Settings */
   .settings-body { padding: 16px 12px; }
@@ -480,8 +472,8 @@ body.panel-resizing .panel-resize-handle::after {
     width: 100vw;
   }
   .editor-header {
-    height: calc(72px + env(safe-area-inset-top, 0px));
-    min-height: calc(72px + env(safe-area-inset-top, 0px));
+    height: calc(44px + env(safe-area-inset-top, 0px));
+    min-height: calc(44px + env(safe-area-inset-top, 0px));
     width: 100%;
     max-width: none;
     box-sizing: border-box;
@@ -493,14 +485,14 @@ body.panel-resizing .panel-resize-handle::after {
   .editor-header-left { flex: 1; gap: 12px; }
   .editor-header-right { flex-shrink: 0; gap: 8px; }
   #editor-project-name { flex: 1; }
-  #mode-visual,
-  #mode-code {
+  #mode-visual {
     flex: 1 1 auto !important;
     min-height: 0;
     overflow: hidden !important;
   }
 
   /* Show mobile bottom nav */
+  .editor-mode #toasts { bottom: calc(68px + env(safe-area-inset-bottom, 0px)); pointer-events: none; }
   .mobile-bottom-nav {
     display: flex;
     height: calc(56px + env(safe-area-inset-bottom, 0px));
@@ -515,15 +507,13 @@ body.panel-resizing .panel-resize-handle::after {
   .editor-left.mob-active { display: flex; }
 
   /* Right panel: hidden by default, full-width when its tab is active */
-  .editor-right { display: none; width: 100%; border-left: none; height: auto; min-height: 0; }
-  .editor-right.mob-active { display: flex; }
+  .editor-middle { display: none; width: 100%; border-left: none; height: auto; min-height: 0; }
+  .editor-middle.mob-active { display: flex; }
 
   /* Center: always flex (visible unless another panel takes over) */
-  .editor-center { min-height: 0; }
-  .editor-center.mob-hidden { display: none; }
+  .editor-preview { min-height: 0; }
+  .editor-preview.mob-hidden { display: none; }
 
-  /* Canvas frame always full-width on mobile — no device frame emulation */
-  .canvas-frame { width: 100% !important; }
   .canvas-wrap { padding: 0; }
   .canvas-frame { border-radius: 0; box-shadow: none; }
   .panel-restore-btn { display: none !important; }
@@ -531,13 +521,9 @@ body.panel-resizing .panel-resize-handle::after {
 
   /* Block lib buttons slightly bigger tap targets */
   .block-btn { padding: 10px 12px; }
-
-  /* Props panel gets more room */
-  .props-panel { padding: 12px; }
 }
 
 @media (max-width: 400px) {
-  .projects-grid { grid-template-columns: 1fr; }
 }
 
 /* ===== IMAGE LIBRARY ===== */
@@ -553,8 +539,17 @@ body.panel-resizing .panel-resize-handle::after {
 .img-lib-stats { color: var(--green); font-weight: 600; }
 
 /* ===== PROPS TABS ===== */
-.props-tabs { display: flex; border-bottom: 1px solid var(--border); margin: -12px -12px 12px; }
-.props-tab-btn { padding: 9px 14px; font-size: 12px; font-weight: 500; cursor: pointer; color: var(--text2); background: transparent; border: none; border-bottom: 2px solid transparent; transition: all .15s; }
+/* Align both rows of tab highlights with the property fields. */
+.props-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+  margin: 0 0 var(--props-inset);
+}
+.props-tabs:first-child { margin-top: calc(-1 * var(--props-inset)); }
+.file-properties + .props-tabs { margin-top: 16px; }
+.props-tab-btn { padding: 6px var(--tab-padding); font-size: 12px; font-weight: 500; cursor: pointer; color: var(--text2); background: transparent; border: none; border-bottom: 2px solid transparent; transition: all .15s; }
 .props-tab-btn.active { color: var(--text); border-bottom-color: var(--accent); }
 .help-docs { display: grid; gap: 14px; }
 .help-card { background: var(--bg3); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
@@ -563,56 +558,6 @@ body.panel-resizing .panel-resize-handle::after {
 .help-card ul, .help-card ol { color: var(--text2); line-height: 1.6; padding-left: 20px; }
 .help-card li { margin-bottom: 4px; }
 .help-kbd { display: inline-block; padding: 1px 6px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg2); color: var(--text); font-size: 11px; }
-.pro-banner {
-  margin: 16px auto 0;
-  width: calc(100% - 48px);
-  max-width: 1100px;
-  display: none;
-  align-items: center;
-  gap: 14px;
-  padding: 12px 14px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #4ade80, #86efac);
-  color: #06130a;
-  box-shadow: 0 10px 30px rgba(74, 222, 128, 0.18);
-}
-.pro-banner[data-visible="true"] { display: flex; }
-.pro-banner-copy { flex: 1; min-width: 0; line-height: 1.35; }
-.pro-banner-copy strong { display: block; font-size: 14px; margin-bottom: 2px; }
-.pro-banner-copy span { display: block; font-size: 12px; color: rgba(6, 19, 10, 0.76); }
-.pro-banner-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-.pro-banner .btn { background: #06130a; color: #fff; border: 0; }
-.pro-banner-link,
-.pro-banner-close {
-  background: transparent;
-  color: #06130a;
-  padding: 6px;
-  font-weight: 700;
-}
-.pro-banner-link { text-decoration: underline; text-underline-offset: 3px; }
-.pro-banner-close { width: 28px; height: 28px; border-radius: 999px; font-size: 18px; line-height: 1; }
-.pro-banner-close:hover,
-.pro-banner-link:hover { background: rgba(6, 19, 10, 0.1); }
-@media (max-width: 767px) {
-  #btn-unlock-pro { display: none !important; }
-  .pro-banner {
-    width: calc(100% - 24px);
-    margin-top: 10px;
-    align-items: flex-start;
-    gap: 10px;
-  }
-  .pro-banner-actions {
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    max-width: 44%;
-  }
-  .pro-banner .btn {
-    padding: 6px 10px;
-    font-size: 12px;
-  }
-  .pro-banner-link { font-size: 12px; }
-}
-
 /* ===== TRADES MONO BUILDER SKIN ===== */
 .header,
 .settings-header,
@@ -640,7 +585,6 @@ body.panel-resizing .panel-resize-handle::after {
 .panel-title,
 .props-section-title,
 .blocks-section-label,
-.left-tab,
 .editor-title,
 .project-name,
 .library-card-title,
@@ -662,8 +606,6 @@ select,
 textarea,
 .modal,
 .toast,
-.project-card,
-.new-project-card,
 .settings-section,
 .library-stat,
 .library-card,
@@ -675,7 +617,6 @@ textarea,
 .code-tab,
 .editor-mode-tab,
 .block-btn .block-icon,
-.page-item,
 .layout-item {
   border-radius: var(--radius) !important;
 }
@@ -690,7 +631,6 @@ textarea,
 }
 
 .btn:hover:not(:disabled),
-.device-btn:hover,
 .editor-mode-tab:hover {
   transform: translate(2px, 2px) !important;
   box-shadow: 2px 2px 0 var(--shadow-color) !important;
@@ -707,8 +647,7 @@ textarea,
 .btn-ghost,
 .btn-icon,
 .editor-mode-tab,
-.code-tab,
-.device-btn {
+.code-tab {
   background: var(--paper) !important;
   color: var(--ink) !important;
   border: 1px solid var(--ink) !important;
@@ -725,9 +664,7 @@ textarea,
 .btn-ghost:hover,
 .btn-icon:hover,
 .editor-mode-tab.active,
-.code-tab.active,
-.left-tab.active,
-.device-btn.active {
+.code-tab.active {
   background: var(--gold) !important;
   color: var(--ink) !important;
   border-color: var(--ink) !important;
@@ -737,22 +674,6 @@ textarea,
   background: var(--rust) !important;
   color: var(--paper) !important;
   border-color: var(--ink) !important;
-}
-
-.left-tabs {
-  background: var(--panel) !important;
-  box-shadow: none !important;
-}
-
-.left-tab,
-.left-tab:hover {
-  box-shadow: none !important;
-  transform: none !important;
-}
-
-.left-tab:not(.active):hover {
-  background: var(--paper) !important;
-  color: var(--ink) !important;
 }
 
 .panel-collapse-btn,
@@ -822,36 +743,22 @@ textarea::placeholder {
 }
 
 .modal,
-.project-card,
 .settings-section,
 .library-stat,
 .library-card,
 .help-card,
 .toast,
-.mob-overflow-menu,
-.pro-banner {
+.mob-overflow-menu {
   background: var(--panel) !important;
   border: var(--line) !important;
   box-shadow: var(--shadow) !important;
 }
 
-.project-actions {
-  flex-wrap: wrap !important;
-}
-
-.project-actions .btn {
-  flex: 1 1 76px;
-  min-width: 0;
-  white-space: nowrap;
-}
-
-.project-card:hover,
 .library-card:hover {
   transform: translate(2px, 2px) !important;
   box-shadow: 4px 4px 0 var(--shadow-color) !important;
 }
 
-.project-card,
 .library-card {
   transition: var(--card-motion) !important;
 }
@@ -862,33 +769,9 @@ textarea::placeholder {
   box-shadow: var(--shadow) !important;
 }
 
-.new-project-card {
-  background:
-    repeating-linear-gradient(-12deg, transparent 0 13px, rgba(16,16,13,.08) 13px 15px),
-    var(--panel) !important;
-  border: 4px dashed var(--ink) !important;
-  box-shadow: none !important;
-  color: var(--ink) !important;
-  font-weight: 900;
-  text-transform: uppercase;
-  opacity: 0.82;
-  transition: opacity .2s ease, background-color .18s ease, border-color .18s ease !important;
-}
-
-.new-project-card:hover {
-  background:
-    repeating-linear-gradient(-12deg, transparent 0 13px, rgba(16,16,13,.08) 13px 15px),
-    var(--panel) !important;
-  color: var(--ink) !important;
-  transform: none !important;
-  box-shadow: none !important;
-  opacity: 1;
-}
-
-.project-thumb,
 .editor-left,
-.editor-right,
-.editor-center,
+.editor-middle,
+.editor-preview,
 .editor-toolbar,
 .code-area,
 .code-textarea {
@@ -896,11 +779,7 @@ textarea::placeholder {
 }
 
 .canvas-wrap {
-  background:
-    linear-gradient(rgba(16, 16, 13, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(16, 16, 13, 0.045) 1px, transparent 1px),
-    var(--panel-strong) !important;
-  background-size: 24px 24px;
+  background: #fff;
   box-shadow: none !important;
 }
 
@@ -908,13 +787,13 @@ textarea::placeholder {
   border-right: var(--line) !important;
 }
 
-.editor-right {
+.editor-middle {
   border-left: var(--line) !important;
 }
 
 @media (min-width: 768px) {
   .editor-layout.panel-left-collapsed .editor-left,
-  .editor-layout.panel-right-collapsed .editor-right {
+  .editor-layout.panel-right-collapsed .editor-middle {
     display: none !important;
   }
 
@@ -924,10 +803,8 @@ textarea::placeholder {
   }
 }
 
-.left-tabs,
 .props-tabs,
 .panel-title,
-.project-actions,
 .code-tabs,
 .editor-toolbar,
 .mobile-bottom-nav,
@@ -938,7 +815,6 @@ textarea::placeholder {
 
 .block-btn,
 .layout-item,
-.page-item,
 .mob-overflow-item {
   color: var(--ink) !important;
   font-weight: 800;
@@ -947,8 +823,6 @@ textarea::placeholder {
 .block-btn:hover,
 .layout-item:hover,
 .layout-item.selected,
-.page-item:hover,
-.page-item.active,
 .mob-overflow-item:hover {
   background: var(--paper) !important;
 }
@@ -979,15 +853,13 @@ select:hover {
 .block-btn .block-icon,
 .layout-item-icon,
 .mob-tab-icon,
-.new-project-icon,
 .save-status[data-state="saved"],
 .img-lib-stats {
   color: var(--rust) !important;
 }
 
 .btn-primary span,
-.btn-green span,
-.pro-banner span {
+.btn-green span {
   color: var(--black) !important;
 }
 
@@ -1008,17 +880,6 @@ select:hover {
   color: var(--ink) !important;
   font-family: var(--builder-mono) !important;
   font-weight: 700;
-}
-
-.pro-banner {
-  background: var(--green) !important;
-  color: var(--black) !important;
-}
-
-.pro-banner .btn {
-  background: var(--ink) !important;
-  color: var(--paper) !important;
-  border-color: var(--ink) !important;
 }
 
 .status-badge,
@@ -1058,13 +919,418 @@ select:hover {
 .search-preview { padding:14px; }.search-preview>div { color:#5269c7;font-size:18px;margin-top:6px; }.search-preview p,.social-preview p { font-size:12px;margin:6px 0;color:var(--text2); }
 .social-preview img { width:100%;aspect-ratio:1200/630;object-fit:cover;display:block; }.social-preview>div { padding:14px; }.social-placeholder { background:var(--bg3);aspect-ratio:1200/630;display:grid;place-items:center; }
 .selection-tools { border-bottom:1px solid var(--border);padding:10px; }.selection-tools button { margin:2px; }.props-section details summary { cursor:pointer;padding:12px 0;font-weight:600; }
+/* Section code editor */
+.preset-row { display: flex; align-items: center; }
+#design-components, #design-recipes { padding:0 10px; }
+#view-editor .preset-row button { font:inherit; font-size:12px; font-weight:400; text-transform:none; padding:0; min-height:36px; border:0; }
+#view-editor .preset-row .block-btn { flex:1; min-width:0; overflow-wrap:anywhere; }
+#view-editor .preset-row .preset-edit { padding-left:10px; }
+.preset-row[hidden] { display:none; }
+@media(max-width:767px) { #view-editor .preset-row button { min-height:44px; } }
+.preset-row .preset-edit, .edit-section-code, #section-code button { background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: .16em; min-height: 36px; }
+.preset-row .preset-edit { padding: 0 8px; font-size: 12px; }
+.section-source-link { padding: 8px 12px; line-height: 1.55; font-size: 13px; }
+.edit-section-code { font-weight: bold; }
+body:not(.developer) :is(.preset-edit,.edit-section-code) { display: none; }
+#section-code { width: min(96vw, 95rem); max-width: none; height: 92dvh; max-height: 96dvh; margin: auto; padding: clamp(1rem,2vw,2rem); background: var(--paper); color: var(--ink); border: 1px solid currentColor; line-height: 1.5; }
+#section-code[open] { display: flex; flex-direction: column; gap: .75rem; }
+#section-code::backdrop { background: rgb(0 0 0 / .52); }
+#section-code :is(button,textarea,select):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+#section-code h2 { font-size: clamp(1.15rem,2vw,2rem); }
+.source-top, .source-tabs, .source-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem 1.1rem; }
+.source-top, .source-actions { justify-content: space-between; }
+.source-workspace { flex: 1; display: grid; grid-template-columns: 1fr 1fr; min-height: 16rem; gap: 1.5rem; }
+.source-pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; gap: .55rem; }
+.source-tabs button:last-child { margin-left: auto; }
+#section-code [data-apply] { font-weight: 700; font-size: 1.15rem; }
+#section-code [role=status]:empty { display: none; }
+#section-source .code-surface, #section-code iframe { flex: 1; min-height: 8rem; width: 100%; border: 1px solid var(--border); background: white; }
+#section-source { display:contents; font-size:14px; }
+#section-source .cm-content { padding:.85rem .6rem; }
+#section-code select { font: inherit; background: inherit; color: inherit; padding: .4em; }
+@media(max-width: 767px) {
+  #section-code { width: 100%; height: 100dvh; max-height: 100dvh; }
+  .source-workspace { display: flex; flex-direction: column; min-height: auto; gap: .5rem; }
+  #section-source .code-surface { flex:none; height:32dvh; }
+  #section-code iframe { flex: none; height: 24dvh; }
+  #section-code .source-actions { position: sticky; bottom: -1rem; padding-block: .5rem; background: var(--paper); }
+  #section-code .source-tabs button { min-height:44px; }
+  #section-source { font-size:16px; }
+  #section-code .source-pane { flex:none; }
+
+}
+/* Standalone components open in the shared design editor. */
+body:not(.component-mode) #component-view,
+.component-mode:has(#section-code[open][data-standalone]) :is(
+  .edit-history,[onclick*="openProjectRevisions("],[onclick*="openLibraryModal("],
+  #save-status) { display:none !important; }
+#view-editor:has(> dialog[open]:not(#section-code[data-standalone])) #component-view,
+#view-editor:has(> #section-code[open] ~ dialog[open]) [onclick="saveProject()"] { display:none !important; }
+#section-code[data-standalone][data-edited] #section-code-title::after { content:" *" / " unsaved changes"; }
+
+.component-mode :is(#editor-mode-tabs,[data-browser="files"],[data-editor="code"],
+  #page-url-display,#btn-deploy-desktop,#btn-deploy-mobile,[onclick*="openSiteSettings("],
+  [onclick*="openDesignHealthModal("],[onclick*="linkBlockAcrossPages("],
+  [title="Back to Page / Site settings"]) { display:none !important; }
+.component-mode .selection-tools details { display:none; }
+.component-mode .editor-title { overflow-wrap:anywhere; max-width:36ch; }
+.component-mode .selection-tools > button:first-child { display:none; }
+#components-dialog .component-actions button { font-size:inherit; }
+#components-dialog .component-row { padding-block:.5em; }
+#components-dialog p { max-width:65ch; margin-bottom:1em; }
+#components-dialog .component-row :is(h3,small) { overflow-wrap:anywhere; }
+#components-dialog .component-row h3 { margin-bottom:.2em; }
+#components-dialog .modal > h3 { margin-bottom:.6em; }
+#components-dialog .component-actions:empty { display:none; }
+#components-dialog .modal-actions [role=status] { font-size:1rem; }
+#components-dialog .component-actions button { padding-inline:.15em; }
+#components-dialog .component-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.5em 1.3em; margin-bottom:1.5em; }
+#components-dialog .component-actions button { min-height:44px; }
+#components-dialog .component-row { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; column-gap:2em; }
+#components-dialog .component-row h3 { font-size:1.15em; }
+#components-dialog .component-row small { display:block; margin-bottom:.75em; }
+#components-dialog .modal-actions { flex-wrap:wrap; }
+#components-dialog [hidden] { display:none !important; }
+#components-dialog [role=alert] { font-weight:bold; }
+/* File workspace */
+/* Shared visual and code workspace */
+#mode-code, .file-pane, #source-visual:not([hidden]), #full-site-preview[open] {
+  flex:1; display:flex; flex-direction:column; min-width:0; min-height:0;
+}
+#browser-column { container-type:inline-size; }
+#browser-column .panel-switch {
+  display:grid; grid-template-columns:repeat(3,max-content); column-gap:4px;
+}
+#browser-column .panel-switch button { text-align:left; }
+@container (max-width:260px) {
+  #mode-visual #browser-column .panel-title-row { padding-inline:6px; gap:2px; }
+  #browser-column .panel-switch { font-size:12px; }
+}
+@container (max-width:295px) {
+  #browser-column .panel-switch { display:flex; flex-wrap:wrap; gap:2px; }
+}
+.file-pane, #source-visual, #file-dialog, #full-site-preview {
+  color:var(--ink); background:var(--paper); font:400 13px/1.55 var(--builder-mono);
+}
+#mode-visual.file-preview #source-visual, #mode-visual [hidden], #file-dialog [hidden], #mode-visual.custom-page #templates-section,
+#mode-visual:is(.custom-page,.file-preview,[data-editor=code]) :is(#canvas-iframe,.canvas-tool-toggle,#page-url-display),
+#mode-visual:not([data-editor=code]) .code-tool { display:none !important; }
+#mode-visual:is(.custom-page,.file-preview,[data-editor=code]) .canvas-frame {
+  display:flex; flex-direction:column; height:100%; min-height:0;
+}
+#mode-visual .panel-title-row { padding:6px 12px; min-height:44px; }
+.panel-switch { display:flex; gap:12px; }
+.panel-switch button {
+  background:none; border:0; cursor:pointer; color:var(--ink); font:inherit; font-weight:400;
+  text-decoration:underline; text-underline-offset:.2em; min-height:32px; padding:0;
+}
+#mode-visual { --tab-padding:6px; }
+#mode-visual .panel-switch button { padding-inline:var(--tab-padding); }
+@container (max-width:230px) {
+  #mode-visual #browser-column .panel-switch button { padding-inline:3px; }
+}
+#mode-visual :is(.panel-switch,.file-pane) button[aria-pressed=true] {
+  background:var(--ink); color:var(--paper); font-weight:700; text-decoration:none;
+}
+#mode-visual .file-pane button[aria-pressed] { padding-inline:6px; }
+.panel-switch button:hover { text-decoration-thickness:2px; }
+.preview-label { color:var(--ink); font:700 13px/1.4 var(--builder-mono); }
+#site-preview .file-foot { display:flex; align-items:center; flex-wrap:wrap; gap:8px 16px; padding:8px 0 0; }
+#preview-status { flex:1 1 14em; }
+@media (min-width:768px) {
+  .editor-left, .editor-middle { overflow:visible; }
+  .editor-middle > #mode-code { overflow:hidden; }
+  .editor-layout { gap:12px; }
+  #view-editor .editor-preview .canvas-wrap { padding:8px; }
+}
+@media (max-width:767px) {
+  #mode-code #code-editor { font-size:16px; }
+  .panel-switch { gap:24px; }
+  #browser-column .panel-switch { display:flex; flex-wrap:wrap; gap:0 8px; width:100%; justify-content:space-between; }
+  .panel-switch button { min-height:40px; }
+}
+.file-pane button[disabled] { opacity:.55; cursor:default; text-decoration:none; }
+#mode-code .file-meta { gap:0 .75rem; }
+#mode-code .file-meta button { min-height:28px; }
+#file-system .file-foot { padding-block:1rem; }
+#full-site-preview { margin:auto; width:96vw; height:96dvh; max-width:none; max-height:none; padding:0; }
+#file-dialog { margin:auto; padding:1.5rem; width:min(28rem,94vw); }
+#file-dialog label, #file-dialog p, #file-dialog input { display:block; margin:.8rem 0; width:100%; }
+#file-dialog input { padding:.6em 0; font-size:16px; }
+#file-dialog [type=submit], #file-dialog [role=alert] { font-weight:bold; }
+#file-dialog::backdrop,#full-site-preview::backdrop { background: rgb(0 0 0 / .48); }
+:is(.file-pane,#full-site-preview,#source-visual) iframe { width:100%; flex:1; min-height:0; border:0; background:white; }
+:is(.file-pane,#file-dialog,#source-visual,#full-site-preview) button {
+  background:none; color:inherit; font:inherit; text-decoration:underline; text-underline-offset:.2em;
+  min-height:32px; padding:0; white-space:nowrap; cursor:pointer;
+}
+.file-pane button:is(:hover,:focus-visible), .file-pane button[aria-pressed=true] { text-decoration-thickness:2px; font-weight:bold; }
+.file-bar, .file-meta { align-items:center; gap: .6rem 1rem; flex-wrap:wrap; }
+.file-bar, .file-meta { display:flex; }
+.file-bar { min-height:3.2rem; padding:.5rem 1rem; border-bottom:1px solid var(--border); justify-content:space-between; }
+.file-bar h2, .file-meta strong { font:bold 1.05em/1.4 var(--builder-mono); margin-right:auto; overflow-wrap:anywhere; }
+.file-foot { font-size:12px; padding:.6rem 1rem 1rem; border-top:1px solid var(--border); max-height:34%; overflow:auto; }
+#preview-page { max-width:100%; font:inherit; padding:.35rem 0; margin-bottom:.45rem; }
+#file-tree { flex:1; min-height:0; overflow:auto; padding:.65rem .65rem 2rem; }
+#file-tree summary { cursor:pointer; padding:.45em; font-weight:bold; }
+#file-tree details { margin-top:.4rem; }
+#file-tree details > div { padding-left:min(1rem,6%); }
+#file-tree summary { overflow-wrap:anywhere; }
+#builder-context {
+  position:fixed; z-index:100000; margin:0; padding:5px;
+  background:var(--paper); color:var(--ink); border:1px solid currentColor;
+  width:min(252px,calc(100vw - 12px)); max-height:calc(100dvh - 12px);
+  font:13px/1.35 var(--builder-mono); overflow:auto; overscroll-behavior:contain;
+}
+#context-title {
+  font-weight:700; padding:7px 9px; white-space:nowrap; text-overflow:ellipsis; overflow:hidden;
+}
+#builder-context button {
+  display:flex; align-items:center; justify-content:space-between; width:100%; min-height:32px;
+  background:none; color:inherit; border:0; padding:5px 9px; text-align:left; cursor:pointer;
+  font:inherit; gap:1em; overflow-wrap:anywhere;
+}
+#builder-context button.start-group { margin-top:8px; }
+#builder-context button[data-more]::after { content:'›' / ''; font-weight:bold; }
+#builder-context button:focus { background:var(--ink); color:var(--paper); }
+#builder-context button:focus-visible { outline-offset:-3px !important; }
+@media (pointer:coarse) { #builder-context button { min-height:44px; } }
+#hamburger-settings > label { display:flex; align-items:center; gap:.6em; margin-bottom:1em; cursor:pointer; }
+#file-tree .folder-actions { display:flex; gap:0 .8em; flex-wrap:wrap; padding-left:.5em; }
+#file-tree .folder-actions button { width:auto; font-size:12px; padding:0; text-decoration:underline; }
+#file-system .file-bar { justify-content:flex-start; gap:0 1em; }
+#file-tree button { display:block; text-align:left; padding:.4em .5em; width:100%; white-space:normal; overflow-wrap:anywhere; text-decoration:none; }
+#file-tree button[title] { white-space:normal; overflow-wrap:anywhere; }
+.file-properties { overflow-wrap:anywhere; line-height:1.5; }
+.file-properties .file-bar { margin-bottom:14px; padding:0; justify-content:flex-start; border:0; }
+.file-properties .file-bar button:disabled { opacity:.5; }
+.file-field:has(input[type=checkbox]) { display:flex; align-items:center; gap:12px; margin-top:14px; }
+.file-properties .file-field:has(input[type=checkbox]) label { margin:0; }
+.file-properties .file-bar h2 { flex-basis:100%; }
+.file-properties :is(label,summary) { display:block; margin:14px 0 5px; }
+.file-properties summary { display:list-item; cursor:pointer; font-weight:bold; }
+.file-properties .input { display:block; width:100%; }
+.file-properties .file-field + button { margin-top:8px; }
+.file-properties p { margin-block:10px; }
+.file-properties img { max-width:100%; }
+.file-properties [role=alert] { font-weight:bold; }
+.file-properties .file-value { display:flex; align-items:center; gap:8px; }
+.file-properties .file-value input[type=color] { width:42px; flex:none; }
+#file-tree button:hover { text-decoration:underline; }
+#file-tree button[aria-current=true] { background:var(--ink); color:var(--paper); }
+#file-tree button[aria-current=true]::before { content:"> " / ""; }
+#file-asset { flex:1; min-height:0; overflow:auto; padding:1em; }
+#file-asset img { display:block; margin:1em auto; max-width:100%; max-height:70%; object-fit:contain; }
+#code-scope { display:flex; flex-wrap:wrap; gap:0 1em; padding:0 1rem .4rem; font-size:13px; }
+#code-scope button { white-space:normal; overflow-wrap:anywhere; }
+#source-input { flex:1; display:flex; min-height:0; }
+#code-editor { flex:1; min-width:0; overflow:hidden; font-size:14px; }
+/* Inherit the page background. Keep syntax independent of the user's
+   text color, with at least 4.5:1 contrast on each available background. */
+.code-surface {
+  --ink:#000; --border:color-mix(in srgb,var(--ink) 65%,var(--paper));
+  --syntax-html:#c00; --syntax-css:#00f; --syntax-js:#007500;
+  color:var(--ink); background:var(--paper);
+}
+[data-fw-paper="green"] .code-surface {
+  --syntax-html:#900; --syntax-js:#005800;
+}
+[data-fw-paper="red"] .code-surface {
+  --syntax-html:#330000; --syntax-css:#000057; --syntax-js:#001900;
+}
+[data-fw-paper="blue"] .code-surface {
+  --ink:#fff; --syntax-html:#ffabab; --syntax-css:#bbceff; --syntax-js:#64ff64;
+}
+[data-fw-paper="black"] .code-surface {
+  --ink:#fff; --syntax-html:#ff5959; --syntax-css:#749eff; --syntax-js:#47f647;
+}
+#props-panel .code-surface {
+  height:10em; min-height:6em; margin-top:4px; font-size:13px;
+  resize:vertical; overflow:hidden; border:1px solid var(--border); border-radius:3px;
+}
+#props-panel .css-declarations { height:6.5em; }
+#props-panel .cm-content { padding:.4em; }
+#props-panel .cm-content[aria-placeholder]:has(> .cm-line:only-child > br:only-child)::before {
+  content:attr(aria-placeholder); position:absolute; color:var(--ink); font-style:italic; pointer-events:none;
+}
+@media (max-width:767px) { #props-panel .code-surface { font-size:16px; } }
+.code-surface .syntax-html { color:var(--syntax-html); }
+.code-surface .syntax-css { color:var(--syntax-css); }
+.code-surface .syntax-js { color:var(--syntax-js); }
+.code-surface .syntax-comment, .code-surface .syntax-text { color:var(--ink); }
+.code-surface .syntax-comment { font-style:italic; }
+.code-surface .cm-editor { height:100%; color:var(--ink); background:var(--paper); }
+.code-surface .cm-scroller { font:400 1em/1.62 var(--builder-mono); }
+.code-surface .cm-content { caret-color:var(--ink); }
+.code-surface .cm-cursor { border-color:var(--ink); }
+.code-surface .cm-gutters, .code-surface .cm-panels, .code-surface .cm-tooltip { color:var(--ink); background:var(--paper); border-color:var(--border); }
+.code-surface .cm-activeLineGutter { background:var(--paper); font-weight:bold; }
+.code-surface .cm-activeLine { background:transparent; }
+/* CodeMirror forces native highlights transparent. Invert both colors together
+   and leave the line clear for its separate selection layer when unfocused. */
+.code-surface .cm-content::selection, .code-surface .cm-content ::selection {
+  background-color:var(--ink) !important;
+  color:var(--paper) !important;
+}
+/* Preserve syntax contrast when CodeMirror marks a range behind the text. */
+.code-surface .cm-selectionBackground,
+.code-surface .cm-editor :is(.cm-matchingBracket,.cm-searchMatch,.cm-selectionMatch) {
+  background:transparent !important; outline:1px solid var(--ink); outline-offset:-1px;
+}
+.code-surface .cm-editor .cm-selectionMatch { outline-style:dotted; }
+.code-surface .cm-editor .cm-searchMatch-selected { outline-width:2px; }
+.code-surface .cm-foldPlaceholder { background:var(--paper); color:var(--ink); border-color:var(--border); }
+.code-surface .cm-tooltip [aria-selected=true] { color:var(--paper); background:var(--ink); }
+.code-surface .cm-focused { outline-offset:-2px; }
+.code-surface .cm-search { padding:8px; line-height:1.8; }
+.code-surface .cm-search button { min-height:26px; }
+.code-surface .cm-search input { max-width:85%; }
+#view-editor:has(#mode-code:not(.hidden)) :is(.builder-tools button[onclick="openLibraryModal()"],button[onclick*="openLibraryModal"],button[onclick*="openImageLibrary"]) { display:none !important; }
+@media (max-width:1200px) {
+  .editor-header .save-status { display:none; }
+  .editor-header-right { gap:.25rem; }
+  .editor-header .btn { padding-inline:5px; }
+}
+@media (min-width:768px) and (max-width:1040px) {
+  .editor-header .btn, .editor-header .editor-mode-tab { font-size:11px; padding-inline:3px; }
+}
+@media (max-width:940px) {
+  #code-editor { font-size:14px; }
+  #file-tree button, #file-tree summary { min-height:42px; }
+}
+@media (max-width:767px) {
+  .editor-header { position:relative; padding-inline:8px; gap:6px; }
+  .editor-header .editor-mode-tab { padding:5px; font-size:11px; }
+  .editor-header .btn { padding:4px; }
+  .editor-header-left { gap:4px; }
+  .editor-header-right { gap:4px; }
+  #editor-project-name { display:none; }
+  #editor-back-btn { white-space:nowrap; font-size:11px; }
+  .mob-overflow-menu { max-height:calc(100dvh - 44px); top:44px; overflow-y:auto; }
+  .file-bar { padding-inline:.7rem; gap:.7rem; }
+  .file-properties :is(button,summary), .props-tab-btn { min-height:44px; }
+}
+
+#element-list { padding:0 10px; }
+#left-add-panel { scroll-padding-top:96px; }
+#element-position { width:100%; font:inherit; padding:.6em 0; margin:.55em 0; }
+#element-list summary,.classic-blocks summary,.section-presets summary,.element-inspector summary { cursor:pointer; font-weight:bold; padding:8px 0; }
+.classic-blocks summary, .section-presets summary { padding-inline:10px; }
+.section-presets, .components-label { flex:none; }
+.components-label { border-top:1px solid currentColor; padding:16px 0 4px; margin:16px 10px 0; font-size:11px; text-transform:uppercase; letter-spacing:.06em; }
+.insertion-tools { position:sticky; top:0; z-index:1; background:var(--bg2); padding:8px 10px 0; }
+.block-movement { padding:0 10px; }
+.element-inspector .layer-movement { display:flex; align-items:center; flex-wrap:wrap; gap:4px; margin:.4em 0; }
+.element-inspector .layer-movement button { font-size:19px; text-align:center; min-width:36px; min-height:36px; text-decoration:none; }
+.element-inspector .layer-movement button:disabled { opacity:.35; cursor:default; }
+.element-inspector .layer-movement button:enabled:hover { color:var(--paper); background:var(--ink); }
+.element-inspector .move-target { width:100%; font:inherit; color:inherit; background:transparent; padding:.5em 0; }
+@media(max-width:767px) { .element-inspector .layer-movement button { min-width:42px; min-height:42px; } }
+#source-visual #source-empty { width:100%; padding:2rem; background:#fff; color:#000; }
+#source-visual #source-empty[hidden] { display:none; }
+#element-list button, .element-inspector button, #markup-warning button {
+  color:inherit; background:none; border:none; padding:0; font:inherit; cursor:pointer;
+  text-align:left; min-height:32px; text-decoration:underline; text-underline-offset:.18em;
+}
+#element-list button { width:100%; display:flex; align-items:center; justify-content:space-between; gap:6px; font-size:12px; flex-direction:row-reverse; text-decoration:none; }
+#element-list button[hidden] { display:none; }
+#element-list button:hover, .layer-line:hover { background:var(--bg3); }
+#element-list code { font:inherit; font-size:11px; }
+#markup-warning { background:var(--paper); color:var(--ink); border:1px solid; padding:1.35rem; margin:auto; width:min(95vw,30rem); line-height:1.6; }
+#markup-warning::backdrop { background:rgb(0 0 0 / .55); }
+#markup-warning p { margin-block:1rem; }
+#markup-warning .file-bar { padding:0; border:0; }
+#markup-warning [data-continue] { font-weight:bold; }
+#layout-list { padding:6px; overflow:auto; }
+#layout-list .layer-line { display:flex; gap:0; font:400 12px/1.5 var(--builder-mono); min-height:34px; align-items:center; cursor:pointer; padding:2px 4px; border:none; }
+#layout-list .layer-line span:first-child { flex:none; width:24px; text-align:center; line-height:28px; }
+#layout-list .layer-line span:last-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#layout-list [aria-selected=true] > .layer-line { color:var(--paper) !important; background:var(--ink) !important; }
+#layout-list [role=treeitem]:focus-visible { outline:none !important; }
+#layout-list [role=treeitem]:focus-visible > .layer-line { outline:2px solid var(--ink); outline-offset:1px; }
+.element-inspector { font-size:13px; line-height:1.55; overflow-wrap:anywhere; }
+.element-inspector label { display:block; margin:10px 0; }
+.element-inspector textarea { line-height:1.5; resize:vertical; min-height:4em; }
+.element-inspector .layer-actions { display:flex; flex-wrap:wrap; gap:0 1em; margin-block:.6em; }
+.element-inspector p { margin-block:.7em; }
+.insertion-tools, #element-list, .classic-blocks, #left-add-panel > .blocks-section { flex:none; }
+@media(max-width:767px) {
+  #element-list button,#layout-list .layer-line,.element-inspector button { min-height:42px; }
+  .element-inspector input,.element-inspector textarea { font-size:16px; }
+}
 </style>
 <link rel="stylesheet" href="/build/setup.css">
+<link rel="stylesheet" href="/build/learn.css">
 </head>
 <body class="builder-light">
 
+<dialog id="section-chooser" aria-labelledby="section-title" aria-describedby="section-position">
+  <h2 id="section-title">Add a section</h2>
+  <p id="section-position"></p>
+  <div class="section-options">
+    <button type="button" data-block="section">Basic section</button>
+    <button type="button" data-block="hero">Hero</button>
+    <button type="button" data-block="columns2">Two columns</button>
+    <button type="button" data-block="columns3">Three columns</button>
+    <button type="button" data-recipe="bento">Bento Grid</button>
+    <button type="button" data-recipe="offer">Offer</button>
+    <button type="button" data-recipe="proof">Testimonials</button>
+    <button type="button" data-recipe="process">Process</button>
+    <button type="button" data-recipe="contact">Contact</button>
+    <button type="button" data-block="cta">Call to action</button>
+    <button type="button" data-block="footer">Footer</button>
+  </div>
+  <div class="modal-actions"><button type="button" data-cancel>Cancel</button></div>
+</dialog>
+
+<dialog id="markup-warning" aria-labelledby="markup-title" aria-describedby="markup-message">
+  <h2 id="markup-title">Switch to custom HTML?</h2>
+  <p id="markup-message"></p>
+  <div class="file-bar modal-actions"><button type="button" data-cancel autofocus>Cancel</button><button type="button" data-continue>Use custom HTML</button></div>
+</dialog>
+<dialog id="section-code" aria-labelledby="section-code-title" aria-describedby="section-code-scope">
+  <div class="source-top">
+    <h2 id="section-code-title"></h2>
+    <button type="button" data-jump-preview>See preview</button>
+  </div>
+  <p id="section-code-scope"></p>
+  <label id="preset-part" hidden>Part <select></select></label>
+  <div class="source-workspace">
+    <div class="source-pane">
+      <div class="source-tabs" role="group" aria-label="Section editor">
+        <button type="button" data-lang="html">HTML</button>
+        <button type="button" data-lang="css">CSS</button>
+        <button type="button" data-lang="js">JavaScript</button>
+        <button type="button" data-lang="properties">Properties</button>
+        <button type="button" data-split aria-controls="section-panes">Show all</button>
+        <button type="button" data-extract>Move styles to CSS</button>
+      </div>
+      <p id="source-hint"></p>
+      <small class="split-help" id="split-help">Shift-click to combine tabs. Choose one to work on it alone.</small>
+      <div id="section-panes">
+        <div id="section-source"></div>
+        <div class="draft-pane" id="properties-pane" hidden>
+          <strong>Properties</strong>
+          <div id="section-properties"></div>
+        </div>
+      </div>
+    </div>
+    <div class="source-pane">
+      <div class="source-tabs"><strong>Preview</strong><button type="button" data-jump-edit>Back to edit</button><button type="button" data-run>Run JavaScript</button></div>
+      <div id="section-width" class="width-tools"></div>
+      <div class="width-stage"><iframe title="Section preview" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe></div>
+    </div>
+  </div>
+  <p role="status"></p>
+  <div class="source-actions modal-actions">
+    <button type="button" data-cancel>Cancel</button>
+    <button type="button" data-reset>Reset code</button>
+    <button type="button" data-apply></button>
+  </div>
+</dialog>
+
 <!-- TOAST CONTAINER -->
-<div id="toasts"></div>
+<div id="toasts" role="status"></div>
 
 <!-- ==================== DASHBOARD ==================== -->
 <div id="view-dashboard" class="active">
@@ -1080,22 +1346,11 @@ select:hover {
     </a>
       <div style="display: flex; gap: 8px; align-items: center; margin-left: auto;">
         <button class="btn btn-ghost btn-sm" id="btn-settings" onclick="showSettings()" style="display: none;">⚙ Settings</button>
-        <button class="btn btn-primary" id="btn-unlock-pro" onclick="showProTokenModal()" style="display: none;"><span style="color:var(--green);">◇</span> Unlock Pro</button>
+        <button class="btn btn-primary" id="btn-unlock-pro" onclick="showProTokenModal()" style="display: none;">Unlock Pro</button>
       </div>
     </div>
   </header>
 
-  <div class="pro-banner" id="pro-banner" data-visible="false">
-    <div class="pro-banner-copy">
-      <strong>Build faster with Pro</strong>
-      <span>Unlock direct deploys, custom libraries, reusable templates, and Pro-only workflow tools.</span>
-    </div>
-    <div class="pro-banner-actions">
-      <button class="btn btn-sm" onclick="showProTokenModal()">Unlock Pro</button>
-      <button class="pro-banner-link" type="button" onclick="showWhyGoProModal()">Why Go Pro?</button>
-      <button class="pro-banner-close" type="button" onclick="dismissProBanner()" aria-label="Hide Pro banner">×</button>
-    </div>
-  </div>
   <script>
     (() => {
       const logoMark = document.querySelector('#view-dashboard .logo-mark');
@@ -1129,13 +1384,22 @@ select:hover {
     })();
   </script>
   <div class="dash-body">
-    <div class="projects-grid" id="projects-grid">
-      <button class="new-project-card" onclick="openNewProjectModal()">
-        <span class="new-project-icon">＋</span>
-        <span>Create New Website</span>
-      </button>
-    </div>
+    <h1 id="projects-title">your websites.</h1>
+    <ul class="project-list" id="project-list" role="list" aria-labelledby="projects-title"></ul>
+    <p id="projects-empty" hidden>No websites saved in this browser yet.</p>
     <input type="file" id="existing-site-upload" accept=".zip,application/zip" style="display:none" onchange="uploadExistingSite(this)">
+  </div>
+  <div class="dashboard-preferences" role="group" aria-label="Builder preferences">
+    <label title="Show code controls for layouts, components, presets and individual sections">
+      <input type="checkbox" data-developer-mode> Developer mode
+    </label>
+    <label><input type="checkbox" id="letter-shortcuts" checked> Letter shortcuts</label>
+  </div>
+  <div class="dashboard-actions" role="group" aria-label="Website and component tools">
+    <button type="button" data-letter="C" aria-label="Create New Website" onclick="openNewProjectModal()">Create New<span class="long-label"> Website</span></button>
+    <button type="button" data-letter="B" onclick="openComponents()">Components</button>
+    <button type="button" data-letter="U" aria-label="Upload Existing Site" title="Upload an editable website ZIP exported from fun(web)" onclick="triggerExistingSiteUpload()">Upload<span class="long-label"> Existing Site</span></button>
+    <button type="button" data-letter="I" aria-label="Import from GitHub" onclick="openGithubImportModal()">Import<span class="long-label"> from GitHub</span></button>
   </div>
 </div>
 
@@ -1244,202 +1508,261 @@ select:hover {
 <div id="view-editor">
   <div class="editor-header">
     <div class="editor-header-left">
-      <button id="editor-back-btn" class="btn btn-ghost btn-sm" onclick="exitEditor()">← <span class="d-only">Dashboard</span></button>
+      <button id="editor-back-btn" aria-label="Back to dashboard" class="btn btn-ghost btn-sm" onclick="exitEditor()">← <span class="d-only">Dashboard</span></button>
       <div class="editor-title" id="editor-project-name"></div>
+      <div class="save-status d-only" id="save-status" data-state="saved">Saved</div>
     </div>
     <div class="editor-header-right">
-      <div class="save-status d-only" id="save-status" data-state="saved">Saved</div>
-      <div class="flex items-center gap-1 d-only">
-        <button id="btn-undo" class="btn btn-ghost btn-sm" onclick="undo()" title="Undo (Ctrl+Z)" disabled style="font-size:16px;padding:4px 7px;">↩</button>
-        <button id="btn-redo" class="btn btn-ghost btn-sm" onclick="redo()" title="Redo (Ctrl+Shift+Z)" disabled style="font-size:16px;padding:4px 7px;">↪</button>
+      <div class="edit-history" role="group" aria-label="Edit history">
+        <button id="btn-undo" class="btn btn-ghost btn-sm" onclick="undo()" aria-label="Undo" title="Undo" disabled>↩</button>
+        <button id="btn-redo" class="btn btn-ghost btn-sm" onclick="redo()" aria-label="Redo" title="Redo" disabled>↪</button>
       </div>
-      <div class="editor-mode-tabs d-only" id="editor-mode-tabs">
-        <button class="editor-mode-tab active" data-mode="visual" onclick="switchEditorMode('visual')">Visual</button>
-        <button class="editor-mode-tab" data-mode="code" onclick="switchEditorMode('code')">Code</button>
+      <button id="component-view" type="button" class="btn btn-secondary btn-sm" data-keep-screen onclick="toggleComponentView()">Code</button>
+      <div class="editor-mode-tabs" id="editor-mode-tabs" role="group" aria-label="Panel layouts">
+        <button class="editor-mode-tab active" title="Show Properties with Elements or the custom page’s Layers" data-letter="V" data-mode="visual" onclick="switchEditorMode('visual')">Visual</button>
+        <button class="editor-mode-tab" title="Show Files and Code" data-letter="C" data-mode="code" onclick="switchEditorMode('code')">Code</button>
       </div>
       <details class="builder-tools d-only">
         <summary class="btn btn-secondary btn-sm">Tools ▾</summary>
-        <div class="builder-tools-menu" onclick="if(event.target.closest('button'))this.parentElement.open=false">
-          <button class="btn btn-ghost btn-sm" onclick="openLibraryModal()">Section library</button>
-          <button class="btn btn-ghost btn-sm" onclick="openImageLibrary(null)">Images</button>
-          <button class="btn btn-ghost btn-sm" onclick="openDesignHealthModal()">Design health</button>
+        <div class="builder-tools-menu" onclick="if(event.target.closest('button:not(.canvas-tool-toggle)'))this.parentElement.open=false">
+          <button data-tool-screen class="btn btn-ghost btn-sm" onclick="openLibraryModal()">Section library</button>
+          <button data-tool-screen class="btn btn-ghost btn-sm" onclick="openImageLibrary(null)">Images</button>
+          <button data-tool-screen class="btn btn-ghost btn-sm" onclick="openDesignHealthModal()">Design health</button>
           <button class="btn btn-ghost btn-sm" onclick="openProjectRevisions()">Saved revisions</button>
-          <button class="btn btn-ghost btn-sm" onclick="downloadZip()">Download ZIP</button>
-          <button class="btn btn-ghost btn-sm" onclick="openHelpDocs()">Help</button>
+          <button data-keep-screen class="btn btn-ghost btn-sm" onclick="downloadZip()">Download ZIP</button>
+          <button class="btn btn-ghost btn-sm" id="btn-deploy-desktop" onclick="openDeployModal()">Deploy</button>
+          <button data-tool-screen class="btn btn-ghost btn-sm" onclick="openHelpDocs()">Help</button>
+          <div class="canvas-options" role="group" aria-label="Canvas tools">
+            <button class="btn btn-ghost btn-sm canvas-tool-toggle" id="btn-toggle-block-controls" type="button" data-keep-screen onclick="toggleCanvasToolbarSetting('blockControls')" title="Show/hide move and delete toolbar" aria-pressed="true">Move Tools</button>
+            <button class="btn btn-ghost btn-sm canvas-tool-toggle" id="btn-toggle-context-toolbar" type="button" data-keep-screen onclick="toggleCanvasToolbarSetting('contextToolbar')" title="Show/hide contextual property toolbar" aria-pressed="true">Quick Props</button>
+          </div>
+          <label class="panel-order-label" for="panel-order">Panel order</label>
+          <select id="panel-order" onchange="setBuilderPanelState({order:this.value})"></select>
+          <button type="button" class="btn btn-ghost btn-sm" data-keep-screen onclick="resetBuilderPanels()">Reset panels</button>
         </div>
       </details>
-      <button class="btn btn-secondary btn-sm d-only" onclick="openSiteSettings()">Site & Sharing</button>
-      <button class="btn btn-secondary btn-sm d-only" onclick="previewProject()">Preview</button>
-      <button class="btn btn-primary btn-sm" onclick="saveProject()"><span style="color:var(--green);">▣</span> Save</button>
-      <button class="btn btn-green btn-sm d-only" id="btn-deploy-desktop" onclick="openDeployModal()">▲ Deploy</button>
+      <button data-tool-screen class="btn btn-secondary btn-sm d-only" data-letter="P" onclick="previewProject()">Preview</button>
+      <button data-keep-screen class="btn btn-primary btn-sm" onclick="saveProject()">Save</button>
       <!-- Mobile overflow trigger -->
-      <button class="btn btn-ghost btn-sm m-only builder-menu-toggle" onclick="toggleMobileOverflow(event)" style="font-size:18px;padding:4px 8px;">⋮</button>
+      <button data-keep-screen aria-label="More tools" aria-controls="mob-overflow-menu" aria-expanded="false" class="btn btn-ghost btn-sm m-only builder-menu-toggle" onclick="toggleMobileOverflow(event)" style="font-size:18px;padding:4px 8px;">⋮</button>
     </div>
   </div>
 
   <!-- Mobile overflow menu (hidden by default) -->
   <div id="mob-overflow-menu" class="mob-overflow-menu hidden">
-    <button class="mob-overflow-item" onclick="closeMobileOverflow();undo()" id="mob-btn-undo">↩ &nbsp;Undo</button>
-    <button class="mob-overflow-item" onclick="closeMobileOverflow();redo()" id="mob-btn-redo">↪ &nbsp;Redo</button>
-    <button class="mob-overflow-item divider" onclick="closeMobileOverflow();openImageLibrary(null)"><span style="color:var(--green);">▧</span> &nbsp;Images</button>
-    <button class="mob-overflow-item" onclick="closeMobileOverflow();openLibraryModal()">▦ &nbsp;Custom Library</button>
-    <button class="mob-overflow-item" onclick="closeMobileOverflow();openSiteSettings()">Site & Sharing</button>
-    <button class="mob-overflow-item" onclick="closeMobileOverflow();openHelpDocs()">? &nbsp;Help / Docs</button>
-    <button class="mob-overflow-item" onclick="closeMobileOverflow();openDesignHealthModal()">◇ &nbsp;Design Health</button>
-    <button class="mob-overflow-item" onclick="closeMobileOverflow();previewProject()"><span style="color:var(--green);">◉</span> &nbsp;Preview</button>
+    <button data-tool-screen class="mob-overflow-item divider" onclick="closeMobileOverflow();openImageLibrary(null)"><span style="color:var(--green);">▧</span> &nbsp;Images</button>
+    <button data-tool-screen class="mob-overflow-item" onclick="closeMobileOverflow();openLibraryModal()">▦ &nbsp;Custom Library</button>
+    <button data-tool-screen class="mob-overflow-item" onclick="closeMobileOverflow();openHelpDocs()">? &nbsp;Help / Docs</button>
+    <button data-tool-screen class="mob-overflow-item" onclick="closeMobileOverflow();openDesignHealthModal()">◇ &nbsp;Design Health</button>
+    <button data-tool-screen class="mob-overflow-item" onclick="closeMobileOverflow();previewProject()"><span style="color:var(--green);">◉</span> &nbsp;Preview</button>
     <button class="mob-overflow-item" onclick="closeMobileOverflow();openProjectRevisions()">Saved revisions</button>
-    <button class="mob-overflow-item" onclick="closeMobileOverflow();downloadZip()">⬇ &nbsp;Download ZIP</button>
+    <button data-keep-screen class="mob-overflow-item" onclick="closeMobileOverflow();downloadZip()">⬇ &nbsp;Download ZIP</button>
     <button class="mob-overflow-item" id="btn-deploy-mobile" onclick="closeMobileOverflow();openDeployModal()">▲ &nbsp;Deploy</button>
-    <button class="mob-overflow-item divider" onclick="closeMobileOverflow();switchEditorMode('code')">＜/＞ &nbsp;Code Editor</button>
   </div>
 
-  <!-- Visual mode -->
-  <div id="mode-visual" class="editor-layout" style="flex:1;overflow:hidden;">
-    <!-- Left: blocks + pages -->
-    <div class="editor-left">
-      <div class="panel-resize-handle" data-panel="left" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Resize left panel"></div>
+  <!-- The two editing panels share one preview column. -->
+  <div id="mode-visual" class="editor-layout" data-browser="elements" data-editor="visual">
+    <button class="btn btn-secondary btn-sm panel-restore-btn" type="button" aria-expanded="false" aria-controls="browser-column" data-panel="left" onclick="toggleBuilderPanel('left', false)" title="Open browser panel" aria-label="Show Elements">Elements</button>
+    <div class="editor-left" id="browser-column">
+      <div class="panel-resize-handle" data-panel="left" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Resize left panel" aria-controls="browser-column" title="Drag or use arrow keys to resize. Double-click to reset."></div>
       <div class="panel-title panel-title-row">
-        <span>Pages</span>
+        <div role="group" aria-label="Browse website" class="panel-switch">
+          <button data-browser="files" aria-pressed="false" aria-controls="file-system">Files</button>
+          <button data-browser="layers" id="left-tab-layout" aria-pressed="false" aria-controls="left-layout-panel">Layers</button>
+          <button data-browser="elements" id="left-tab-add" aria-pressed="true" aria-controls="left-add-panel">Elements</button>
+        </div>
         <button class="btn btn-ghost btn-sm panel-collapse-btn d-only" type="button" onclick="toggleBuilderPanel('left')" title="Collapse left panel" aria-label="Collapse left panel">‹</button>
       </div>
-      <div class="pages-list" id="pages-list"></div>
-      <button class="btn btn-ghost btn-sm" style="margin:4px 8px;" onclick="addPage()">+ Add Page</button>
-      <!-- Add / Layout tabs -->
-      <div class="left-tabs">
-        <button class="left-tab active" id="left-tab-add" onclick="switchLeftTab('add')">Add</button>
-        <button class="left-tab" id="left-tab-layout" onclick="switchLeftTab('layout')">Layers</button>
-      </div>
-      <!-- Add blocks panel -->
-      <div class="left-tab-panel active" id="left-add-panel" style="overflow-y:auto;flex:1;">
-        <div class="blocks-section">
-          <div class="blocks-section-label">Section presets</div>
+      <section id="file-system" class="file-pane" hidden aria-label="File system">
+        <div class="file-bar"><button onclick="addPage()">+ Add Page</button><button id="new-file">+ New file</button><button id="new-folder">+ New folder</button></div>
+        <nav id="file-tree" aria-label="Website files"></nav>
+        <div class="file-foot">Use <strong>New folder</strong> for an empty folder or a nested path like <code>assets/photos</code>.</div>
+      </section>
+      <section class="left-tab-panel" id="left-add-panel" aria-label="Elements">
+        <div class="insertion-tools">
+            <input id="element-search" class="input" type="search" aria-label="Find elements and components" placeholder="Find an element">
+            <select id="element-position" aria-label="Insert position">
+              <option value="after">After selection</option>
+              <option value="inside">Inside selection</option>
+              <option value="before">Before selection</option>
+              <option value="page">End of page</option>
+            </select>
+        </div>
+        <div id="element-list"></div>
+        <div class="components-label">Builder tools</div>
+        <details class="classic-blocks"><summary>Layout and components</summary>
+          <div id="design-components"></div>
+        </details>
+        <details class="section-presets">
+          <summary>Section presets</summary>
           <div id="design-recipes"></div>
-          <button class="block-btn" onclick="insertSectionRecipe('offer')"><span class="block-icon">◆</span> Offer Section</button>
-          <button class="block-btn" onclick="insertSectionRecipe('proof')"><span class="block-icon">★</span> Proof Section</button>
-          <button class="block-btn" onclick="insertSectionRecipe('process')"><span class="block-icon">①</span> Process Section</button>
-          <button class="block-btn" onclick="insertSectionRecipe('contact')"><span class="block-icon">✉</span> Contact Section</button>
-        </div>
-        <div class="blocks-section">
-          <div class="blocks-section-label">Layout</div>
-          <button class="block-btn" onclick="addBlock('section')"><span class="block-icon">▭</span> Section</button>
-          <button class="block-btn" onclick="addBlock('columns2')"><span class="block-icon">⊞</span> 2 Columns</button>
-          <button class="block-btn" onclick="addBlock('columns3')"><span class="block-icon">⊟</span> 3 Columns</button>
-          <button class="block-btn" onclick="addBlock('divider')"><span class="block-icon">─</span> Divider</button>
-          <button class="block-btn" onclick="addBlock('spacer')"><span class="block-icon">↕</span> Spacer</button>
-        </div>
-        <div class="blocks-section">
-          <div class="blocks-section-label">Content</div>
-          <button class="block-btn" onclick="addBlock('nav')"><span class="block-icon">☰</span> Navbar</button>
-          <button class="block-btn" onclick="addBlock('hero')"><span class="block-icon">★</span> Hero</button>
-          <button class="block-btn" onclick="addBlock('heading')"><span class="block-icon">H</span> Heading</button>
-          <button class="block-btn" onclick="addBlock('text')"><span class="block-icon">¶</span> Text</button>
-          <button class="block-btn" onclick="addBlock('image')"><span class="block-icon">▧</span> Image</button>
-          <button class="block-btn" onclick="addBlock('button')"><span class="block-icon">□</span> Button</button>
-          <button class="block-btn" onclick="addBlock('cards')"><span class="block-icon">▦</span> Cards</button>
-          <button class="block-btn" onclick="addBlock('features')"><span class="block-icon">✦</span> Features</button>
-          <button class="block-btn" onclick="addBlock('cta')"><span class="block-icon">⚡</span> CTA</button>
-          <button class="block-btn" onclick="addBlock('footer')"><span class="block-icon">▬</span> Footer</button>
-          <button class="block-btn" onclick="addBlock('form')"><span class="block-icon">✉</span> Contact Form</button>
-          <button class="block-btn" onclick="addBlock('html')"><span class="block-icon">&lt;/&gt;</span> Custom HTML</button>
-        </div>
+        </details>
         <div id="templates-section"></div>
-      </div>
-      <!-- Layout overview panel -->
-      <div class="left-tab-panel" id="left-layout-panel" style="overflow-y:auto;flex:1;">
-        <div id="layout-list"></div>
-      </div>
+      </section>
+      <section class="left-tab-panel" id="left-layout-panel" aria-label="Layers" hidden>
+        <div id="layout-list" role="tree" aria-label="HTML elements"></div>
+      </section>
     </div>
 
-    <!-- Center: canvas -->
-    <div class="editor-center">
-      <div class="editor-toolbar">
-        <button class="device-btn active" data-device="desktop" onclick="setDevice('desktop')" title="Desktop" aria-label="Desktop preview"><span class="device-icon device-icon-desktop" aria-hidden="true"></span></button>
-        <button class="device-btn" data-device="tablet" onclick="setDevice('tablet')" title="Tablet 768px" aria-label="Tablet preview, 768px"><span class="device-icon device-icon-tablet" aria-hidden="true"></span></button>
-        <button class="device-btn" data-device="mobile" onclick="setDevice('mobile')" title="Mobile phone 390px" aria-label="Mobile preview, 390px"><span class="device-icon device-icon-mobile" aria-hidden="true"></span></button>
-        <button class="btn btn-secondary btn-sm d-only" onclick="toggleCanvasFocusMode()" title="Toggle canvas focus mode">Focus Canvas</button>
-        <button class="btn btn-secondary btn-sm d-only canvas-tool-toggle" id="btn-toggle-block-controls" type="button" onclick="toggleCanvasToolbarSetting('blockControls')" title="Show/hide move and delete toolbar" aria-pressed="true">Move Tools</button>
-        <button class="btn btn-secondary btn-sm d-only canvas-tool-toggle" id="btn-toggle-context-toolbar" type="button" onclick="toggleCanvasToolbarSetting('contextToolbar')" title="Show/hide contextual property toolbar" aria-pressed="true">Quick Props</button>
-        <span class="text-muted text-sm ml-auto" id="page-url-display"></span>
-      </div>
-      <button class="btn btn-secondary btn-sm panel-restore-btn" type="button" data-panel="left" onclick="toggleBuilderPanel('left', false)" title="Open left panel" aria-label="Open left panel">Add / Layout</button>
-      <button class="btn btn-secondary btn-sm panel-restore-btn" type="button" data-panel="right" onclick="toggleBuilderPanel('right', false)" title="Open properties panel" aria-label="Open properties panel">Properties</button>
-      <div class="canvas-wrap">
-        <div class="canvas-frame" id="canvas-frame">
-          <iframe id="canvas-iframe" sandbox="allow-scripts allow-same-origin"></iframe>
-        </div>
-      </div>
-    </div>
-
-    <!-- Right: properties -->
-    <div class="editor-right">
-      <div class="panel-resize-handle" data-panel="right" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Resize properties panel"></div>
+    <button class="btn btn-secondary btn-sm panel-restore-btn" type="button" aria-expanded="false" aria-controls="editing-column" data-panel="right" onclick="toggleBuilderPanel('right', false)" title="Open editor panel" aria-label="Show middle panel">Properties</button>
+    <div class="editor-middle" id="editing-column">
+      <div class="panel-resize-handle" data-panel="right" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Resize middle panel" aria-controls="editing-column" title="Drag or use arrow keys to resize the editor and preview. Double-click to reset."></div>
       <div class="panel-title panel-title-row">
-        <span>Properties</span>
-        <button class="btn btn-ghost btn-sm panel-collapse-btn d-only" type="button" onclick="toggleBuilderPanel('right')" title="Collapse right panel" aria-label="Collapse right panel">›</button>
+        <div role="group" aria-label="Edit website" class="panel-switch">
+          <button data-editor="visual" aria-pressed="true" aria-controls="props-panel">Properties</button>
+          <button data-editor="code" aria-pressed="false" aria-controls="mode-code">Code</button>
+        </div>
+        <label class="learn-switch" title="Explain the current element, style or file"><input type="checkbox" id="learn-toggle" aria-controls="learn-tips"> Learn</label>
+        <button class="btn btn-ghost btn-sm panel-collapse-btn d-only" type="button" onclick="toggleBuilderPanel('right')" title="Collapse middle panel" aria-label="Collapse middle panel">‹</button>
       </div>
+      <aside id="learn-tips" aria-label="Learn as I go" hidden>
+        <p><strong id="learn-term"></strong> <span id="learn-meaning" aria-live="polite"></span></p>
+        <div><button id="learn-action" type="button"></button><button id="learn-play" type="button">Playground</button></div>
+      </aside>
       <div class="props-panel" id="props-panel">
         <div class="text-muted text-sm">Click a block in the canvas to edit its properties.</div>
       </div>
-    </div>
-  </div>
-
-  <!-- Code mode -->
-  <div id="mode-code" class="hidden" style="flex:1;display:flex;flex-direction:column;overflow:hidden;">
-    <div class="flex items-center" style="background:var(--bg2);border-bottom:1px solid var(--border);padding:0 12px;">
-      <div class="code-tabs" id="code-tabs">
-        <div class="code-tab active" data-file="html" onclick="switchCodeTab('html')">index.html</div>
-        <div class="code-tab" data-file="css" onclick="switchCodeTab('css')">style.css</div>
-        <div class="code-tab" data-file="js" onclick="switchCodeTab('js')">script.js</div>
+      <div id="mode-code" class="hidden">
+        <section id="current-file" class="file-pane" aria-label="Current file">
+          <div class="file-bar">
+            <h2 id="file-path"></h2>
+            <button id="rename-file">Rename</button>
+            <button id="delete-file">Delete</button>
+          </div>
+          <div id="code-scope" role="group" aria-label="Code view">
+            <button id="scope-page" data-scope="page">Page code</button>
+            <button id="scope-element" data-scope="element" hidden>Element</button>
+            <button id="scope-section" data-scope="section" hidden>Section</button>
+            <button id="scope-design" data-scope="design" hidden>Preset copy</button>
+            <button id="code-original" class="edit-section-code" hidden>Edit original</button>
+          </div>
+          <div id="source-input">
+            <div id="code-editor" class="code-surface"></div>
+          </div>
+          <div id="file-asset" hidden><img alt="Selected file"><label>Replace image <input type="file" accept="image/*"></label></div>
+          <div class="file-foot">
+            <div class="file-meta"><strong id="code-language"></strong><span id="code-position"></span>
+              <button id="code-find" title="Find and replace (Ctrl or Command + F)">Find</button><button id="wrap-code" aria-pressed="true">Wrap</button><button id="link-page-file" type="button" hidden>Link to page</button><button id="reset-file">Restore</button>
+            </div>
+            <p id="code-lesson"></p>
+          </div>
+        </section>
       </div>
-      <div id="html-tab-note" class="text-muted text-sm ml-auto" style="font-style:italic;padding:0 8px;">Read-only preview. Library images are shown as images/ files.</div>
-      <button id="btn-apply-code" class="btn btn-primary btn-sm" style="margin:6px 0;display:none;" onclick="applyCode()">▶ Apply</button>
     </div>
-    <div class="code-area">
-      <textarea class="code-textarea" id="code-editor" spellcheck="false"></textarea>
+
+    <div class="editor-preview" role="region" aria-label="Website preview">
+      <div class="editor-toolbar">
+        <strong class="d-only preview-label">Preview</strong>
+        <div id="canvas-width" class="width-tools"></div>
+        <button class="btn btn-secondary btn-sm d-only" data-letter="F" onclick="toggleCanvasFocusMode()" title="Toggle canvas focus mode">Focus Canvas</button>
+        <button type="button" class="btn btn-secondary btn-sm canvas-tool-toggle" data-letter="I" id="show-section-slots" onclick="toggleSectionSlots()" aria-pressed="false">Insert section</button>
+        <button class="btn btn-sm code-tool" id="preview-text" aria-pressed="false">Edit text</button>
+        <button class="btn btn-sm code-tool" id="preview-run" title="Run scripts in an isolated preview">Run JS</button>
+        <span class="text-muted text-sm ml-auto" id="page-url-display"></span>
+      </div>
+      <div class="canvas-wrap">
+        <div class="canvas-frame" id="canvas-frame">
+          <iframe title="Website canvas" id="canvas-iframe" sandbox="allow-scripts allow-same-origin"></iframe>
+          <section id="source-visual" hidden>
+            <div class="file-bar">Select an element here or in Layers. <button onclick="setWorkspacePanels(workspace.dataset.browser,'code',{path:selectedPagePath()})">Edit in Code</button></div>
+            <button id="source-empty" type="button" hidden onclick="openSectionChooser(0,this)">+ add your first section</button>
+            <iframe title="Custom HTML page" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
+          </section>
+          <section id="site-preview" class="file-pane" hidden aria-label="Site preview">
+            <iframe title="Site preview" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
+            <div class="file-foot"><select id="preview-page" aria-label="Preview page"></select><p id="preview-status" role="status"></p></div>
+          </section>
+        </div>
+      </div>
     </div>
   </div>
+  <dialog id="leave-draft" aria-labelledby="leave-draft-title" aria-describedby="leave-draft-message">
+    <h2 class="modal-title" id="leave-draft-title">Discard changes?</h2>
+    <p id="leave-draft-message">You have unapplied edits in this tool. Leaving will discard them.</p>
+    <div class="modal-actions">
+      <button type="button" autofocus onclick="this.closest('dialog').close()">Keep editing</button>
+      <button type="button" data-discard>Discard and continue</button>
+    </div>
+  </dialog>
+  <dialog id="full-site-preview" aria-label="Website preview">
+    <div class="file-bar"><strong>Site preview</strong><button onclick="this.closest('dialog').close()">Close</button></div>
+    <div id="full-width" class="width-tools"></div>
+    <div class="width-stage"><iframe title="Full website preview" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe></div>
+  </dialog>
+  <dialog id="file-dialog" aria-labelledby="file-dialog-title">
+    <form>
+      <h2 id="file-dialog-title"></h2>
+      <p id="file-message"></p>
+      <label><span id="path-label">File path</span><input name="path" required autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <p role="alert"></p>
+      <div class="file-bar modal-actions"><button type="button">Cancel</button><button type="submit"></button></div>
+    </form>
+  </dialog>
 
   <!-- Mobile bottom navigation -->
   <nav class="mobile-bottom-nav" id="mobile-bottom-nav">
-    <button class="mob-tab active" data-mob="canvas" onclick="switchMobileTab('canvas')">
-      <span class="mob-tab-icon">▧</span><span>Canvas</span>
-    </button>
-    <button class="mob-tab" data-mob="add" onclick="switchMobileTab('add')">
-      <span class="mob-tab-icon">＋</span><span>Add</span>
-    </button>
-    <button class="mob-tab" data-mob="props" onclick="switchMobileTab('props')">
-      <span class="mob-tab-icon">⚙</span><span>Props</span>
-    </button>
+    <button class="mob-tab" data-mob="add" data-pane="files" onclick="switchMobileTab('add')">Elements</button>
+    <button class="mob-tab" data-mob="props" data-pane="editor" onclick="switchMobileTab('props')">Properties</button>
+    <button class="mob-tab active" data-mob="canvas" data-pane="preview" onclick="switchMobileTab('canvas')">Preview</button>
   </nav>
 </div>
 
 <!-- ==================== MODALS ==================== -->
+<dialog id="learn-lab" class="modal-overlay" aria-labelledby="lab-title">
+  <div class="modal">
+    <h2 class="modal-title" id="lab-title" tabindex="-1" autofocus>playground.</h2>
+    <p id="lab-intro">Try “Show Answer” in Preview.<span> Compare the live DOM with the original HTML.</span></p>
+    <div class="lab-columns">
+      <section aria-label="Practice code">
+        <nav aria-label="Practice language">
+          <button data-lang="html" aria-pressed="true">HTML</button>
+          <button data-lang="css" aria-pressed="false">CSS</button>
+          <button data-lang="js" aria-pressed="false">JavaScript</button>
+        </nav>
+        <p id="lab-tip"></p>
+        <div id="lab-code" class="code-surface"></div>
+        <p id="lab-status" role="status"></p>
+      </section>
+      <section aria-label="Practice result">
+        <h3>Preview</h3>
+        <iframe title="DOM question and answer" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
+        <h3>Live DOM</h3>
+        <pre id="lab-dom" tabindex="0" aria-label="Current HTML inside the body"></pre>
+      </section>
+    </div>
+    <div class="modal-actions">
+      <button id="lab-close">Close</button>
+      <button id="lab-reset">Reset example</button>
+      <button id="lab-run">Run</button>
+    </div>
+  </div>
+</dialog>
+
 <!-- New Project Modal -->
 <div id="modal-new-project" class="modal-overlay hidden">
   <div class="modal setup-modal" role="dialog" aria-modal="true" aria-labelledby="setup-title" aria-describedby="setup-description" tabindex="-1">
     <div class="setup-header">
-      <div><h2 id="setup-title">Set up your website</h2><p id="setup-description">Pick a starting point and make it yours. Everything can be changed later.</p></div>
-      <div class="setup-skip"><button type="button" class="btn btn-secondary" data-setup-create onclick="createProject({scratch:true})">Start from scratch</button><span>Skip setup. Open one empty page.</span></div>
+      <div><h2 id="setup-title">new website.</h2><p id="setup-description">Switch views or turn learning tips on and off at any time.</p></div>
       <button type="button" class="btn btn-secondary setup-close" aria-label="Close website setup" onclick="closeModal('modal-new-project')">×</button>
     </div>
     <div class="setup-body">
       <form id="website-setup-form" class="setup-fields" onsubmit="event.preventDefault();createProject()">
-        <fieldset class="setup-group"><legend>Your website</legend>
-          <div class="setup-row">
-            <div class="field"><label class="label" for="new-project-name">Website name</label><input class="input" id="new-project-name" type="text" placeholder="My new website" maxlength="100"></div>
-            <div class="field"><label class="label" for="new-project-brand-name">Brand name <span>(optional)</span></label><input class="input" id="new-project-brand-name" type="text" placeholder="Same as website name" maxlength="100"></div>
-          </div>
-          <div class="field"><label class="label" for="new-project-description">Short site description</label><textarea class="input" id="new-project-description" rows="2" placeholder="What you do and who you help" maxlength="500"></textarea></div>
-          <div class="setup-row">
-            <div class="field"><label class="label" for="new-project-author">Author / business</label><input class="input" id="new-project-author" type="text" placeholder="Your name or business" maxlength="100"></div>
-            <div class="field"><label class="label" for="new-project-logo">Logo <span>(optional)</span></label><input class="input" id="new-project-logo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif,image/avif,image/x-icon"></div>
-          </div>
-          <label class="setup-checkbox"><input type="checkbox" id="new-project-logo-favicon" checked> Use the logo as the browser tab icon</label>
-          <p id="setup-logo-status" class="setup-hint" role="status"></p>
+        <div class="field"><label class="label" for="new-project-name">Website name</label><input class="input" id="new-project-name" type="text" placeholder="Untitled Site" maxlength="100"></div>
+        <fieldset class="setup-choice"><legend>Starting view</legend>
+          <label><input type="radio" name="view" value="visual" checked>Visual</label>
+          <label><input type="radio" name="view" value="code" id="setup-code">Code</label>
         </fieldset>
-        <fieldset class="setup-group"><legend>Starting point</legend>
+        <label class="setup-checkbox"><input id="setup-learn" type="checkbox" checked> Learn as I go</label>
+        <fieldset class="setup-choice"><legend>Project type</legend>
+          <label><input type="radio" name="kind" value="plain" id="setup-plain" checked>Plain HTML</label>
+          <label><input type="radio" name="kind" value="fw">FW starter</label>
+        </fieldset>
+        <p id="setup-kind-note" class="setup-hint" aria-live="polite"></p>
+        <div id="setup-fw">
+        <fieldset class="setup-group" aria-label="FW starter options">
           <div class="field"><label class="label" for="new-project-template">Template</label><select class="input" id="new-project-template" onchange="syncNewProjectTemplateColors()"><option value="guided">Guided Starter</option><option value="blank">Empty site</option><option value="landing">Landing Page</option><option value="blog">Blog / Article</option><option value="portfolio">Portfolio</option><option value="docs">Documentation</option></select></div>
           <p id="new-project-template-note" class="setup-hint">The guided starter builds pages around your site's purpose.</p>
+          <div class="setup-skip"><button type="button" class="btn btn-secondary" data-setup-create onclick="createProject({scratch:true})">Start from scratch</button><span>Empty page with FW tools.</span></div>
           <div id="setup-guided-fields">
             <div class="setup-row">
               <div class="field"><label class="label" for="new-project-business-type">Site purpose</label><select class="input" id="new-project-business-type"><option value="local-service">Local Service</option><option value="saas">SaaS / App</option><option value="portfolio">Portfolio</option><option value="restaurant">Restaurant</option><option value="ecommerce">Product / Shop</option><option value="nonprofit">Nonprofit</option><option value="custom">Other</option></select></div>
@@ -1452,9 +1775,20 @@ select:hover {
           </div>
           <details class="setup-extras"><summary>Included Pro templates &amp; blocks</summary><p data-pro-extras-status role="status" aria-live="polite" class="setup-hint"></p><button type="button" class="btn btn-secondary btn-sm" data-pro-extras-restore hidden onclick="initProExtras(true)">Restore Pro extras</button></details>
         </fieldset>
+        <details class="setup-custom"><summary>Brand &amp; site details</summary>
+          <div class="field"><label class="label" for="new-project-brand-name">Brand name</label><input class="input" id="new-project-brand-name" type="text" placeholder="Same as website name" maxlength="100"></div>
+          <div class="field"><label class="label" for="new-project-description">Short site description</label><textarea class="input" id="new-project-description" rows="2" placeholder="What you do and who you help" maxlength="500"></textarea></div>
+          <div class="setup-row">
+            <div class="field"><label class="label" for="new-project-author">Author / business</label><input class="input" id="new-project-author" type="text" placeholder="Your name or business" maxlength="100"></div>
+            <div class="field"><label class="label" for="new-project-logo">Logo <span>(optional)</span></label><input class="input" id="new-project-logo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif,image/avif,image/x-icon"></div>
+          </div>
+          <label class="setup-checkbox"><input type="checkbox" id="new-project-logo-favicon" checked> Use the logo as the browser tab icon</label>
+          <p id="setup-logo-status" class="setup-hint" role="status"></p>
+        </details>
+        <details class="setup-custom"><summary>Colors, type &amp; homepage copy</summary>
         <fieldset class="setup-group"><legend>Colors &amp; type</legend>
           <div class="setup-colors">
-            <div><label class="label" for="new-project-accent">Accent</label><input class="input" id="new-project-accent" type="color" value="#b9482e"></div>
+            <div><label class="label" for="new-project-accent">Accent</label><input class="input" id="new-project-accent" type="color" value="#173ce6"></div>
             <div><label class="label" for="new-project-page-bg">Page</label><input class="input" id="new-project-page-bg" type="color" value="#ffffff"></div>
             <div><label class="label" for="new-project-section-bg">Sections</label><input class="input" id="new-project-section-bg" type="color" value="#f8f8f8"></div>
             <div><label class="label" for="new-project-text-dark">Text</label><input class="input" id="new-project-text-dark" type="color" value="#111111"></div>
@@ -1467,9 +1801,14 @@ select:hover {
           <div class="field"><label class="label" for="new-project-intro">Introduction <span>(optional)</span></label><textarea class="input" id="new-project-intro" rows="2" placeholder="Add a short introduction below your headline" maxlength="600"></textarea></div>
           <p class="setup-hint">Leave these empty to use the template's copy.</p>
         </fieldset>
+        </details>
+        </div>
       </form>
       <aside class="setup-preview" aria-label="Website preview">
-        <div class="setup-preview-heading"><h3>Live preview</h3><div class="setup-devices" role="group" aria-label="Preview size"><button type="button" class="btn btn-secondary" data-setup-device="desktop" aria-pressed="true" onclick="setSetupPreviewDevice('desktop')">Desktop</button><button type="button" class="btn btn-secondary" data-setup-device="phone" aria-pressed="false" onclick="setSetupPreviewDevice('phone')">Phone</button></div></div>
+        <div id="setup-plain-preview" hidden><h3>index.html</h3><pre></pre>
+          <p class="setup-hint">Add elements in Visual or type between the body tags in Code. Create stylesheets and scripts in Files and choose “Link to page”.</p>
+        </div>
+        <div class="setup-preview-heading"><h3>Live preview</h3><div id="setup-width" class="width-tools"></div></div>
         <div class="field"><label class="label" for="setup-preview-page">Preview page</label><select class="input" id="setup-preview-page" onchange="renderSetupPreviewPage()"></select></div>
         <div class="setup-preview-stage" id="setup-preview-stage"><iframe id="setup-preview-frame" title="New website layout preview" sandbox="" tabindex="-1"></iframe><p id="setup-preview-empty" hidden>An empty page, ready for your first block.</p></div>
         <p class="setup-hint">Preview updates as you type. Links are inactive.</p>
@@ -1477,92 +1816,88 @@ select:hover {
       </aside>
     </div>
     <div class="setup-footer">
-      <div><p id="setup-page-summary" role="status">Creates 4 editable pages.</p><p class="setup-hint">Saved in this browser. Export a ZIP to keep a backup.</p><p id="setup-error" role="alert" hidden></p></div>
+      <div><p id="setup-page-summary" role="status">Creates 4 editable pages.</p><p class="setup-hint">Saved in this browser. Download a ZIP for a backup.</p><p id="setup-error" role="alert" hidden></p></div>
       <div class="setup-footer-actions"><button type="button" class="btn btn-secondary" onclick="closeModal('modal-new-project')">Cancel</button><button type="submit" form="website-setup-form" class="btn btn-primary" id="setup-create-button" data-setup-create>Create website</button></div>
     </div>
   </div>
 </div>
 
 <!-- Design Health Modal -->
-<div id="modal-design-health" class="modal-overlay hidden">
+<dialog id="modal-design-health" class="modal-overlay" aria-labelledby="modal-design-health-title">
   <div class="modal" style="width:720px;max-height:90vh;">
-    <div class="modal-title">Design Health</div>
+    <h2 class="modal-title" id="modal-design-health-title">Design Health</h2>
     <div id="design-health-body" class="text-muted text-sm" style="line-height:1.6;margin-bottom:16px;">Run a check to find common issues before export or deploy.</div>
     <div class="modal-actions">
       <button class="btn btn-secondary" onclick="closeModal('modal-design-health')">Close</button>
       <button class="btn btn-primary" onclick="renderDesignHealthReport()">Run Check</button>
     </div>
   </div>
-</div>
+</dialog>
 
 <!-- Rename Modal -->
-<div id="modal-rename" class="modal-overlay hidden">
-  <div class="modal">
-    <div class="modal-title">Rename Website</div>
+<dialog id="modal-rename" class="modal" aria-labelledby="rename-title" closedby="any">
+    <h2 class="modal-title" id="rename-title">Rename Website</h2>
     <div class="field">
-      <label class="label">Name</label>
-      <input class="input" id="rename-input" type="text">
+      <label class="label" for="rename-input">Name</label>
+      <input class="input" id="rename-input" type="text" autofocus>
     </div>
     <div class="modal-actions">
-      <button class="btn btn-secondary" onclick="closeModal('modal-rename')">Cancel</button>
+      <button class="btn btn-secondary" onclick="this.closest('dialog').close()">Cancel</button>
       <button class="btn btn-primary" onclick="confirmRename()">Rename</button>
     </div>
-  </div>
-</div>
+</dialog>
 
 <!-- Delete Confirm Modal -->
-<div id="modal-delete" class="modal-overlay hidden">
-  <div class="modal">
-    <div class="modal-title">Delete Website</div>
-    <p style="color:var(--text2);margin-bottom:16px;">Are you sure you want to delete <strong id="delete-project-name"></strong>? This cannot be undone.</p>
+<dialog id="modal-delete" class="modal" aria-labelledby="delete-title" aria-describedby="delete-description" closedby="any">
+    <h2 class="modal-title" id="delete-title">Delete Website</h2>
+    <p id="delete-description" style="color:var(--text2);margin-bottom:16px;">Are you sure you want to delete <strong id="delete-project-name"></strong>? This cannot be undone.</p>
     <div class="modal-actions">
-      <button class="btn btn-secondary" onclick="closeModal('modal-delete')">Cancel</button>
+      <button autofocus class="btn btn-secondary" onclick="this.closest('dialog').close()">Cancel</button>
       <button class="btn btn-danger" onclick="confirmDelete()">Delete</button>
     </div>
-  </div>
-</div>
+</dialog>
 
 <!-- Unsaved Exit Modal -->
-<div id="modal-unsaved-exit" class="modal-overlay hidden">
+<dialog id="modal-unsaved-exit" class="modal-overlay" aria-labelledby="modal-unsaved-exit-title">
   <div class="modal">
-    <div class="modal-title">Unsaved Changes</div>
-    <p style="color:var(--text2);margin-bottom:16px;">You have unsaved changes in this website. Save before returning to the dashboard?</p>
+    <h2 class="modal-title" id="modal-unsaved-exit-title">Unsaved Changes</h2>
+    <p style="color:var(--text2);margin-bottom:16px;">Save your changes before leaving the editor?</p>
     <div style="background:var(--paper);border:var(--line);box-shadow:var(--shadow-sm);padding:12px;margin-bottom:16px;color:var(--ink);font-size:13px;line-height:1.45;">
-      <strong>Backup reminder:</strong> Your website work is saved in this browser. A backup ZIP can be downloaded any time if you want a portable copy before leaving the editor.
+      <strong>Backup reminder:</strong> Your work is saved in this browser. A backup ZIP can be downloaded any time if you want a portable copy before leaving the editor.
       <div style="margin-top:10px;">
         <button class="btn btn-secondary btn-sm" onclick="downloadZip()">⬇ Download ZIP</button>
       </div>
     </div>
-    <div class="modal-actions" style="justify-content:space-between;gap:10px;flex-wrap:wrap;">
+    <div class="modal-actions">
       <button class="btn btn-danger" onclick="continueWithoutSaving()">Continue Without Saving</button>
-      <div style="display:flex;gap:8px;">
-        <button class="btn btn-secondary" onclick="closeModal('modal-unsaved-exit')">Cancel</button>
-        <button class="btn btn-primary" onclick="saveAndExitEditor()">Save &amp; Exit</button>
-      </div>
+      <button class="btn btn-secondary" onclick="closeModal('modal-unsaved-exit')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveAndExitEditor()">Save &amp; Exit</button>
     </div>
   </div>
-</div>
+</dialog>
 
 <!-- Add Page Modal -->
-<div id="modal-add-page" class="modal-overlay hidden">
+<dialog id="components-dialog" class="modal-overlay" aria-labelledby="components-title"></dialog>
+<dialog id="modal-add-page" class="modal-overlay" aria-labelledby="modal-add-page-title">
   <div class="modal">
-    <div class="modal-title">Add Page</div>
+    <h2 class="modal-title" id="modal-add-page-title">Add Page</h2>
     <div class="field">
-      <label class="label">Page Name</label>
-      <input class="input" id="new-page-name" type="text" placeholder="About">
+      <label class="label" for="new-page-name">Page Name</label>
+      <input class="input" id="new-page-name" autofocus type="text" placeholder="About">
     </div>
     <div class="modal-actions">
       <button class="btn btn-secondary" onclick="closeModal('modal-add-page')">Cancel</button>
       <button class="btn btn-primary" onclick="confirmAddPage()">Add Page</button>
     </div>
   </div>
-</div>
+</dialog>
 
 <!-- Deploy Modal -->
-<div id="modal-deploy" class="modal-overlay hidden">
+<dialog id="modal-deploy" class="modal-overlay" aria-labelledby="modal-deploy-title">
   <div class="modal" style="width:560px">
-    <div class="modal-title"><span style="color:var(--green);">▲</span> Deploy Website</div>
+    <h2 class="modal-title" id="modal-deploy-title">Deploy Website</h2>
     <div id="deploy-body">
+      <p id="deploy-placeholders" role="status" hidden></p>
       <div style="margin-bottom:16px;">
         <div style="font-weight:600;margin-bottom:8px;">Choose Deployment Target</div>
         <div style="display:flex;gap:10px;">
@@ -1579,15 +1914,15 @@ select:hover {
       <div id="deploy-github-config" class="hidden">
         <div style="font-weight:600;margin-bottom:8px;">GitHub Configuration</div>
         <div class="field">
-          <label class="label">Repository Name</label>
+          <label class="label" for="deploy-gh-repo">Repository Name</label>
           <input class="input" id="deploy-gh-repo" type="text" placeholder="my-website (will create if doesn't exist)">
         </div>
         <div class="field">
-          <label class="label">Branch</label>
+          <label class="label" for="deploy-gh-branch">Branch</label>
           <input class="input" id="deploy-gh-branch" type="text" value="main">
         </div>
         <div class="field">
-          <label class="label">Subfolder (optional)</label>
+          <label class="label" for="deploy-gh-folder">Subfolder (optional)</label>
           <input class="input" id="deploy-gh-folder" type="text" placeholder="Leave blank for root">
         </div>
         <div class="field">
@@ -1602,7 +1937,7 @@ select:hover {
       <div id="deploy-cloudflare-config" class="hidden">
         <div style="font-weight:600;margin-bottom:8px;">Cloudflare Pages Configuration</div>
         <div class="field">
-          <label class="label">Project Name</label>
+          <label class="label" for="deploy-cf-project">Project Name</label>
           <input class="input" id="deploy-cf-project" type="text" placeholder="my-website">
         </div>
         <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:10px;margin-bottom:12px;font-size:12px;color:var(--text2);">
@@ -1618,25 +1953,25 @@ select:hover {
       <button class="btn btn-primary" id="btn-deploy-go" onclick="startDeploy()" disabled>Deploy</button>
     </div>
   </div>
-</div>
+</dialog>
 
 <!-- Block Edit Modal (for complex blocks) -->
-<div id="modal-block-edit" class="modal-overlay hidden">
+<dialog id="modal-block-edit" class="modal-overlay" aria-labelledby="block-edit-title">
   <div class="modal" style="width:600px">
-    <div class="modal-title" id="block-edit-title">Edit Block</div>
+    <h2 class="modal-title" id="block-edit-title">Edit Block</h2>
     <div id="block-edit-body"></div>
     <div class="modal-actions">
       <button class="btn btn-secondary" onclick="closeModal('modal-block-edit')">Cancel</button>
       <button class="btn btn-primary" onclick="applyBlockEdit()">Apply</button>
     </div>
   </div>
-</div>
+</dialog>
 
 <!-- Custom Library Modal -->
-<div id="modal-library" class="modal-overlay hidden">
+<dialog id="modal-library" class="modal-overlay" aria-labelledby="modal-library-title">
   <div class="modal" style="width:720px;max-height:90vh;">
     <div class="flex items-center gap-2" style="margin-bottom:8px;">
-      <div class="modal-title" style="margin:0;">Custom Library</div>
+      <h2 class="modal-title" id="modal-library-title">Custom Library</h2>
       <div class="ml-auto flex gap-2">
         <button class="btn btn-secondary btn-sm" id="btn-import-library" onclick="clickImportLibrary()">⇪ Import Pack</button>
       </div>
@@ -1672,13 +2007,13 @@ select:hover {
       <button class="btn btn-secondary" onclick="closeModal('modal-library')">Close</button>
     </div>
   </div>
-</div>
+</dialog>
 
 <!-- Image Library Modal -->
-<div id="modal-img-lib" class="modal-overlay hidden">
+<dialog id="modal-img-lib" class="modal-overlay" aria-labelledby="modal-img-lib-title">
   <div class="modal" style="width:620px;max-height:85vh;display:flex;flex-direction:column;">
     <div class="flex items-center gap-2" style="margin-bottom:14px;flex-shrink:0;">
-      <div class="modal-title" style="margin:0;"><span style="color:var(--green);">▧</span> Image Library</div>
+      <h2 class="modal-title" id="modal-img-lib-title">Image Library</h2>
       <div class="ml-auto flex gap-2">
         <button class="btn btn-secondary btn-sm" onclick="document.getElementById('img-upload-input').click()">⬆ Upload</button>
         <button class="btn btn-secondary btn-sm" onclick="openImportUrlModal()"><span style="color:var(--green);">⌁</span> Import URL</button>
@@ -1696,18 +2031,18 @@ select:hover {
       <button class="btn btn-primary" id="btn-img-lib-use" onclick="useSelectedLibraryImage()" style="display:none;">Use Selected Image</button>
     </div>
   </div>
-</div>
+</dialog>
 
 <!-- Import Image from URL Modal -->
-<div id="modal-import-url" class="modal-overlay hidden">
+<dialog id="modal-import-url" class="modal-overlay" aria-labelledby="modal-import-url-title">
   <div class="modal">
-    <div class="modal-title">Import Image from URL</div>
+    <h2 class="modal-title" id="modal-import-url-title">Import Image from URL</h2>
     <div class="field">
-      <label class="label">Image URL</label>
+      <label class="label" for="import-url-input">Image URL</label>
       <input class="input" id="import-url-input" type="url" placeholder="https://example.com/photo.jpg">
     </div>
     <div class="field">
-      <label class="label">File Name (optional)</label>
+      <label class="label" for="import-url-name">File Name (optional)</label>
       <input class="input" id="import-url-name" type="text" placeholder="photo.jpg">
     </div>
     <div id="import-url-status" style="font-size:12px;color:var(--text2);margin-bottom:8px;display:none;"></div>
@@ -1716,18 +2051,18 @@ select:hover {
       <button class="btn btn-primary" id="btn-import-url-go" onclick="importImageFromUrl()">Import</button>
     </div>
   </div>
-</div>
+</dialog>
 
 <!-- GitHub Import Modal -->
-<div id="modal-github-import" class="modal-overlay hidden">
+<dialog id="modal-github-import" class="modal-overlay" aria-labelledby="modal-github-import-title">
   <div class="modal">
-    <div class="modal-title">Import from GitHub</div>
+    <h2 class="modal-title" id="modal-github-import-title">Import from GitHub</h2>
     <div class="field">
-      <label class="label">GitHub Repository URL</label>
+      <label class="label" for="github-import-url">GitHub Repository URL</label>
       <input class="input" id="github-import-url" type="url" placeholder="https://github.com/user/repo">
     </div>
     <div class="field">
-      <label class="label">Branch (optional)</label>
+      <label class="label" for="github-import-branch">Branch (optional)</label>
       <input class="input" id="github-import-branch" type="text" placeholder="main">
     </div>
     <div class="modal-actions">
@@ -1735,12 +2070,12 @@ select:hover {
       <button class="btn btn-primary" onclick="startGithubImport()">Import</button>
     </div>
   </div>
-</div>
+</dialog>
 
 <!-- ZIP Backup Reminder Modal -->
-<div id="modal-backup-reminder" class="modal-overlay hidden">
+<dialog id="modal-backup-reminder" class="modal-overlay" aria-labelledby="modal-backup-reminder-title">
   <div class="modal">
-    <div class="modal-title">Download a ZIP Backup?</div>
+    <h2 class="modal-title" id="modal-backup-reminder-title">Download a ZIP Backup?</h2>
     <p style="color:var(--text2);margin-bottom:12px;">Your website work is saved in this browser as you save the project. A backup ZIP can be downloaded any time from the editor, giving you a portable copy you can restore if browser storage is cleared or upload into another browser later.</p>
     <div style="background:var(--paper);border:var(--line);box-shadow:var(--shadow-sm);padding:12px;margin-bottom:16px;color:var(--ink);font-size:13px;line-height:1.45;">
       Keep the ZIP intact. From the dashboard, choose <strong>Upload Existing Site</strong> to bring the project back into the builder.
@@ -1750,29 +2085,44 @@ select:hover {
       <button class="btn btn-primary" onclick="downloadZip();closeModal('modal-backup-reminder')">⬇ Download ZIP</button>
     </div>
   </div>
-</div>
+</dialog>
 
 <!-- Help / Docs Modal -->
-<div id="modal-help-docs" class="modal-overlay hidden">
+<dialog id="modal-help-docs" class="modal-overlay" aria-labelledby="modal-help-docs-title">
   <div class="modal" style="width:760px;">
-    <div class="flex items-center gap-2" style="margin-bottom:16px;">
-      <div class="modal-title" style="margin:0;">Help / Docs</div>
-      <button class="btn btn-ghost btn-sm ml-auto" onclick="closeModal('modal-help-docs')">Close</button>
-    </div>
+    <h2 class="modal-title" id="modal-help-docs-title" tabindex="-1" autofocus>Help / Docs</h2>
     <div class="help-docs">
       <div class="help-card">
         <h3>Quick Start</h3>
         <ol>
-          <li>From the home page, choose <strong>New Website</strong> and fill in the brand defaults.</li>
-          <li>Pick a starter template, then use the left <strong>Add</strong> panel to add blocks.</li>
-          <li>Click any block in the canvas to edit its settings in the right <strong>Properties</strong> panel.</li>
-          <li>Use <strong>Save</strong> often. Your projects are stored in this browser.</li>
-          <li>Use <strong>Preview</strong> to open the current page, or <strong>Download ZIP</strong> to export the full site for free.</li>
-          <li>Download a ZIP backup after meaningful edits. It can restore your builder project if browser storage is cleared or transfer the site to another browser.</li>
+          <li>Choose <strong>Create New Website</strong> on the dashboard. Choose Visual or Code, then Plain HTML for an empty document or FW starter for shared styles, components and presets.</li>
+          <li>Turn on <strong>Learn</strong> beside Code to see tips for your selection. Open <strong>Playground</strong> to experiment with HTML, CSS, JavaScript and the live DOM separately from your website.</li>
+          <li>On the left, use <strong>Files</strong> for pages, stylesheets and scripts, <strong>Layers</strong> for the page structure and <strong>Elements</strong> to add content.</li>
+          <li>Right-click a file, folder, layer or preview element for actions. With a file or layer focused, press <kbd>Shift + F10</kbd> to open the same menu. Press <kbd>Esc</kbd> to close it.</li>
+          <li>Choose <strong>Properties</strong> or <strong>Code</strong> on the right. Preview starts in the middle. Selecting a file keeps that choice. Drag either divider to resize the panels. Click a collapsed panel’s label to reopen it. On a phone, switch panels with the bottom links.</li>
+          <li>Drag the width slider or choose a CSS breakpoint to check the layout. Choose <strong>Preview</strong> to test your work. Choose <strong>Save</strong> to keep your changes in this browser.</li>
+          <li>Choose <strong>Design health</strong> in Tools. Review flagged sample text, including example testimonials, before you publish.</li>
+          <li>Use <strong>Download ZIP</strong> in Tools or <strong>Download</strong> beside the website on the dashboard to make a backup.</li>
         </ol>
         <p style="margin-top:12px;"><a href="https://functionalwebsites.com/docs/" target="_blank" rel="noopener" style="color:var(--green);text-decoration:underline;">Open full docs in a new tab</a></p>
       </div>
 
+      <div class="help-card">
+        <h3>Pages, styles and scripts</h3>
+        <p>Choose <strong>New folder</strong> to create an empty folder. Use <strong>+ File</strong> inside it to add a file later. Your ZIP keeps empty folders.</p>
+        <p>In Code, select an element in Preview or Layers. Choose <strong>Element</strong> to edit just its HTML. Choose <strong>Page code</strong> to return to the full file. With Developer mode on, <strong>Edit original</strong> opens the linked design for changes across copies.</p>
+        <p>In Files, select a page such as <code>about.html</code> and open Properties. <strong>Page name</strong> changes its label. <strong>Rename</strong> changes the filename. <strong>Page title</strong> sets the browser tab title.</p>
+        <p>Try adding <code>filter: invert(1);</code> to an element’s style in Code. Choose the element in Layers to change the filter value in Properties.</p>
+        <p>Select a CSS file to edit a style rule. Select a JavaScript file to change simple values or add a click action. Use <strong>Run JS</strong> to test trusted scripts in Preview.</p>
+        <p><a href="https://funweb.dev/docs/getting-started/#files" target="_blank" rel="noopener">Read the file editing guide in a new tab</a></p>
+      </div>
+      <div class="help-card">
+        <h3>Reusable components</h3>
+        <p>Open <strong>Components</strong> on the dashboard to design a header, section, contact form or footer. Choose <strong>Properties</strong> beside HTML, CSS and JavaScript. Set the preview width, choose <strong>Style up to</strong> and change a style to create a media rule. Choose <strong>Visual</strong> to work with Layers. Choose <strong>Save component</strong> in Code or <strong>Save</strong> in Visual. In a website, open <strong>Elements</strong>, expand <strong>Layout and components</strong> and click the name to insert a copy.</p>
+        <p>Within a website, choose <strong>Save as component</strong> in Properties. Saving an original updates linked copies across websites in this browser. With Developer mode on, choose <strong>Code</strong> beside a design to edit it and preview changes. Built-in layouts and presets update throughout the current project.</p>
+        <p>Download a separate ZIP for each original in Components. Website backups include the copies placed on their pages.</p>
+        <p><a href="https://funweb.dev/docs/components/" target="_blank" rel="noopener">Read the components guide in a new tab</a></p>
+      </div>
       <div class="help-card">
         <h3>ZIP Backups</h3>
         <ul>
@@ -1786,11 +2136,17 @@ select:hover {
       <div class="help-card">
         <h3>Builder Concepts</h3>
         <ul>
-          <li><strong>Pages</strong> are listed in the left panel. Each page exports as its own HTML file.</li>
-          <li><strong>Blocks</strong> are the editable pieces of a page: Hero, Text, Image, Cards, Footer, and more.</li>
+          <li>Double-click a plain text heading or choose <strong>Edit on canvas</strong> in Properties. Press Enter to finish or Escape to cancel.</li>
+          <li>Choose a heading to change its alignment, size and weight. For containers, open Layout and set Display to flex or grid to arrange the children.</li>
+          <li>Change the height or background in Properties and watch <strong>Inline CSS</strong> update. Edit the CSS to update the controls. Choosing a shared rule in <strong>Style source</strong> affects every matching element.</li>
+          <li>Open <strong>Files</strong> and choose an HTML file to edit that page. Use <strong>Properties</strong> for page settings, CSS rules and script values, or <strong>Code</strong> for the source.</li>
+          <li>In <strong>Elements</strong>, select a heading, paragraph or button to add it inside the selected section. Choose <strong>End of page</strong> to start a new top-level element.</li>
+          <li>Use the arrows in Properties to reorder, nest or move out one level. Use <strong>Move to…</strong> to choose a section or column.</li>
           <li><strong>Sections and Columns</strong> can hold nested blocks, so you can add, select, move, and remove content without editing raw HTML.</li>
-          <li><strong>Layout</strong> shows every block on the page, including anchor slugs when available, so you can select, move, or delete hard-to-click blocks like dividers.</li>
-          <li><strong>Advanced</strong> on a selected block includes anchors, block-level CSS/JS, and a read-only raw HTML snippet.</li>
+          <li><strong>Layers</strong> shows the HTML tree. Use arrow keys and Enter to select an element. Edit its text and attributes in Properties or choose <strong>Show in Code</strong>.</li>
+          <li>Turn on <strong>Developer mode</strong> on the dashboard for the Code links in Elements. Use <strong>Edit section code</strong> in Properties to change one copy.</li>
+          <li>Choose <strong>Visual</strong> for Elements and Properties, or <strong>Code</strong> for Files and Code. Visual opens Layers for custom HTML pages in FW starter. Switch either panel on its own. With Layers and Code open, choose an element to find its HTML. Save your changes before leaving.</li>
+          <li>In FW starter, compatible HTML edits keep the preset controls. For larger changes, keep editing in Layers or choose <strong>Restore visual</strong> to discard the custom page and return to the saved layout.</li>
         </ul>
       </div>
 
@@ -1818,13 +2174,16 @@ select:hover {
           <li><span class="help-kbd">Delete</span> removes the selected block.</li>
           <li><span class="help-kbd">Cmd/Ctrl</span> + <span class="help-kbd">↑</span> / <span class="help-kbd">↓</span> moves the selected block up or down.</li>
           <li><span class="help-kbd">Cmd/Ctrl</span> + <span class="help-kbd">←</span> / <span class="help-kbd">→</span> moves the selected column left or right.</li>
-          <li>Hold <span class="help-kbd">Cmd/Ctrl</span> and drag blocks in the canvas or Layout panel to reorder them.</li>
+          <li>Hold <span class="help-kbd">Cmd/Ctrl</span> and drag blocks in the canvas or Layers panel to reorder them.</li>
           <li><span class="help-kbd">Esc</span> closes open modals.</li>
         </ul>
       </div>
     </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('modal-help-docs')">Close</button>
+    </div>
   </div>
-</div>
+</dialog>
 
 <script src="/build/js/core.js"></script>
 <script src="/build/js/renderers.js"></script>
@@ -1843,6 +2202,21 @@ select:hover {
 <script src="/build/js/design-tools.js"></script>
 <script src="/build/js/project-storage.js"></script>
 <script src="/build/js/project-setup.js"></script>
+<script src="/build/js/section-source.js"></script>
+<script src="/build/js/section-code.js"></script>
+<script src="/build/js/site-files.js"></script>
+<script src="/build/vendor/editor-kit.min.js"></script>
+<script src="/build/js/html-source.js"></script>
+<script src="/build/js/code-editor.js"></script>
+<script src="/build/js/element-editor.js"></script>
+<script src="/build/js/html-layers.js"></script>
+<script src="/build/js/file-properties.js"></script>
+<script src="/build/js/code-workspace.js"></script>
+<script src="/build/js/components.js"></script>
+<script src="/build/js/preview-width.js"></script>
+<script src="/build/js/code-scope.js"></script>
+<script src="/build/js/context-menu.js"></script>
+<script src="/build/js/learn.js"></script>
 <script src="/build/js/app.js"></script>
 <script>
   (() => {

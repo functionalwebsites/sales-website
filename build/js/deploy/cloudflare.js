@@ -40,32 +40,10 @@ async function deployToCloudflare() {
   const s2 = addStep('Building site files');
   let files = {};
   try {
-    // Build image map for deploy
-    const imageMap = buildImageAssetMap(_projectData);
-    const libImages = _projectData.images || [];
-
-    for (const [i, page] of _projectData.pages.entries()) {
-      const html = compilePageHTML(_projectData, i, false, imageMap);
-      const filename = '/' + (page.slug || (i===0?'index':'page'+i)) + '.html';
-      files[filename] = { content: html, type: 'text/html' };
-    }
-    files['/style.css'] = { content: _projectData.globalCSS || '', type: 'text/css' };
-    files['/script.js'] = { content: _projectData.globalJS || '', type: 'text/javascript' };
-    // Images as blobs
-    for (const img of libImages) {
-      const b64 = img.dataURL.split(',')[1];
-      if (b64) {
-        const byteChars = atob(b64);
-        const byteArr = new Uint8Array(byteChars.length);
-        for (let i = 0; i < byteChars.length; i++) byteArr[i] = byteChars.charCodeAt(i);
-        const fname = imageMap[imageRef(img.id)] || imageMap[img.dataURL] || sanitizeAssetFilename(img.name);
-        files[`/images/${fname}`] = { content: new Blob([byteArr], { type: img.type }), type: img.type, binary: true };
-      }
-    }
-    deploymentSupportFiles(_projectData).forEach(file => {
+    for (const file of publicSiteFiles(_projectData).values()) {
       const content = file.binary ? new Blob([Uint8Array.from(atob(file.content), c => c.charCodeAt(0))], {type:file.type}) : file.content;
-      files['/'+file.name] = {content, type:file.type, binary:!!file.binary};
-    });
+      files['/'+file.path] = {content, type:file.type, binary:!!file.binary};
+    }
     setStepDone(s2, `${Object.keys(files).length} files`);
   } catch(e) { setStepDone(s2, e.message, false); return showDeployDone(false); }
 

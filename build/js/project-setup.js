@@ -1,10 +1,8 @@
 // The setup preview and the saved website use the same project factory.
 let setupPreviewData = null;
-let setupPreviewDevice = 'desktop';
 let setupLogoPreview = null;
 let setupLogoReadId = 0;
 let setupPreviewTimer;
-let setupResizeObserver;
 let setupFocusReturn = null;
 let setupInertElements = [];
 let setupCreating = false;
@@ -27,6 +25,7 @@ function readWebsiteSetup() {
   const value = id => document.getElementById(id).value.trim();
   const accent = value('new-project-accent');
   return {
+    plain: document.getElementById('website-setup-form').elements?.kind?.value === 'plain',
     name: value('new-project-name') || 'Untitled Site',
     brandName: value('new-project-brand-name'), author: value('new-project-author'),
     description: value('new-project-description'), template: value('new-project-template'),
@@ -38,8 +37,15 @@ function readWebsiteSetup() {
 }
 
 function buildWebsiteSetupProject(setup, scratch = false) {
-  if (scratch) return createBlankProjectData('Untitled Site');
   const name = setup.name || 'Untitled Site';
+  if (scratch) return createBlankProjectData(name);
+  if (setup.plain) {
+    const data=createBlankProjectData(name);
+    data.projectType='plain';
+    data.pages[0].codeHTML=plainDocument(name);
+    data.globalCSS=data.globalJS='';
+    return data;
+  }
   let data = createBlankProjectData(name, { brandName: setup.brandName || name, author: setup.author,
     description: setup.description, brand: setup.brand });
   const previousBrand = _brandContext, previousName = _projectNameContext;
@@ -94,36 +100,38 @@ function buildWebsiteSetupProject(setup, scratch = false) {
 
 function resetWebsiteSetup() {
   document.getElementById('website-setup-form').reset();
+  document.getElementById('setup-learn').checked=LS.get('learning')!==false;
   setupLogoPreview = null;
   setupLogoReadId++;
-  setupPreviewDevice = 'desktop';
   document.getElementById('setup-error').hidden = true;
   document.getElementById('setup-logo-status').textContent = '';
   renderNewProjectTemplateOptions();
   document.getElementById('new-project-template').value = 'guided';
   document.getElementById('setup-preview-page').replaceChildren();
-  document.querySelectorAll('[data-setup-device]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.setupDevice === 'desktop')));
 }
 
 function onWebsiteSetupOpen() {
   const overlay = document.getElementById('modal-new-project');
   setupFocusReturn = document.activeElement;
+  overlay.querySelectorAll('details').forEach(group=>group.open=false);
+  overlay.querySelectorAll('.setup-modal,.setup-body,.setup-fields').forEach(el=>el.scrollTop=0);
   setupInertElements = [...document.body.children].filter(el => el !== overlay && !['SCRIPT', 'STYLE', 'LINK'].includes(el.tagName))
     .map(el => ({ el, inert: el.inert }));
   setupInertElements.forEach(({ el }) => { el.inert = true; });
+  // Show the starter headline even in short, wide preview panes.
+  const stage=document.getElementById('setup-preview-stage');
+  const ratio=stage.clientWidth / Math.max(1,stage.clientHeight);
+  setupWidth.setWidth(ratio>1.7 ? Math.min(1920,Math.round(ratio*720)) : null);
   updateWebsiteSetupPreview();
   document.getElementById('new-project-name').focus();
-  setupResizeObserver ||= new ResizeObserver(resizeSetupPreview);
-  setupResizeObserver.observe(document.getElementById('setup-preview-stage'));
 }
 function onWebsiteSetupClose() {
   clearTimeout(setupPreviewTimer);
-  setupResizeObserver?.disconnect();
   setupLogoReadId++;
   setupInertElements.forEach(({ el, inert }) => { el.inert = inert; });
   setupInertElements = [];
   setupPreviewData = null;
-  document.getElementById('setup-preview-frame').srcdoc = '';
+  document.getElementById('setup-preview-frame').removeAttribute('srcdoc');
   if (setupFocusReturn?.isConnected) setupFocusReturn.focus();
 }
 function queueWebsiteSetupPreview() {
@@ -136,7 +144,22 @@ function updateWebsiteSetupPreview() {
   const status = document.getElementById('setup-preview-status');
   try {
     const setup = readWebsiteSetup();
+    document.getElementById('setup-fw').hidden = setup.plain;
+    const sample = document.getElementById('setup-plain-preview');
+    sample.hidden = !setup.plain;
+    document.getElementById('setup-kind-note').textContent = setup.plain
+      ? 'Start with an empty page. Add your own HTML, CSS and JavaScript.'
+      : 'Optional templates, shared colors and type, reusable components and section presets.';
     setupPreviewData = buildWebsiteSetupProject(setup);
+    if (setup.plain) {
+      // Loading a blank srcdoc while hidden can leave the next preview with no layout.
+      sample.querySelector('pre').textContent = setupPreviewData.pages[0].codeHTML;
+      document.getElementById('setup-preview-frame').removeAttribute('srcdoc');
+      document.getElementById('setup-page-summary').textContent = 'One file · index.html';
+      document.getElementById('setup-create-button').textContent = 'Create website';
+      status.textContent = '';
+      return;
+    }
     if (setupLogoPreview) {
       setupPreviewData.images.push({ ...setupLogoPreview });
       applyProjectLogoRef(setupPreviewData, imageRef(setupLogoPreview.id), setupPreviewData.brandName);
@@ -144,7 +167,13 @@ function updateWebsiteSetupPreview() {
     document.getElementById('setup-guided-fields').hidden = setup.template !== 'guided';
     document.getElementById('new-project-template-note').textContent = setup.template === 'guided'
       ? 'Pages based on your site purpose.'
-      : setup.template === 'blank' ? 'One empty page with your brand settings.' : 'Customize this template, then edit every page in the builder.';
+      : setup.template === 'blank' ? 'One empty page with your brand settings.'
+      : ({
+          landing:'Try a jump link. The opening link takes readers to the route on the same page.',
+          portfolio:'Two columns become one on small screens. Try resizing Preview.',
+          blog:'Try a different heading font and compare the reading width.',
+          docs:'Two linked pages. Follow the guide to see how HTML and CSS work together.'
+        })[setup.template] || 'Customize the template, then edit each page in the builder.';
     const hero = setupPreviewData.pages[0]?.blocks.find(block => block.type === 'hero');
     document.getElementById('setup-homepage-fields').disabled = !hero;
     document.getElementById('new-project-headline').placeholder = hero ? 'Use the starter headline' : 'This template has no hero section';
@@ -165,7 +194,7 @@ function updateWebsiteSetupPreview() {
     renderSetupPreviewPage();
   } catch (error) {
     setupPreviewData = null;
-    document.getElementById('setup-preview-frame').srcdoc = '';
+    document.getElementById('setup-preview-frame').removeAttribute('srcdoc');
     status.textContent = error.message || 'Preview could not load. Choose another template.';
   }
 }
@@ -186,25 +215,8 @@ function renderSetupPreviewPage() {
   frame.hidden = empty;
   frame.title = `${page.name} page layout preview`;
   frame.srcdoc = setupPreviewDocument(setupPreviewData, index);
-  resizeSetupPreview();
+  setupWidth.scan(frame.srcdoc);
 }
-function resizeSetupPreview() {
-  const stage = document.getElementById('setup-preview-stage');
-  const frame = document.getElementById('setup-preview-frame');
-  const width = setupPreviewDevice === 'phone' ? 390 : 1100;
-  const scale = Math.min(1, stage.clientWidth / width);
-  if (!scale) return;
-  frame.style.width = `${width}px`;
-  frame.style.height = `${stage.clientHeight / scale}px`;
-  frame.style.transform = `scale(${scale})`;
-  frame.style.left = `${Math.max(0, (stage.clientWidth - width * scale) / 2)}px`;
-}
-function setSetupPreviewDevice(device) {
-  setupPreviewDevice = device;
-  document.querySelectorAll('[data-setup-device]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.setupDevice === device)));
-  resizeSetupPreview();
-}
-
 async function loadSetupLogoPreview() {
   const id = ++setupLogoReadId;
   const file = document.getElementById('new-project-logo').files[0];
@@ -225,8 +237,15 @@ async function loadSetupLogoPreview() {
 
 function initWebsiteSetup() {
   const form = document.getElementById('website-setup-form');
-  form.addEventListener('input', queueWebsiteSetupPreview);
-  form.addEventListener('change', queueWebsiteSetupPreview);
+  form.addEventListener('input',event=>{
+    if (!['view','kind'].includes(event.target.name)) queueWebsiteSetupPreview();
+  });
+  form.addEventListener('change',event=>{
+    if (event.target.name==='kind') {
+      clearTimeout(setupPreviewTimer);
+      updateWebsiteSetupPreview();
+    }
+  });
   document.getElementById('new-project-logo').addEventListener('change', loadSetupLogoPreview);
   const overlay = document.getElementById('modal-new-project');
   overlay.addEventListener('keydown', event => {

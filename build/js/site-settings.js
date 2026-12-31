@@ -158,13 +158,21 @@ function siteDiscoveryFiles(data) {
   };
 }
 function openSiteSettings(tab = "sharing") {
+  if (STATE.currentMode === "code") {
+    return setWorkspacePanels(workspace.dataset.browser, "visual", {settings:tab});
+  }
+  if (workspace.classList.contains('panel-right-collapsed')) toggleBuilderPanel('right',false);
   clearBuilderSelection();
+  propertyPath = null;
   STATE.propsTab = tab;
   renderCanvas();
   renderLayoutList();
   renderProps();
   if (typeof switchMobileTab === "function" && window.innerWidth < 768)
     switchMobileTab("props");
+  const panel = document.getElementById('props-panel');
+  panel.scrollTop = 0;
+  panel.querySelector('.props-tab-btn.active')?.focus({preventScroll:true});
 }
 function metadataField(scope, key, label, multiline = false, placeholder = "") {
   const data =
@@ -300,13 +308,14 @@ async function openSocialCrop(scope) {
     const img = await loadSocialImage(resolveImageAsset(raw));
     let overlay = document.getElementById("social-crop-modal");
     if (!overlay) {
-      overlay = document.createElement("div");
+      overlay = document.createElement("dialog");
       overlay.id = "social-crop-modal";
       overlay.className = "modal-overlay";
       document.body.append(overlay);
     }
-    overlay.classList.remove("hidden");
-    overlay.innerHTML = `<div class="modal"><div class="modal-title">Social image crop · 1200 × 630</div><canvas width="1200" height="630" style="width:100%;border-radius:8px"></canvas><label class="label">Horizontal focal point<input type="range" min="0" max="100" value="50" data-axis="x"></label><label class="label">Vertical focal point<input type="range" min="0" max="100" value="50" data-axis="y"></label><label class="label">Zoom<input type="range" min="1" max="3" step=".05" value="1" data-axis="zoom"></label><div class="modal-actions"><button class="btn btn-secondary" data-cancel>Cancel</button><button class="btn btn-primary" data-save>Save crop</button></div></div>`;
+    overlay.innerHTML = `<div class="modal"><h2 class="modal-title" id="social-crop-modal-title">Social image crop · 1200 × 630</h2><canvas width="1200" height="630" style="width:100%;border-radius:8px"></canvas><label class="label">Horizontal focal point<input type="range" min="0" max="100" value="50" data-axis="x"></label><label class="label">Vertical focal point<input type="range" min="0" max="100" value="50" data-axis="y"></label><label class="label">Zoom<input type="range" min="1" max="3" step=".05" value="1" data-axis="zoom"></label><div class="modal-actions"><button class="btn btn-secondary" data-cancel>Cancel</button><button class="btn btn-primary" data-save>Save crop</button></div></div>`;
+    overlay.setAttribute("aria-labelledby","social-crop-modal-title");
+    openModal("social-crop-modal");
     const canvas = overlay.querySelector("canvas"),
       ctx = canvas.getContext("2d");
     const draw = () => {
@@ -326,11 +335,11 @@ async function openSocialCrop(scope) {
     overlay.querySelectorAll("input").forEach((i) => (i.oninput = draw));
     draw();
     overlay.querySelector("[data-cancel]").onclick = () =>
-      overlay.classList.add("hidden");
+      overlay.close();
     overlay.querySelector("[data-save]").onclick = () => {
       try {
         saveSocialCanvas(scope, canvas, page);
-        overlay.classList.add("hidden");
+        overlay.close();
       } catch (e) {
         toast(e.message, "error");
       }
@@ -385,11 +394,11 @@ async function generateSocialCard(scope) {
   }
   saveSocialCanvas(scope, canvas, page);
 }
-function siteMetadataIssues(data) {
+function siteMetadataIssues(data, inspections) {
   const issues = [];
   const add = (message, pageIndex = null, blockId = null, level = "warning") =>
     issues.push({ message, pageIndex, blockId, level });
-  if (!siteBaseURL(data))
+  if (data.projectType!=="plain" && !siteBaseURL(data))
     add(
       "Set a valid published site address for canonical URLs, social images, and sitemap generation.",
     );
@@ -399,7 +408,6 @@ function siteMetadataIssues(data) {
   if (!data.pages?.length) add("Site has no pages.", null, null, "error");
   const slugs = new Set();
   data.pages.forEach((page, pageIndex) => {
-    const m = effectiveMetadata(data, page);
     if (slugs.has(page.slug))
       add(
         `${page.name}: duplicate page address will overwrite another exported page.`,
@@ -408,13 +416,28 @@ function siteMetadataIssues(data) {
         "error",
       );
     slugs.add(page.slug);
-    if (!/^[a-zA-Z0-9_-]+$/.test(page.slug || ""))
+    if (!/^(?:[\w-]+\/)*[\w-]+(?:\.[\w-]+)*$/.test(page.slug || ""))
       add(
         `${page.name}: use letters, numbers, hyphens, or underscores in the page address.`,
         pageIndex,
         null,
         "error",
       );
+    if (page.codeHTML!=null) {
+      const {nodes,bodyText,title,description}=inspections?.[pageIndex] ?? inspectPageHTML(data,pageIndex);
+      if (!nodes.length && !bodyText.length) add(`${page.name}: page has no content.`,pageIndex,null,"error");
+      if (!title) add(`${page.name}: add a page title.`,pageIndex);
+      if (!description) add(`${page.name}: add a search description.`,pageIndex);
+      const headings=nodes.filter(n=>n.tag==="h1");
+      if (headings.length!==1)
+        add(`${page.name}: ${headings.length ? "multiple primary headings. Review their hierarchy" : "add a primary heading"}.`,pageIndex);
+      if (nodes.some(n=>n.tag==="img" && n.attrs.alt==null))
+        add(`${page.name}: add alt text to images or use empty alt for decorative images.`,pageIndex);
+      if (nodes.some(n=>n.tag==="a" && n.attrs.href==="#"))
+        add(`${page.name}: replace links that still point to #.`,pageIndex);
+      return;
+    }
+    const m = effectiveMetadata(data, page);
     if (!m.description)
       add(`${page.name}: add a search description.`, pageIndex);
     if (!m.rawImage)
@@ -575,9 +598,17 @@ function focusHealthIssue(index) {
   const issue = getDesignHealthIssues(_projectData)[index];
   if (!issue) return;
   closeModal("modal-design-health");
+  const page = _projectData.pages[issue.pageIndex];
+  if (page && (issue.placeholder || page.codeHTML!=null)) {
+    setWorkspacePanels("files","code",{path:pageFile(page,issue.pageIndex)});
+    if (isMobile()) switchMobileTab("props");
+    const node = htmlTree(currentFile.content,true).nodes[issue.nodeIndex];
+    if (node) selectCodeNode(node,true);
+    sourceEditor.focus();
+    return;
+  }
   if (issue.pageIndex != null) STATE.currentPageIndex = issue.pageIndex;
   clearBuilderSelection();
-  renderPagesList();
   renderCanvas();
   renderLayoutList();
   if (issue.blockId) selectBlock(issue.blockId);

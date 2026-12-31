@@ -1,0 +1,52 @@
+/* Native form controls styled like the builder's Properties panel. */
+.qr-fields {
+  --field-edge: color-mix(in srgb, var(--ink) 50%, var(--paper));
+  accent-color: var(--ink);
+}
+.qr-fields :is(.field-label, label:has(input:not([type=checkbox], [type=radio]), select, textarea), .style-row label) {
+  display: block;
+  font-weight: 700;
+}
+.qr-fields :is(input:not([type=checkbox], [type=radio], [type=range]), textarea, select) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin-top: 4px;
+  padding: .42em .55em;
+  border: 1px solid var(--field-edge);
+  border-radius: 3px;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 400;
+  line-height: 1.4;
+}
+.qr-fields :is(select, input[type=color]) { appearance: auto; cursor: pointer; }
+.qr-fields select { min-height: 2.3em; }
+.qr-fields .style-row input { margin: 0; width: 100%; }
+.qr-fields input[type=color] { height: 33px; padding: 2px; }
+.qr-fields input[type=range] { height: 32px; cursor: pointer; }
+.qr-fields textarea { resize: vertical; }
+.qr-fields ::placeholder {
+  color: color-mix(in srgb, var(--ink) 62%, var(--paper));
+  opacity: 1;
+  font: inherit;
+}
+.qr-fields :is(input, textarea, select):focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.qr-fields :is(input, textarea)[aria-invalid=true] { border-style: dashed; }
+.qr-fields :is(.controls, .download-actions, .bar) button:enabled:is(:hover, :active) {
+  background: var(--ink);
+  color: var(--paper);
+  text-decoration: none;
+}
+.qr-fields button:disabled { text-decoration: none; }
+.qr-fields .type-switch label { display: inline-flex; align-items: center; min-height: 2.25em; cursor: pointer; }
+.qr-fields .type-switch input { margin: 0 .5em 0 0; width: 1.1em; height: 1.1em; }
+.qr-fields .qr-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14ch), 1fr)); gap: 1em; }
+.qr-fields .hint { font-size: .9em; margin-top: .5em; }
+@media (max-width: 767px) {
+  .qr-fields :is(input, select, textarea) { font-size: 16px; }
+}
+@media (forced-colors: active) {
+  .qr-fields { --field-edge: ButtonText; }
+}

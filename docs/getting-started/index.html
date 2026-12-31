@@ -17,8 +17,6 @@
   <title>Getting Started — Functional Websites</title>
   <link rel="stylesheet" href="/components/hero-gear.css">
   <link rel="stylesheet" href="/styles/docs.css">
-<link rel="stylesheet" href="/styles/appearance.css">
-<script src="/components/appearance.js"></script>
 </head>
 <body>
   <div id="header-placeholder"></div>
@@ -35,73 +33,101 @@
         </div>
       </div>
       <aside class="hero-card">
-        <strong>What you'll learn</strong>
-        <ul>
-          <li>Set up a guided starter or choose a template</li>
-          <li>Preview pages on desktop and phone</li>
-          <li>Import a builder ZIP or a GitHub site</li>
-          <li>Edit pages, blocks, and site settings</li>
-          <li>Back up, export, and deploy your work</li>
-        </ul>
+        <nav aria-label="In this guide">
+          <strong>In this guide</strong>
+          <ul>
+            <li><a href="#editor">Find your way around the editor</a></li>
+            <li><a href="#pages">Add a page or change its name</a></li>
+            <li><a href="#elements">Nest and style elements</a></li>
+            <li><a href="#presets">Edit a section preset</a></li>
+            <li><a href="#files">Edit HTML, CSS and JavaScript</a></li>
+            <li><a href="#backups">Save, download and restore</a></li>
+          </ul>
+        </nav>
       </aside>
     </section>
 
     <section class="section">
       <article class="doc-card">
         <h2>Choose a Starting Point</h2>
-        <p>Select <strong>Create New Website</strong> on the dashboard to open setup. The preview updates as you change the options.</p>
+        <p>Choose <strong>Create New Website</strong> on the dashboard. Name the website and choose its starting view. <strong>Visual</strong> opens Elements and Properties. <strong>Code</strong> opens Files and Code. You can switch at any time.</p>
+        <h3>Plain HTML</h3>
+        <p>New websites default to Plain HTML. Start with just <code>index.html</code> and an empty body. Add a heading in Elements or write it in Code. Select it in Preview to edit its text and styles in Properties. The HTML stays free of generated classes and styles until you add them.</p>
+        <p>To share a style, choose <strong>New file</strong> in Files, create <code>styles.css</code> and choose <strong>Link to page</strong>. Add <code>h1 { color: blue; }</code>. Select the heading in Visual and check <strong>Style source</strong>. Editing a shared rule changes every match. Choose <strong>Inline CSS</strong> to style only this heading.</p>
+        <h3>FW starter</h3>
+        <p>Choose this option for reusable layouts, components, section presets and shared design settings. The builder stores reusable colors and sizing values in <code>css/tokens.css</code>. Choose how much content to start with.</p>
+        <p>Dashboard shortcuts appear in brackets. Press <kbd>C</kbd> to create a website, <kbd>B</kbd> for Components, <kbd>U</kbd> to upload a ZIP or <kbd>I</kbd> to import from GitHub. Turn off <strong>Letter shortcuts</strong> on the dashboard to disable them throughout the builder.</p>
         <ul>
           <li><strong>Guided Starter:</strong> Choose a site purpose and writing tone, then add a call-to-action and location or audience. It creates a set of editable pages suited to that purpose.</li>
-          <li><strong>Built-in templates:</strong> Start from a landing page, blog/article, portfolio, or documentation layout.</li>
+          <li><strong>Built-in templates:</strong> Explore a jump link in Landing Page, responsive columns in Portfolio, reading width in Blog / Article or linked pages in Documentation. Replace the sample writing with your own.</li>
           <li><strong>Custom Website Templates:</strong> Use a template installed in your Custom Library.</li>
           <li><strong>Empty site:</strong> Start with one blank page and your brand settings.</li>
         </ul>
-        <p style="margin-top: 18px;">Add a site name, optional brand name, description, author, and logo. The logo can also become the browser tab icon. Set accent, page, section, and text colors; the setup screen reports when text contrast may be hard to read.</p>
-        <p style="margin-top: 18px;">Choose a page from the preview menu and switch between desktop and phone widths. The preview is for layout; use the editor to interact with and finish the site.</p>
+        <p style="margin-top: 18px;">Open the optional settings to add a brand name, description, author and logo. The logo can also become the browser tab icon. Set accent, page, section, and text colors. Setup reports when text contrast may be hard to read.</p>
+        <p style="margin-top: 18px;">Choose a page from the preview menu and drag the slider to try different widths. Enter a pixel value for an exact size. Choose <strong>Fit</strong> to follow the panel width.</p>
+      </article>
+
+      <article class="doc-card">
+        <h2>Learn as you build</h2>
+        <p>Leave <strong>Learn as I go</strong> checked during setup or switch on <strong>Learn</strong> beside Properties and Code. Your browser remembers the setting. All the editing tools work either way.</p>
+        <p>Search Elements for “photo” to find <code>&lt;img&gt;</code> or “menu” to find <code>&lt;nav&gt;</code>. Select an element, focus a style control or place the cursor in Code to see what it does.</p>
+        <p>Open <strong>Playground</strong> and choose <strong>Show Answer</strong> in Preview. The question changes into a definition of the DOM. Compare the highlights in <strong>Live DOM</strong> with the original HTML. In JavaScript, rewrite the answer in your own words, choose <strong>Run</strong> and try the button again.</p>
+        <p>Practice edits stay separate from your website and disappear on reload.</p>
       </article>
 
       <article class="doc-card">
         <h2>Bring In Existing Work</h2>
-        <p>The dashboard has two import paths:</p>
+        <p>Choose <strong>Upload Existing Site</strong> and select an intact website ZIP from the builder to continue editing a saved project. Use <strong>Import from GitHub</strong> to bring in a static site from a repository.</p>
+        <p>For an ordinary ZIP or repository without a builder manifest, the importer puts each HTML page’s body in a text block. Review the result in Preview, especially links, images and scripts.</p>
+      </article>
+
+      <article class="doc-card" id="editor">
+        <h2>Find your way around the editor</h2>
+        <p>The default layout puts <strong>Files, Layers and Elements</strong> on the left, <strong>Preview</strong> in the middle and <strong>Properties and Code</strong> on the right. The highlighted tabs show what’s open.</p>
         <ul>
-          <li><strong>Upload Existing Site:</strong> Upload a ZIP exported from this builder to restore its editable project data. Keep the ZIP intact. A regular hosting ZIP without the builder manifest is not a project backup.</li>
-          <li><strong>Import from GitHub:</strong> Import a repository containing static HTML pages. The builder converts page content into editable text blocks; expect to review and refine the result, since this is not a pixel-perfect reconstruction of the original source.</li>
+          <li><strong>Files</strong> lists the website’s pages, stylesheets, scripts and assets. Choose a file to open it in the current editing panel.</li>
+          <li><strong>Layers</strong> shows the HTML structure of the current page. Choose an element to edit its properties or find its opening tag in Code.</li>
+          <li><strong>Elements</strong> lets you add HTML elements, layouts and section presets. With Code open, adding an element brings its new markup into view and selects it.</li>
         </ul>
+        <p>Use <strong>Undo</strong> and <strong>Redo</strong> beside the Visual and Code switch. To edit site-wide sharing settings in FW starter, open an HTML page in <strong>Files</strong>, then choose <strong>Properties</strong> and <strong>Sharing</strong>.</p>
+        <p>On desktop, open <strong>Tools</strong> and choose a <strong>Panel order</strong> using the names of your open tabs. <strong>Reset panels</strong> restores the original order and sizes and opens both panels. This browser remembers your layout across projects.</p>
+        <p>In <strong>Tools</strong>, toggle <strong>Move Tools</strong> and <strong>Quick Props</strong> to control which shortcuts appear on the visual canvas. You’ll also find <strong>Deploy</strong> beside Download ZIP.</p>
+        <p>Drag either divider to resize the panels. Click a collapsed panel’s vertical label to reopen it. With a divider focused, use the left and right arrow keys. On a phone, use the bottom links to switch panels. Open the left panel to choose Files, Layers or Elements.</p>
+        <p>To reuse a header or contact form, open <strong>Components</strong> on the dashboard. Use <strong>Properties</strong> beside the code tabs to edit text and styles at different widths, or switch to <strong>Visual</strong> to arrange elements. Save the design. In an FW starter website, click its name under <strong>Layout and components</strong> in Elements. The <a href="/docs/components/">components guide</a> shows how to apply a change across multiple websites.</p>
       </article>
 
-      <article class="doc-card">
-        <h2>The Editor</h2>
-        <p>After creating or importing a project, select a page to edit it. The canvas shows the page, the Pages list switches between pages, and the properties area configures the selected block. Use the Blocks panel to add sections, then edit their text, images, links, colors, spacing, and other available properties.</p>
-        <p style="margin-top: 18px;">Use the Custom Library for installed or imported block packs and website templates. Custom Library items are separate from the built-in block catalog.</p>
-      </article>
-
-      <article class="doc-card">
-        <h2>Creating Pages</h2>
-        <p>Every project starts with an index page (your homepage). Add more pages as needed.</p>
+      <article class="doc-card" id="pages">
+        <h2>Add a page and edit its properties</h2>
         <ol>
-          <li>Click the <strong>+</strong> button in the Pages list (left sidebar).</li>
-          <li>Name your page (e.g., "about", "services", "blog").</li>
-          <li>The page name becomes the filename when you export.</li>
-          <li>Links between pages work automatically.</li>
+          <li>Open <strong>Files</strong>, choose <strong>+ Add Page</strong>, enter “About” and select <strong>Add Page</strong>. The builder creates <code>about.html</code>.</li>
+          <li>Choose <code>about.html</code> in Files and select <strong>Properties</strong> on the right. Change <strong>Page name</strong> to “Our team” to change the page label. The filename stays <code>about.html</code>.</li>
+          <li>To change the address too, choose <strong>Rename</strong> under the filename and enter <code>our-team.html</code>. Check links in scripts and on other sites after renaming. Keep <code>index.html</code> as your homepage.</li>
+          <li>Under <strong>Page</strong>, set <strong>Page title</strong> for the browser tab and write a <strong>Search description</strong>. Add a social title, image and image description if you want a custom link preview.</li>
         </ol>
-        <p style="margin-top: 18px;"><strong>Tip:</strong> Use clear, descriptive page names. Avoid spaces—use hyphens instead (about-us, not about us).</p>
+        <p>In FW starter, <strong>Design</strong> and <strong>Sharing</strong> control website defaults. For a custom HTML page, Properties edits its title and description directly. Use Code to edit other tags in the document head.</p>
+        <p>Check the navigation in Preview. A menu configured to include all pages picks up the new page automatically. Add links yourself in a custom menu.</p>
       </article>
 
-      <article class="doc-card">
-        <h2>Adding Blocks to Your Page</h2>
-        <p>Blocks are reusable sections. Start with built-in blocks, then customize.</p>
+      <article class="doc-card" id="elements">
+        <h2>Build with HTML elements</h2>
         <ol>
-          <li>Click <strong>Blocks</strong> in the toolbar.</li>
-          <li>Browse the library (Hero, Feature, Pricing, etc.).</li>
-          <li>Drag a block onto your canvas.</li>
-          <li>The block appears on your page, ready to edit.</li>
-          <li>Select the block and use the Properties panel to customize it.</li>
+          <li>Open <strong>Elements</strong> and choose <strong>Section</strong> under Structure. The insertion menu now says <strong>Inside &lt;section&gt;</strong>.</li>
+          <li>Choose <strong>Heading 2</strong>, <strong>Paragraph</strong>, then <strong>Button</strong>. They appear together inside the section. Choose <strong>End of page</strong> when you want a new top-level element.</li>
+          <li>Open <strong>Layers</strong>. Use the arrow keys and Enter to select an element. The path in Properties lets you select its parent. Choose <strong>Add inside</strong> on a container to keep building there.</li>
+          <li>In Properties, the up and down arrows reorder siblings. Left moves an element out one level. Right places it inside the preceding container. <strong>Move to…</strong> lets you choose a specific section or column.</li>
+          <li>Double-click the heading or choose <strong>Edit on canvas</strong> in Properties. Type a title and press Enter to finish. Escape cancels the edit.</li>
+          <li>Select the section and change <strong>Background color</strong>. Watch <strong>Inline CSS</strong> update. Try adding <code>height: 240px;</code> there and watch the Height slider move.</li>
+          <li>Choose <strong>Show in Code</strong> and change the height in the opening tag. Switch back to Visual to see the updated controls.</li>
         </ol>
+        <p>Inline CSS applies to the selected element. If a stylesheet rule matches, use <strong>Style source</strong> to edit that rule for every matching element. An inline value can override a shared rule.</p>
+        <p>Try adding <code>filter: invert(1);</code> to a div’s inline style in Code. Select the div in Layers and open Properties. Change the new <strong>filter</strong> field to <code>invert(0.5)</code>, then check the value in Code. Fields labeled <strong>Shared rule</strong> edit all matching elements.</p>
+        <p>If the page uses width breakpoints, choose one in the preview menu and use the slider’s arrow keys to check either side. Widths from local stylesheets and style tags appear automatically.</p>
+        <p>Below the HTML elements, expand <strong>Layout and components</strong> to add columns or <strong>Section presets</strong> to insert a complete layout.</p>
       </article>
 
       <article class="doc-card">
         <h3>Customizing Blocks</h3>
-        <p>Every block is editable. Click a block, then use the Properties panel on the right to:</p>
+        <p>Every block is editable. Click a block, then use the Properties panel to:</p>
         <ul>
           <li>Change text, headlines, and descriptions</li>
           <li>Upload images and set alt text</li>
@@ -109,6 +135,45 @@
           <li>Add links and buttons</li>
           <li>Configure block-specific settings</li>
         </ul>
+        <p>Try a Bento Grid. Hold <kbd>Shift</kbd> as you drag a tile’s bottom edge near the bottom of the next column. The edges snap together. Drag the divider near the middle with <kbd>Shift</kbd> to make both columns the same width. Between matches, sizes snap in 10px steps.</p>
+      </article>
+
+      <article class="doc-card" id="presets">
+        <h2>Learn by editing a section</h2>
+        <p>On the dashboard, turn on <strong>Developer mode</strong> beside Letter shortcuts. This browser remembers your choice across projects and reloads. Choose <strong>Code</strong> beside a built-in layout or preset to preview changes to existing copies and future inserts in this project. Saving a shared component updates its linked copies across websites in this browser. To try something on one copy, select it on the canvas and choose <strong>Edit section code</strong>.</p>
+        <ol>
+          <li>Open <strong>Split Hero</strong>. In <strong>HTML</strong>, find <code>&lt;h1 class="fw-block fw-heading"&gt;Make your next move&lt;/h1&gt;</code>. Change the words between the tags and watch the preview.</li>
+          <li>In <strong>CSS</strong>, find <code>.fw-heading</code>. The dot selects the <code>fw-heading</code> class on that heading. Change <code>text-align: left;</code> to <code>text-align: center;</code> and watch the same words move.</li>
+          <li>In <strong>JavaScript</strong>, use <code>section</code> to refer to this part of the layout. Choose <strong>Run JavaScript</strong> to test your changes in the preview.</li>
+        </ol>
+        <p>CSS, JavaScript and compatible HTML edits keep the preset controls. Before a change requires custom HTML, the builder asks you to confirm. You can still edit the individual elements in Layers. <strong>Reset code</strong> restores the original section and clears its custom HTML, CSS and JavaScript when you apply it.</p>
+      </article>
+
+      <article class="doc-card" id="files">
+        <h2>Work with website files</h2>
+        <p>Choose <strong>Visual</strong> in the header for Elements and Properties, or <strong>Code</strong> for Files and the code editor. For a custom HTML page in FW starter, Visual opens Layers so you can select the elements you wrote. Preview stays in its chosen position. On a phone, use the bottom links to move between the three panels.</p>
+        <p>Right-click a file to rename, download or delete it. Right-click a folder to create a file inside it. In <strong>Layers</strong> or Preview, right-click a heading and choose <strong>Insert after</strong>, then <strong>Paragraph</strong>. For containers like sections, choose <strong>Insert inside</strong> to add a child. Choose <strong>Browse all elements</strong> for the full list.</p>
+        <p>With a file, folder, layer or element button focused, press <kbd>Shift + F10</kbd> or the Menu key. Use the arrow keys to navigate, Enter to choose and Escape to close. When editing text or running JavaScript in Preview, right-click opens the browser menu.</p>
+        <p>Select a file in <strong>Files</strong>. The editing panel stays on <strong>Properties</strong> or <strong>Code</strong> as you move between files. Switch between them to see how your edits affect the source.</p>
+        <ul>
+          <li>Choose an HTML file to set the page title and search description. Rename changes the filename and updates local links.</li>
+          <li>In FW starter, select <code>css/pages.css</code> and choose a <strong>Style rule</strong>. To create one, expand <strong>Add a style rule</strong>, pick a target in <strong>Apply to</strong> and choose <strong>Add rule</strong>. Try changing the text alignment, then switch to Code to see the CSS. A shared rule affects every matching element.</li>
+          <li>In FW starter, select <code>js/main.js</code> to change simple text, number and on/off values. Expand <strong>Add a click action</strong>, choose a button or create one, set the new text and choose <strong>Add action</strong>. Choose <strong>Run JS</strong> to test a trusted script in Preview. Use Code for more complex logic.</li>
+        </ul>
+        <p>Each panel also has its own switch. Try <strong>Layers</strong> alongside <strong>Code</strong>. Select a heading to find its opening tag in the HTML. Switch the editing panel to <strong>Properties</strong> to edit the same heading visually.</p>
+        <ol>
+          <li>Open a page that has a heading. In the preview, choose <strong>Edit text</strong> and change the heading. Find those words in your HTML.</li>
+          <li>Open <code>css/pages.css</code>. Try <code>h1 { text-decoration: underline; }</code> and watch the heading change.</li>
+          <li>If you added a click action in Properties, open <code>js/main.js</code> to see how it works. Choose <strong>Run JS</strong> and click the button in the preview. The code preview uses local files and blocks outside requests.</li>
+        </ol>
+        <p>Choose <strong>New folder</strong> in Files. Enter a name or a path like <code>assets/photos</code> to create nested folders. Use <strong>+ File</strong> or <strong>+ Folder</strong> inside a folder to add to it. You can remove an empty folder and undo the removal. Project saves and ZIP downloads keep empty folders. Static hosting publishes files, so an empty folder has no public URL.</p>
+        <p>Choose <strong>New file</strong> to create a page or a file such as <code>css/menu.css</code>. Choose <strong>Link to page</strong> to load a new stylesheet or script on the page in the preview. When you rename a file, check paths in scripts and any links from other sites. Keep <code>index.html</code> as the homepage for hosting.</p>
+        <h3>Edit part of a page</h3>
+        <p>In Code, click an element in Preview or select it in Layers. Choose <strong>Element</strong> above the editor to work on just that HTML. You can also choose an enclosing section, container or design copy when available. The preview still shows the whole page. Choose <strong>Page code</strong> to return to the full file.</p>
+        <p>Editing a copy here changes that page only. For a linked design, turn on <strong>Developer mode</strong> on the dashboard and choose <strong>Edit original</strong> to open its HTML, CSS and JavaScript. Saving a preset or layout updates copies within this project. Saving a component updates linked copies across websites in this browser.</p>
+        <p>Choose <strong>Find</strong> to search and replace within the code currently open. Use Ctrl or Command with F to search, G to jump to a line and S to save. Tab moves focus out of the editor. Use Ctrl or Command with ] or [ to change indentation.</p>
+        <p>When you return to Visual, the builder checks whether the preset can reproduce your edits. If the structure has changed, use <strong>Layers</strong> to edit the new HTML. The original layout stays saved separately. <strong>Restore visual</strong> replaces the custom page with that layout. Download a ZIP first if you want both versions.</p>
+        <p>Use <strong>Save</strong> to keep the project in this browser. The ZIP includes the website files and separate builder data so you can reopen the project later.</p>
       </article>
 
       <article class="doc-card">
@@ -121,51 +186,28 @@
           <li><code>Delete</code> or <code>Backspace</code>: Remove the selected block.</li>
           <li><code>Cmd/Ctrl + ↑</code> / <code>↓</code>: Move the selected block up or down.</li>
           <li><code>Cmd/Ctrl + ←</code> / <code>→</code>: Move the selected column left or right.</li>
-          <li>Hold <code>Cmd/Ctrl</code> and drag blocks in the canvas or Layout panel to reorder them.</li>
+          <li>Hold <code>Cmd/Ctrl</code> and drag blocks in the canvas or Layers panel to reorder them.</li>
           <li><code>Esc</code>: Close open modals.</li>
         </ul>
       </article>
 
-      <article class="doc-card">
-        <h2>Page Settings</h2>
-        <p>Each page can have its own settings. Right-click a page to access:</p>
+      <article class="doc-card" id="backups">
+        <h2>Save, download and restore</h2>
+        <p><strong>Save</strong> keeps your work in the current browser. To revisit an earlier save, open <strong>Tools</strong> and choose <strong>Saved revisions</strong>. Clearing browser data can remove both the project and its history.</p>
         <ul>
-          <li><strong>SEO Title:</strong> Browser tab title and search engine display.</li>
-          <li><strong>Meta Description:</strong> Summary shown in search results.</li>
-          <li><strong>Page Settings:</strong> Edit page-specific metadata and supported custom code fields.</li>
+          <li><strong>Website.</strong> Choose <strong>Download</strong> beside a site on the dashboard or <strong>Download ZIP</strong> in the editor’s Tools menu. Keep the ZIP intact. Choose <strong>Upload Existing Site</strong> to reopen it in another browser.</li>
+          <li><strong>Component.</strong> The website ZIP contains the copies placed on that website. Back up each original separately using <strong>Download ZIP</strong> in Components. Use <strong>Import ZIP</strong> there to create an independent original.</li>
+          <li><strong>Builder.</strong> <a href="https://build.funweb.dev/download/">Download the offline builder</a> in the same browser. Select <strong>Include my saved websites</strong> to get website ZIPs as well. Extract the outer download, open the builder’s <code>index.html</code> and import each website ZIP from the <code>websites</code> folder.</li>
         </ul>
-      </article>
-
-      <article class="doc-card">
-        <h2>Saving and Exporting</h2>
-        <p>Projects are saved in this browser. Download ZIP regularly to keep a portable backup. ZIP export is free; direct deployment from the builder requires Pro.</p>
-        <ol>
-          <li><strong>Save:</strong> Stores the project in this browser's storage.</li>
-          <li><strong>Download ZIP:</strong> Exports the site files and includes builder project data for restoring the editable project.</li>
-          <li><strong>Restore or transfer:</strong> Keep the ZIP intact, then choose Upload Existing Site from the dashboard in this or another browser.</li>
-          <li><strong>Deploy:</strong> Pro can publish directly to GitHub Pages or Cloudflare Pages. You can also extract the site files and upload them to another static host.</li>
-        </ol>
-      </article>
-
-      <article class="doc-card">
-        <h2>Key Concepts</h2>
-        <p>Understanding these ideas will help you work faster:</p>
-        <ul>
-          <li><strong>Static HTML:</strong> Your site is pure HTML/CSS/JS. No server needed. Fast and secure.</li>
-          <li><strong>Responsive Design:</strong> The builder creates mobile-friendly sites by default.</li>
-          <li><strong>Portable:</strong> Export once, deploy anywhere. You own your files.</li>
-          <li><strong>Accessible content:</strong> Add meaningful alt text to informative images, use clear link labels, and check text contrast and phone layouts before publishing.</li>
-          <li><strong>Blocks:</strong> Reuse sections and saved templates to build pages consistently.</li>
-          <li><strong>No Lock-in:</strong> Export your site anytime. It's yours to keep.</li>
-        </ul>
+        <p>Free includes website ZIP export. To publish, <a href="/docs/export-selfhost/">upload the public files</a> to your host or use Pro to deploy directly to GitHub Pages or Cloudflare Pages.</p>
       </article>
 
       <article class="doc-card">
         <h2>Next Steps</h2>
         <ul>
-          <li>Start with Guided Starter or pick a template and review each page in the preview.</li>
+          <li>Choose Plain HTML or FW starter and review each page in the preview.</li>
           <li>In the editor, add pages and blocks, then edit their content and settings.</li>
-          <li>Check image descriptions, contrast, links, and phone layout.</li>
+          <li>Open <strong>Tools</strong> and choose <strong>Design health</strong>. Choose <strong>Review</strong> to find flagged sample copy. Replace sample testimonials with real reviews or remove them. Check image descriptions, contrast, links and phone layout.</li>
           <li>Download a ZIP backup, then export or deploy when the site is ready.</li>
         </ul>
       </article>

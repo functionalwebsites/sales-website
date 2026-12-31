@@ -1,34 +1,6 @@
 // Site builder props-panel. Loaded by build/index.html in dependency order.
 function addBlock(type) {
-  pushUndo();
-  const block = mkBlock(type);
-  const page = _projectData.pages[STATE.currentPageIndex];
-  const selectedColumn = STATE.selectedColumn;
-  const selectedColumnParent = selectedColumn ? findBlockById(selectedColumn.parentId) : null;
-  const selectedContext = !selectedColumn && STATE.selectedBlockId ? findBlockContext(STATE.selectedBlockId) : null;
-  const keepSelectedColumn = selectedColumnParent && Array.isArray(selectedColumnParent.props?.columns) && Array.isArray(selectedColumnParent.props.columns[selectedColumn.index]);
-  if (selectedColumnParent && Array.isArray(selectedColumnParent.props?.columns) && Array.isArray(selectedColumnParent.props.columns[selectedColumn.index])) {
-    selectedColumnParent.props.columns[selectedColumn.index].push(block);
-  } else if (selectedContext) {
-    selectedContext.blocks.splice(selectedContext.index + 1, 0, block);
-  } else {
-    page.blocks.push(block);
-  }
-  if (keepSelectedColumn) {
-    STATE.selectedBlockId = null;
-    STATE.selectedColumn = { parentId: selectedColumn.parentId, index: Number(selectedColumn.index) };
-    STATE.pendingScrollBlockId = null;
-  } else {
-    STATE.selectedBlockId = block.id;
-    STATE.selectedColumn = null;
-    STATE.pendingScrollBlockId = block.id;
-  }
-  setProjectIdInUrl(STATE.currentProjectId, STATE.currentPageIndex);
-  renderCanvas();
-  renderLayoutList();
-  renderProps();
-  // On mobile: go to canvas to see the new block, then select it
-  if (isMobile()) switchMobileTab('canvas');
+  insertPageSection(sectionRecipeBlocks('layout-'+type));
 }
 
 function addNestedBlock(parentId, type, groupIndex = 0) {
@@ -47,7 +19,7 @@ function addNestedBlock(parentId, type, groupIndex = 0) {
   }
   if (!target) return;
   pushUndo();
-  const block = mkBlock(type);
+  const [block] = sectionRecipeBlocks('layout-'+type);
   const keepSelectedColumn = STATE.selectedColumn?.parentId === parentId && Number(STATE.selectedColumn.index) === Number(groupIndex);
   target.push(block);
   if (keepSelectedColumn) {
@@ -90,7 +62,21 @@ function getPrimaryActionHref() {
   return `${actionPage.slug || 'index'}.html`;
 }
 
-function sectionRecipeBlocks(kind) {
+function sectionRecipeBlocks(kind, original = false, saved = _projectData.sectionPresets?.[kind]) {
+  const blocks = kind.startsWith('layout-') ? [mkBlock(kind.slice(7))] : DESIGN_RECIPES.includes(kind) ? [createDesignBlock(kind)] : createSectionBlocks(kind);
+  const overrides = !original && saved;
+  blocks.forEach((block, index) => {
+    block.recipeKey = kind;
+    block.recipePart = index;
+    if (!overrides?.[index]) return;
+    const override = structuredClone(overrides[index]);
+    const merged = override.html && mergeSectionEdits(block,override.html);
+    applyBlockCode(block,override,merged);
+  });
+  return blocks;
+}
+
+function createSectionBlocks(kind) {
   const brand = _projectData?.brand || {};
   const actionHref = getPrimaryActionHref();
   const recipes = {
@@ -152,37 +138,52 @@ function sectionRecipeBlocks(kind) {
 }
 
 function insertSectionRecipe(kind) {
-  pushUndo();
-  const page = _projectData.pages[STATE.currentPageIndex];
-  const blocks = sectionRecipeBlocks(kind);
-  page.blocks.push(...blocks);
-  const firstBlock = blocks[0];
-  STATE.selectedBlockId = firstBlock?.id || null;
-  STATE.selectedColumn = null;
-  STATE.pendingScrollBlockId = firstBlock?.id || null;
-  setProjectIdInUrl(STATE.currentProjectId, STATE.currentPageIndex);
-  renderCanvas();
-  renderLayoutList();
-  renderProps();
-  toast('Section recipe added', 'success');
-  if (isMobile()) switchMobileTab('canvas');
+  insertPageSection(sectionRecipeBlocks(kind));
 }
 
 // ============================================================
 // PROPERTIES PANEL
 // ============================================================
+function clearPropertyEditors() {
+  for (const el of document.querySelectorAll('#props-panel .cm-editor')) {
+    EditorKit.EditorView.findFromDOM(el)?.destroy();
+  }
+}
+function mountPropertyEditors(panel) {
+  for (const field of panel.querySelectorAll('[data-code-prop]')) {
+    const {blockId,codeProp}=field.dataset;
+    const block=findBlockById(blockId);
+    if (!block) continue;
+    const language=codeProp==='blockCSS' ? 'css' : codeProp==='blockJS' ? 'js' : 'html';
+    compactCodeEditor(field,language,block.props[codeProp] || '',
+      {'aria-labelledby':field.previousElementSibling.id},value=>updateProp(blockId,codeProp,value));
+  }
+}
 function renderProps() {
+  learning.refresh();
+  clearPropertyEditors();
   const panel = document.getElementById('props-panel');
+  if (STATE.currentMode==='visual') {
+    if (currentLayer() || STATE.selectedBlockId || STATE.selectedColumn) propertyPath=null;
+    else if (_projectData.projectType==='plain' && !propertyPath) propertyPath=selectedPagePath();
+    if (renderFileProperties(panel)) return;
+  }
+  if (currentLayer()) return renderLayerProperties(panel,currentLayer());
   if (STATE.selectedColumn) {
     const block = findBlockById(STATE.selectedColumn.parentId);
     const index = Number(STATE.selectedColumn.index);
     if (block && Array.isArray(block.props?.columns) && Array.isArray(block.props.columns[index])) {
       panel.innerHTML = buildColumnPropsForm(block, index);
+      mountPropertyEditors(panel);
       return;
     }
     STATE.selectedColumn = null;
   }
   if (!STATE.selectedBlockId) {
+    if (isComponentEditor()) {
+      panel.innerHTML = '<h2>Component</h2><p>Add elements or select a layer to adjust its settings. Save to make this design available under Layout and components in your websites.</p>';
+      return;
+    }
     panel.innerHTML = buildSitePropsHTML();
     refreshMetadataPreview();
     return;
@@ -190,7 +191,36 @@ function renderProps() {
   const block = findBlockById(STATE.selectedBlockId);
   if (!block) { panel.innerHTML = '<div class="text-muted text-sm">Block not found.</div>'; return; }
 
-  panel.innerHTML = buildSelectionTools(block) + buildPropsForm(block);
+  const custom = block.props.sectionCode;
+  const source = `<div class="section-source-link">
+    <button type="button" class="edit-section-code" onclick="openSectionCode()">Edit section code</button>
+    ${custom?.html ? '<p>Select an element in Layers to edit its properties. Turn on Developer mode on the dashboard to edit or reset the source.</p>' : ''}
+  </div>`;
+  panel.innerHTML = buildSelectionTools(block) + source + (custom?.html ? '' : buildPropsForm(block));
+  mountPropertyEditors(panel);
+  if (!isComponentEditor()) componentTools(panel.querySelector('.selection-tools'),block);
+  for (const label of panel.querySelectorAll('.field > label:not([for])')) {
+    const input = label.parentElement.querySelector('input:not([type=hidden]),select,textarea');
+    if (input && !label.control && !input.labels?.length) label.htmlFor = input.id ||= 'prop-'+uid();
+  }
+  const root = layerNodes.find(entry=>entry.block===block && !entry.node.index);
+  if (root && isBlockRoot(root)) {
+    const tools = document.createElement('div');
+    tools.className = 'element-inspector block-movement';
+    renderMovementControls(tools,root);
+    const styles = document.createElement('button');
+    styles.type = 'button';
+    styles.textContent = 'Element styles';
+    styles.onclick = ()=>selectLayer(layerNodes.find(entry=>entry.id===root.id));
+    tools.append(styles);
+    if (childList(block,root)) {
+      const add = document.createElement('button');
+      add.textContent = 'Add inside';
+      add.onclick = startNesting;
+      tools.append(add);
+    }
+    panel.prepend(tools);
+  }
 }
 
 function switchPropsTab(tab) {
@@ -259,22 +289,7 @@ function buildSitePropsHTML() {
         </div>`;
       }
     });
-    html += `<button class="btn btn-secondary btn-sm" onclick="resetStyleSystem()">Reset Style System</button></div>
-    <details class="props-advanced" style="margin-top:4px;border:1px solid var(--border);border-radius:6px;overflow:hidden;">
-      <summary style="padding:8px 12px;cursor:pointer;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text2);background:var(--bg3);user-select:none;">
-        ⚙︎ Global CSS &amp; JS
-      </summary>
-      <div style="padding:12px;">
-        <div class="field">
-          <label class="label">Global CSS</label>
-          <textarea class="input" rows="8" style="font-family:monospace;font-size:11px;" oninput="updateGlobalCSS(this.value)">${(_projectData.globalCSS||'').replace(/</g,'&lt;')}</textarea>
-        </div>
-        <div class="field" style="margin-bottom:0;">
-          <label class="label">Global JS</label>
-          <textarea class="input" rows="6" style="font-family:monospace;font-size:11px;" oninput="updateGlobalJS(this.value)">${(_projectData.globalJS||'').replace(/</g,'&lt;')}</textarea>
-        </div>
-      </div>
-    </details>`;
+    html += `<button class="btn btn-secondary btn-sm" onclick="resetStyleSystem()">Reset Style System</button></div>`;
   }
 
   return html;
@@ -346,24 +361,6 @@ function buildSiteLogoHTML() {
 // ============================================================
 // BRAND COLORS
 // ============================================================
-function buildBrandCSS(projectData) {
-  const b = projectData.brand || {};
-  const vars = BRAND_COLORS
-    .filter(c => b[c.key])
-    .map(c => `  ${c.cssVar}: ${b[c.key]};`)
-    .join('\n');
-  return vars ? `:root {\n${vars}\n}` : '';
-}
-
-function buildStyleSystemCSS(projectData) {
-  const s = normalizeStyleSystem(projectData.styleSystem);
-  const sectionPaddingY = String(s.sectionPadding || '72px 20px').trim().split(/\s+/)[0] || '72px';
-  const vars = STYLE_SYSTEM_FIELDS
-    .map(field => `  ${field.cssVar}: ${s[field.key] || field.default};`)
-    .join('\n');
-  return `:root {\n${vars}\n  --site-section-padding-y: ${sectionPaddingY};\n}`;
-}
-
 function updateBrandColor(key, value) {
   pushUndoDebounced();
   if (!_projectData.brand) _projectData.brand = {};
@@ -646,10 +643,6 @@ function buildIconPicker(blockId, key, index, field, currentValue = '') {
   </div>`;
 }
 
-function getBlockRawHTML(block) {
-  return renderBlock(block, false, Object.assign({}, _projectData, { _imageMap: buildImageAssetMap(_projectData) }));
-}
-
 function buildContentInsertButtons(blockId, propKey) {
   const items = [
     ['heading', 'Heading'],
@@ -749,6 +742,10 @@ function buildPropsForm(block, options = {}) {
   const p = block.props;
   const type = block.type;
   const embedded = Boolean(options.embedded);
+  const codeInput = (label,key) => `<div class="field">
+    <div class="label" id="prop-code-${key}-${block.id}">${label}</div>
+    <div class="code-surface" data-block-id="${block.id}" data-code-prop="${key}"></div>
+  </div>`;
   const containingColumn = embedded ? null : getContainingColumnContext(block.id);
 
   let html = `<div class="props-section"><div class="props-section-title" style="display:flex;align-items:center;justify-content:space-between;">${type.charAt(0).toUpperCase()+type.slice(1)}${embedded ? '' : `<span style="display:inline-flex;gap:6px;align-items:center;">${containingColumn ? `<button class="btn btn-ghost btn-sm d-only" style="font-size:11px;padding:2px 8px;color:var(--text2);min-width:58px;" onclick="selectColumn('${containingColumn.parentId}',${containingColumn.index},true)" title="Back to containing column">← Column</button>` : ''}<button class="btn btn-ghost btn-sm d-only" style="font-size:11px;padding:2px 8px;color:var(--text2);" onclick="deselectBlock()" title="Back to Page / Site settings">← Page / Site</button></span>`}</div>
@@ -805,10 +802,10 @@ function buildPropsForm(block, options = {}) {
       const allNavIds = Object.keys(_projectData.navbars || {});
 
       // Variant selector
-      html += `<div class="field"><label class="label">Navbar Variant <span class="text-muted" style="font-size:10px;">— changes apply to all pages using this variant</span></label>
+      if (!isComponentEditor()) html += `<div class="field"><label class="label">Navbar Variant <span class="text-muted" style="font-size:10px;">— changes apply to all pages using this variant</span></label>
         <div style="display:flex;gap:6px;">
           <select class="input" onchange="switchNavVariant('${block.id}',this.value)" style="flex:1;">
-            ${allNavIds.map(nid => `<option value="${nid}" ${nid===navId?'selected':''}>${(_projectData.navbars[nid].name||nid)}</option>`).join('')}
+            ${allNavIds.map(nid => `<option value="${nid}" ${nid===navId?'selected':''}>${escapeHtml(_projectData.navbars[nid].name||nid)}</option>`).join('')}
           </select>
           <button class="btn btn-secondary btn-sm" onclick="createNavVariant('${block.id}')">+ New</button>
         </div>
@@ -874,19 +871,49 @@ function buildPropsForm(block, options = {}) {
           <option value="inline" ${(nc.mobileLayout||'hamburger')==='inline'?'selected':''}>Inline wrap</option>
         </select>
       </div>`;
-      if ((nc.mobileLayout || 'hamburger') === 'hamburger') {
-        html += `<label style="display:flex;align-items:center;gap:8px;cursor:pointer;padding:4px 0 10px;" class="label">
+      const menu = mobileMenuOptions(nc);
+      html += `<div id="hamburger-settings" ${(nc.mobileLayout||'hamburger')==='hamburger'?'':'hidden'}>
+        <div class="field">
+          <label class="label" for="hamburger-size">Hamburger size (px)</label>
+          <input class="input" id="hamburger-size" aria-describedby="hamburger-range" type="number" min="16" max="64" step="1" value="${menu.size}"
+            oninput="if(this.value && this.validity.valid) updateNavConfig('${navId}','hamburgerSize',this.valueAsNumber)"
+            onchange="this.value=mobileMenuOptions(_projectData.navbars['${navId}']).size">
+          <small id="hamburger-range">16–64 px. The tap target stays at least 44 px.</small>
+        </div>
+        <div class="field">
+          <label class="label" for="menu-from">Open menu from</label>
+          <select class="input" id="menu-from" onchange="updateNavConfig('${navId}','menuFrom',this.value)">
+            ${['top','left','right'].map(edge=>`<option value="${edge}" ${menu.from===edge?'selected':''}>${edge[0].toUpperCase()+edge.slice(1)}</option>`).join('')}
+          </select>
+        </div>
+        <label class="label">
+          <input type="checkbox" ${menu.fullScreen?'checked':''} onchange="updateNavConfig('${navId}','fullScreenMenu',this.checked)">
+          Full screen menu
+        </label>
+        <label class="label">
+          <input type="checkbox" ${menu.animate?'checked':''} onchange="updateNavConfig('${navId}','animateMenu',this.checked)">
+          Animate menu
+        </label>
+        <label class="label">
           <input type="checkbox" ${nc.previewMenuOpen ? 'checked' : ''} onchange="updateNavConfig('${navId}','previewMenuOpen',this.checked)">
           Show mobile menu open in builder preview
-        </label>`;
-      }
+        </label>
+      </div>`;
       html += `<div class="field"><label class="label">Mobile Breakpoint (px)</label>
         <input class="input" type="number" min="320" max="1400" step="1" value="${nc.mobileBreakpoint||'768'}" oninput="updateNavConfig('${navId}','mobileBreakpoint',this.value)">
       </div>`;
 
       // Page links
       html += `<div class="props-section-title" style="margin-top:4px;">Page Links</div>`;
-      (_projectData.pages||[]).forEach(pg => {
+      if (isComponentEditor()) {
+        if (nc.pagePaths) {
+          html += `<label class="label">Destination pages<select class="input" onchange="setComponentMenuPages('${navId}',this.value)">
+            <option value="match">Match saved filenames</option>
+            <option value="all">All pages</option>
+            <option value="none">Custom links only</option>
+          </select></label><p>${escapeHtml(nc.pagePaths.join(', '))}</p>`;
+        } else html += `<label class="label"><input type="checkbox" ${nc.pageLinks==='all'?'checked':''} onchange="updateNavConfig('${navId}','pageLinks',this.checked?'all':[])"> Include pages from the destination website</label>`;
+      } else (_projectData.pages||[]).forEach(pg => {
         const checked = nc.pageLinks === 'all' || (Array.isArray(nc.pageLinks) && nc.pageLinks.includes(pg.id));
         html += `<label style="display:flex;align-items:center;gap:8px;cursor:pointer;padding:4px 0;" class="label">
           <input type="checkbox" ${checked?'checked':''} onchange="toggleNavPage('${navId}','${pg.id}')">
@@ -942,7 +969,7 @@ function buildPropsForm(block, options = {}) {
       html += field('Button Text Color', 'btnColor', 'color');
       break;
     case 'heading':
-      html += field('Text', 'text');
+      html += field('Heading text', 'text');
       html += `<div class="field"><label class="label">Level</label><select class="input" onchange="updateProp('${block.id}','level',this.value)">
         ${['h1','h2','h3','h4'].map(v=>`<option value="${v}" ${p.level===v?'selected':''}>${v.toUpperCase()}</option>`).join('')}
       </select></div>`;
@@ -956,7 +983,7 @@ function buildPropsForm(block, options = {}) {
       html += field('Color', 'color', 'color');
       break;
     case 'text':
-      html += `<div class="field"><label class="label">Content (HTML)</label><textarea class="input" rows="6" oninput="updateProp('${block.id}','content',this.value)">${(p.content||'').replace(/</g,'&lt;')}</textarea></div>`;
+      html += codeInput('Content (HTML)','content');
       html += `<div class="field"><label class="label">Text Style</label><div style="display:flex;gap:6px;">
         <button class="btn btn-secondary btn-sm" style="flex:1;${p.fontWeight==='700'?'background:var(--green);color:#000;':''}" onclick="updateProp('${block.id}','fontWeight','${p.fontWeight==='700'?'400':'700'}');renderProps()">B</button>
         <button class="btn btn-secondary btn-sm" style="flex:1;${p.fontStyle==='italic'?'background:var(--green);color:#000;':''}" onclick="updateProp('${block.id}','fontStyle','${p.fontStyle==='italic'?'normal':'italic'}');renderProps()">I</button>
@@ -1018,6 +1045,7 @@ function buildPropsForm(block, options = {}) {
       html += field('Padding', 'padding');
       html += field('Gap', 'gap');
       html += field('Column Widths', 'columnTemplate');
+      html += '<p class="text-muted text-sm">Hold Shift while dragging a divider or bottom edge to match nearby sizes or snap to 10px steps.</p>';
       html += `<div class="field"><label class="label">Vertical Align</label><select class="input" onchange="updateProp('${block.id}','verticalAlign',this.value)">
         ${[
           ['top', 'Top'],
@@ -1131,7 +1159,7 @@ function buildPropsForm(block, options = {}) {
       html += `<button class="btn btn-secondary btn-sm" style="width:100%;" onclick="addItem('${block.id}','testimonials',{name:'Customer Name',role:'Customer Role',quote:'Add a real customer quote here.',rating:'5'})">+ Add Testimonial</button></div>`;
       break;
     case 'html':
-      html += `<div class="field"><label class="label">HTML Code</label><textarea class="input" rows="10" style="font-family:monospace;font-size:12px;" oninput="updateProp('${block.id}','code',this.value)">${(p.code||'').replace(/</g,'&lt;')}</textarea></div>`;
+      html += codeInput('HTML Code','code');
       break;
     case 'cards':
       html += field('Section Title', 'title');
@@ -1182,7 +1210,6 @@ function buildPropsForm(block, options = {}) {
   html += '</div>';
 
   // Collapsible Advanced section
-  const rawBlockHtml = escapeHtmlForTextarea(getBlockRawHTML(block));
 
   html += `<details class="props-advanced" style="margin-top:12px;border:1px solid var(--border);border-radius:6px;overflow:hidden;">
     <summary style="padding:8px 12px;cursor:pointer;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text2);background:var(--bg3);user-select:none;">
@@ -1195,28 +1222,9 @@ function buildPropsForm(block, options = {}) {
           oninput="updateProp('${block.id}','anchor',this.value)">
       </div>
 
-      <div class="field">
-        <label class="label">Block CSS <span style="font-size:10px;opacity:.6;">(injected before this block)</span></label>
-        <textarea class="input" rows="5" style="font-family:monospace;font-size:11px;"
-          oninput="updateProp('${block.id}','blockCSS',this.value)">${(p.blockCSS||'').replace(/</g,'&lt;')}</textarea>
-      </div>
-
-      <div class="field">
-        <label class="label">Block JS <span style="font-size:10px;opacity:.6;">(injected after this block)</span></label>
-        <textarea class="input" rows="4" style="font-family:monospace;font-size:11px;"
-          oninput="updateProp('${block.id}','blockJS',this.value)">${(p.blockJS||'').replace(/</g,'&lt;')}</textarea>
-      </div>
-
-      <div class="field" style="margin-bottom:0;">
-        <label class="label">Raw HTML Snippet <span style="font-size:10px;opacity:.6;">(read-only rendered output)</span></label>
-        <textarea
-          class="input"
-          rows="10"
-          readonly
-          spellcheck="false"
-          style="font-family:monospace;font-size:11px;opacity:.9;cursor:text;resize:vertical;"
-        >${rawBlockHtml}</textarea>
-      </div>
+      <p class="text-muted text-sm">Turn on Developer mode on the dashboard to edit HTML, CSS and JavaScript for this section.</p>
+      ${['blockCSS','blockJS'].filter(key => p[key]).map(key =>
+        codeInput(`Legacy ${key === 'blockCSS' ? 'CSS' : 'JavaScript'} (page-wide)`,key)).join('')}
     </div>
   </details>`;
 
@@ -1486,6 +1494,11 @@ function resetBlockStyle(blockId) {
     nav.linkColor = brand.textDark || '#333333';
     nav.align = 'split';
     nav.mobileLayout = 'hamburger';
+    delete nav.hamburgerSize;
+    delete nav.menuFrom;
+    delete nav.fullScreenMenu;
+    delete nav.animateMenu;
+    delete nav.previewMenuOpen;
     nav.mobileBreakpoint = '768';
   }
 
@@ -1603,46 +1616,23 @@ function renderIconPickerPage(blockId, key, index, field, inputId, pickerId, cat
   });
 }
 
-function updateGlobalCSS(value) {
-  pushUndoDebounced();
-  _projectData.globalCSS = value;
-  renderCanvas();
-}
-
-function updateGlobalJS(value) {
-  pushUndoDebounced();
-  _projectData.globalJS = value;
-}
-
-// ============================================================
 // SHARED NAVBAR SYSTEM
 // ============================================================
-function ensureNavbar(navbarId) {
-  if (!_projectData.navbars) _projectData.navbars = {};
-  if (!_projectData.navbars[navbarId]) {
-    _projectData.navbars[navbarId] = {
-      name: navbarId === 'main' ? 'Default Nav' : navbarId,
-      brand: _projectData?.brandName || _projectData?.name || 'My Site',
-      logoSrc: _projectData?.logo?.src || '',
-      logoAlt: _projectData?.logo?.alt || _projectData?.brandName || _projectData?.name || 'Logo',
-      logoHeight: '32px',
-      showBrandText: true,
-      bgColor: '#ffffff',
-      textColor: '#333333',
-      linkColor: '#333333',
-      align: 'split',
-      mobileLayout: 'hamburger',
-      mobileBreakpoint: '768',
-      pageLinks: 'all',
-      customLinks: []
-    };
-  }
+function setComponentMenuPages(navbarId,value) {
+  if (value==='match') return;
+  pushUndo();
+  const nav=_projectData.navbars[navbarId];
+  delete nav.pagePaths;
+  nav.pageLinks=value==='all' ? 'all' : [];
+  renderCanvas();
+  renderProps();
 }
 
 function updateNavConfig(navbarId, key, value) {
   pushUndoDebounced();
   ensureNavbar(navbarId);
   _projectData.navbars[navbarId][key] = value;
+  if (key==='mobileLayout') document.getElementById('hamburger-settings').hidden = value!=='hamburger';
   renderCanvas();
 }
 
