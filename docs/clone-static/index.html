@@ -4,7 +4,7 @@
 <meta name="color-scheme" content="only light">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Clone a simple website into static HTML files using free terminal and browser tools, then deploy it with GitHub Pages.">
+  <meta name="description" content="Clone a simple website into static HTML files using free terminal and browser tools, then publish it on a static host.">
   <link rel="apple-touch-icon" sizes="180x180" href="/img/favicon/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon/favicon-16x16.png">
@@ -26,9 +26,9 @@
       <div class="hero-copy">
         <div class="eyebrow">Static Clone Guide</div>
         <h1>Clone a Website Into Static Files</h1>
-        <p>Use free browser or terminal tools to save a simple site as HTML, CSS, JavaScript, and images. Then clean it up and deploy it with GitHub Pages.</p>
+        <p>Use free browser or terminal tools to save a simple site as HTML, CSS, JavaScript, and images. Then clean it up and publish it on a static host.</p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="https://docs.functionalwebsites.com/github/">Deploy to GitHub Next</a>
+          <a class="btn btn-primary" href="https://docs.functionalwebsites.com/cloudflare/">Publish with Cloudflare Pages</a>
           <a class="btn btn-secondary" href="https://functionalwebsites.com/services#website-cloning">Get Help Moving Your Website</a>
           <a class="btn btn-secondary" href="https://docs.functionalwebsites.com/">Back to Docs</a>
         </div>
@@ -130,23 +130,10 @@ python3 -m http.server 8080
       </article>
 
       <article class="doc-card">
-        <h2>Deploy to GitHub Pages Next</h2>
-        <p>Once the static clone works locally, GitHub Pages is a good free next step. Create a repository, commit the cleaned files, push to GitHub, then enable Pages in the repository settings.</p>
-        <div class="mini-grid">
-          <div class="mini-card">
-            <strong>Use the full guide</strong>
-            <p>Follow the GitHub Pages deployment doc for the exact repository and Pages settings.</p>
-          </div>
-          <div class="mini-card">
-            <strong>Keep it simple</strong>
-            <p>Your repository root should contain <code>index.html</code> unless you intentionally deploy from a subfolder.</p>
-          </div>
-          <div class="mini-card">
-            <strong>Custom domain later</strong>
-            <p>Get the GitHub Pages URL working first, then connect a custom domain after the files are stable.</p>
-          </div>
-        </div>
-        <p style="margin-top: 22px;"><a class="btn btn-primary" href="https://docs.functionalwebsites.com/github/">Continue to GitHub Pages Deployment</a></p>
+        <h2>Test the site on your new host</h2>
+        <p>Upload the cleaned folder to your static host with <code>index.html</code> at the top. On Cloudflare Pages, you can use Direct Upload.</p>
+        <p>Open the temporary address on your phone. Try the navigation, images, forms, and booking links before you point your domain at the new site.</p>
+        <p><a class="btn btn-primary" href="https://docs.functionalwebsites.com/cloudflare/">Publish with Cloudflare Pages</a></p>
       </article>
 
       <article class="doc-card">

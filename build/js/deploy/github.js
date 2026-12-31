@@ -195,9 +195,10 @@ async function deployToGithub(asRelease = false) {
     }
   } catch(e) { setStepDone(s3, e.message, false); return showDeployDone(false); }
 
-  // Done
-  const url = asRelease ? `https://github.com/${owner}/${repo}/releases` : `https://${owner}.github.io/${repo}/${subfolder||''}`;
-  const msg = asRelease ? `✓ Release created! Download the ZIP from the releases page to restore later.\n\nReleases: ${url}` : `✓ Deployed! Enable GitHub Pages in repo settings to go live.\n\nYour site will be at:\n${url}`;
+  const url = `https://github.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
+  const msg = asRelease
+    ? 'Release created. Find the ZIP in the versioned-zips folder of your repository.'
+    : 'Files saved to GitHub. Check your host for publishing status if you connected this branch.';
   showDeployDone(true, msg, url);
 }
 

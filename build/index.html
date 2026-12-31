@@ -1899,11 +1899,11 @@ body:not(.component-mode) #component-view,
     <div id="deploy-body">
       <p id="deploy-placeholders" role="status" hidden></p>
       <div style="margin-bottom:16px;">
-        <div style="font-weight:600;margin-bottom:8px;">Choose Deployment Target</div>
+        <div style="font-weight:600;margin-bottom:8px;">Publish or upload files</div>
         <div style="display:flex;gap:10px;">
           <button class="deploy-target-btn btn btn-secondary" id="btn-deploy-github" onclick="selectDeployTarget('github')" style="flex:1;flex-direction:column;height:80px;gap:4px;">
             <span style="font-size:24px;color:var(--green);line-height:1;">⌘</span>
-            <span>GitHub Pages</span>
+            <span>GitHub repository</span>
           </button>
           <button class="deploy-target-btn btn btn-secondary" id="btn-deploy-cloudflare" onclick="selectDeployTarget('cloudflare')" style="flex:1;flex-direction:column;height:80px;gap:4px;">
             <span style="font-size:24px;color:var(--green);line-height:1;">☁︎</span>
@@ -1927,11 +1927,11 @@ body:not(.component-mode) #component-view,
         </div>
         <div class="field">
           <label class="label">
-            <input type="checkbox" id="deploy-as-release"> Deploy as Versioned ZIP Release
+            <input type="checkbox" id="deploy-as-release"> Also create a release and save a ZIP in the repository
           </label>
         </div>
         <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:10px;margin-bottom:12px;font-size:12px;color:var(--text2);">
-          <span style="color:var(--green);">◇</span> To use GitHub Pages: after deployment, go to your repo Settings → Pages → set source to the <code>main</code> branch.
+          <span style="color:var(--green);">◇</span> <strong>New repositories are public.</strong> Check the name before you upload. A connected host may publish changes from this branch.
         </div>
       </div>
       <div id="deploy-cloudflare-config" class="hidden">
@@ -1949,7 +1949,7 @@ body:not(.component-mode) #component-view,
       </div>
     </div>
     <div class="modal-actions" id="deploy-actions">
-      <button class="btn btn-secondary" onclick="closeModal('modal-deploy')">Cancel</button>
+      <button id="btn-deploy-close" class="btn btn-secondary" onclick="closeModal('modal-deploy')">Cancel</button>
       <button class="btn btn-primary" id="btn-deploy-go" onclick="startDeploy()" disabled>Deploy</button>
     </div>
   </div>
@@ -2160,7 +2160,7 @@ body:not(.component-mode) #component-view,
         <h3>Deploying</h3>
         <ul>
           <li><strong>Direct deployment from the builder requires Pro.</strong> ZIP export stays free for all users.</li>
-          <li><strong>GitHub Pages</strong> creates or updates files in a repository. After deploy, enable Pages in the repo settings and choose the deployed branch/folder.</li>
+          <li><strong>GitHub repository</strong> saves your public site files on the selected branch. To publish automatically, connect that branch to a host such as Cloudflare Pages.</li>
           <li><strong>Cloudflare Pages</strong> uses direct upload and needs a Cloudflare API token plus account ID in Settings.</li>
           <li>If GitHub says <strong>Not Found</strong>, check the saved username/org, token permissions, branch name, and whether the token can create repos in that org.</li>
         </ul>

@@ -34,7 +34,7 @@ Keep the whole folder, including the notices, in your own backups.
 
 What still needs internet
 
-Publishing to GitHub or Cloudflare, remote images/fonts, videos, payments,
+GitHub uploads, Cloudflare publishing, remote images/fonts, videos, payments,
 contact-form services and other third-party integrations. Those services have
 their own accounts, rules and APIs and may change. ZIP export gives you a way
 to upload your website manually if a direct publishing integration stops working.

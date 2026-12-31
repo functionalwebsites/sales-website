@@ -96,14 +96,18 @@ function showDeployDone(success, message = '', url = '') {
   const steps = document.getElementById('deploy-steps');
   const result = document.createElement('div');
   result.style.cssText = 'margin-top:16px;padding:16px;background:var(--bg3);border-radius:8px;';
+  const repository = STATE.deployTarget === 'github';
+  const action = repository ? 'Upload' : 'Deployment';
+  result.setAttribute('role', success ? 'status' : 'alert');
   result.innerHTML = success
-    ? `<div style="color:var(--green);font-weight:600;margin-bottom:8px;">✓ Deployment successful!</div>
+    ? `<div style="color:var(--green);font-weight:600;margin-bottom:8px;">✓ ${action} successful!</div>
        <div style="font-size:13px;color:var(--text2);white-space:pre-wrap;">${message}</div>
-       ${url ? `<a href="${url}" target="_blank" style="display:inline-block;margin-top:12px;color:var(--accent);"><span style="color:var(--green);">⌁</span> Visit Site →</a>` : ''}`
-    : `<div style="color:var(--red);font-weight:600;">✗ Deployment failed. Check errors above.</div>`;
+       ${url ? `<a href="${url}" target="_blank" rel="noopener" style="display:inline-block;margin-top:12px;color:var(--accent);">${repository ? 'View repository' : 'Visit site'}</a>` : ''}`
+    : `<div style="color:var(--red);font-weight:600;">✗ ${action} failed. Check errors above.</div>`;
   steps.appendChild(result);
 
-  document.getElementById('deploy-actions').innerHTML = '<button class="btn btn-secondary" onclick="closeModal(\'modal-deploy\')">Close</button>';
+  document.getElementById('btn-deploy-close').textContent = 'Close';
+  document.getElementById('btn-deploy-go').classList.add('hidden');
   document.getElementById('deploy-actions').classList.remove('hidden');
 }
 

@@ -4,7 +4,7 @@
 <meta name="color-scheme" content="only light">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Choose a home for your website files. Compare free hosting options, one-time setup, and optional help when you need it.">
+  <meta name="description" content="Compare your website builder bill with static hosting costs, including domain renewal, email, and optional setup help.">
   <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon/fw2027/icon-16.png">
   <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon/fw2027/icon-32.png">
   <link rel="icon" type="image/svg+xml" sizes="any" href="/img/favicon/fw2027/icon.svg">
@@ -28,7 +28,7 @@
       <div class="hero-actions" data-dock-source>
         <a class="btn btn-primary btn-large" href="mailto:cooper@functionalwebsites.com?subject=Hosting%20Setup%20Inquiry" data-action="ask" data-label="ask about setup">Ask Us to Set It Up</a>
         <button type="button" class="fw-phone-button" data-phone-contact aria-label="Call or text 714-988-3466">714-988-3466</button>
-        <a class="btn btn-secondary btn-large" href="#compare" data-action="compare" data-label="compare hosts">Compare Free Options</a>
+        <a class="btn btn-secondary btn-large" href="#compare" data-action="compare" data-label="compare costs">Compare hosting costs</a>
         <a href="#setup" data-action="setup" data-label="setup costs">Setup and annual costs</a>
       </div>
     </div>
@@ -57,16 +57,14 @@
 
   <section class="section" id="compare" data-actions="features setup">
     <div class="section-header">
-      <h2>GitHub Pages vs. Cloudflare Pages</h2>
-      <p>A free plan can work well for a simple site. Check each provider’s terms for business use before choosing one.</p>
+      <h2>What’s on your bill?</h2>
+      <p>Pull up your last renewal email. Which part pays for the website, and which part pays for things you’ll still need if you move?</p>
     </div>
 
     <a href="#hosting-features" data-action="features" data-label="see comparison" data-dock-source>See comparison</a>
     <div class="note-box">
-      <p>What matters most? Whether you can run your type of site, how much space you need for photos, and what happens when traffic picks up.</p>
+      <p>For a business site with photos, hours, and contact info, I’d check whether the free plan on Cloudflare Pages fits. Check the terms for business use and the file limits before you switch.</p>
       <div class="source-links">
-        <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages">GitHub Pages docs</a>
-        <a href="https://docs.github.com/en/enterprise-cloud@latest/pages/getting-started-with-github-pages/github-pages-limits">GitHub Pages limits</a>
         <a href="https://developers.cloudflare.com/pages/platform/limits/">Cloudflare Pages limits</a>
         <a href="https://developers.cloudflare.com/pages/configuration/custom-domains/">Cloudflare custom domains</a>
       </div>
@@ -74,49 +72,42 @@
   </section>
 
   <section id="hosting-features" class="hosting-table" aria-label="Hosting features" data-actions="setup ask">
-    <div class="comparison-wrap" tabindex="0" role="region" aria-label="Hosting comparison">
-      <table class="comparison">
-        <thead>
-          <tr>
-            <th>Question</th>
-            <th>GitHub Pages</th>
-            <th>Cloudflare Pages</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Best fit</td>
-            <td>Simple static sites where the files live in a GitHub repository.</td>
-            <td>Static sites that benefit from Cloudflare DNS, edge delivery, previews, and room for future technical features.</td>
-          </tr>
-          <tr>
-            <td>Cost for most static sites</td>
-            <td>Free for public repositories on GitHub Free. Private repository publishing requires a paid GitHub plan.</td>
-            <td>Free plan available with generous static site limits, including custom domains and build minutes.</td>
-          </tr>
-          <tr>
-            <td>Custom domain</td>
-            <td>Supported. You point DNS records to GitHub Pages and can use HTTPS.</td>
-            <td>Supported. Apex domains work best when the domain uses Cloudflare nameservers; subdomains can use a CNAME.</td>
-          </tr>
-          <tr>
-            <td>Traffic and limits</td>
-            <td>Good for normal small business traffic. GitHub lists soft limits such as published site size and monthly bandwidth.</td>
-            <td>Good for normal small business traffic. Cloudflare lists free-plan limits for builds, files, custom domains, and asset size.</td>
-          </tr>
-          <tr>
-            <td>Ease for non-technical owners</td>
-            <td>Simple once configured, but GitHub can feel unfamiliar if you do not use repositories.</td>
-            <td>Clear dashboard, but DNS and Pages settings can still be intimidating if you have never used Cloudflare.</td>
-          </tr>
-          <tr>
-            <td>My usual recommendation</td>
-            <td>Use it when you want the simplest repository-to-website setup and do not need extra platform features.</td>
-            <td>Use it when you want strong DNS control, fast global delivery, and a path toward more advanced web features later.</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <table class="comparison" aria-label="Costs of a website builder plan and a static site">
+      <thead>
+        <tr>
+          <th scope="col">Builder plan</th>
+          <th scope="col">Static site</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="rowgroup" colspan="2">Hosting</th></tr>
+        <tr>
+          <td>You pay for the editor, too.</td>
+          <td>A free plan may cover your site.</td>
+        </tr>
+      </tbody>
+      <tbody>
+        <tr><th scope="rowgroup" colspan="2">Web address</th></tr>
+        <tr>
+          <td>Often free for the first year.</td>
+          <td>Keep your domain and pay to renew it.</td>
+        </tr>
+      </tbody>
+      <tbody>
+        <tr><th scope="rowgroup" colspan="2">Email and bookings</th></tr>
+        <tr>
+          <td>Check what’s in the bundle.</td>
+          <td>Count any separate fees.</td>
+        </tr>
+      </tbody>
+      <tbody>
+        <tr><th scope="rowgroup" colspan="2">Moving again</th></tr>
+        <tr>
+          <td>You may have to rebuild.</td>
+          <td>Take your files to another host.</td>
+        </tr>
+      </tbody>
+    </table>
   </section>
 
   <section class="section" id="setup" data-actions="ask phone">
@@ -128,12 +119,12 @@
       <div class="service-card">
         <h3>One-Time Setup</h3>
         <div class="price">Flat fee</div>
-        <p class="service-note">GitHub Pages or Cloudflare Pages setup</p>
+        <p class="service-note">Cloudflare Pages setup</p>
         <p>I put your files online, connect your web address, check the connection, and hand over access.</p>
         <details>
           <summary>What’s included</summary>
           <ul>
-            <li>Repository-to-site deployment setup</li>
+            <li>Publishing your site files</li>
             <li>Custom domain connection</li>
             <li>HTTPS check</li>
             <li>Basic handoff so you know where things live</li>
@@ -149,9 +140,9 @@
         <details>
           <summary>What’s included</summary>
           <ul>
-            <li>We keep an eye on the repo and deployment status</li>
-            <li>We publish content updates when you provide the exact changes</li>
-            <li>We coordinate GitHub or Cloudflare hosting details</li>
+            <li>I check that your latest changes are online</li>
+            <li>I publish the updates you send me</li>
+            <li>I coordinate hosting changes with you</li>
             <li>Design or custom code updates are available at an hourly rate</li>
           </ul>
         </details>

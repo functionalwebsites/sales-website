@@ -243,6 +243,10 @@ details > :last-child { margin-bottom: 1.5em; }
 table { text-align: left; border-spacing: 0; width: 100%; min-width: 38rem; }
 th, td { padding: .8em 1em .8em 0; vertical-align: top; }
 th { text-decoration: underline; text-underline-offset: .15em; }
+#hosting-features table { min-width: 0; max-width: 82ch; table-layout: fixed; }
+#hosting-features th[scope=rowgroup] { text-decoration: none; padding-bottom: 0; }
+#hosting-features td { padding-top: .2em; }
+#hosting-features :is(td, th):last-child { padding-right: 0; }
 summary { width: fit-content; }
 details[open] > summary { font-weight: bold; }
 
@@ -538,7 +542,22 @@ body[data-view]:not([data-view=""]) :is(.blog-next, .blog-progress) { display: n
 .previous-homepage { margin-block: 1.8em; }
 .previous-homepage img { display: block; }
 .previous-homepage figcaption { margin-top: .7em; font-size: .9em; }
+.site-comparison legend { padding: 0; margin-bottom: .5em; font-weight: bold; }
+.site-comparison label { display: inline-block; padding: .5em .7em; cursor: pointer; text-decoration: underline; text-underline-offset: .15em; }
+.site-comparison input:checked + label { background: var(--ink); color: var(--paper); text-decoration: none; }
+.site-comparison input:focus-visible + label { outline: 3px solid var(--ink); outline-offset: 3px; }
+.site-comparison figure { margin-block: .8em 1.5em; }
+.site-comparison figure a { display: block; }
+.site-comparison img { width: 100%; aspect-ratio: 8 / 5; object-fit: cover; object-position: top; }
+@media screen {
+  .site-comparison #before:checked ~ #after-shot, .site-comparison #after:checked ~ #before-shot { display: none; }
+}
 .blog-article table { min-width: 0; }
+.move-costs caption { text-align: left; font-weight: bold; }
+.move-costs th { text-decoration: none; }
+.move-costs tbody th { font-weight: 400; }
+.move-costs td { text-align: right; padding-right: 0; }
+.move-costs tfoot > tr > * { font-weight: bold; border-top: 1px solid; }
 pre, code { font-family: inherit; font-size: .95em; white-space: pre-wrap; }
 .blog-callout { margin-block: 2em; font-weight: 700; }
 

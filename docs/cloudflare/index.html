@@ -403,15 +403,15 @@
       </article>
 
       <article class="doc-card">
-        <h2>Option 2: GitHub Integration (Recommended)</h2>
+        <h2>Option 2: Connect a GitHub repository</h2>
         <ol>
-          <li>Push your exported site to a GitHub repository</li>
+          <li>Upload the public files to a <a href="/docs/github/">GitHub repository</a></li>
           <li>Go to <a href="https://pages.cloudflare.com">pages.cloudflare.com</a></li>
           <li>Click <strong>Connect to Git</strong></li>
           <li>Authorize GitHub and select your repository</li>
           <li>Set build settings (leave blank for static sites)</li>
           <li>Click <strong>Deploy</strong></li>
-          <li>Every push to GitHub automatically deploys your site</li>
+          <li>Check the production branch and automatic deployment settings in Cloudflare</li>
         </ol>
       </article>
 
@@ -420,7 +420,7 @@
         <ol>
           <li>In your Cloudflare Pages project, click <strong>Custom Domain</strong></li>
           <li>Enter your domain name</li>
-          <li>Follow the setup instructions (usually just updating nameservers)</li>
+          <li>Follow <a href="https://developers.cloudflare.com/pages/configuration/custom-domains/">the DNS instructions for your domain or subdomain</a></li>
           <li>Your site is now accessible at your custom domain</li>
           <li>HTTPS is automatically enabled</li>
         </ol>
@@ -490,42 +490,23 @@
       </article>
 
       <article class="doc-card">
-        <h2>GitHub Pages vs Cloudflare Pages</h2>
+        <h2>How will you publish updates?</h2>
+        <p>Choose your workflow before creating the project. Switching from Direct Upload to Git integration requires a new Cloudflare Pages project.</p>
         <table>
           <tr>
-            <th>Feature</th>
-            <th>GitHub Pages</th>
-            <th>Cloudflare Pages</th>
+            <th scope="col">Method</th>
+            <th scope="col">Where your files come from</th>
+            <th scope="col">How to publish a change</th>
           </tr>
           <tr>
-            <td><strong>Cost</strong></td>
-            <td>Free</td>
-            <td>Free</td>
+            <th scope="row"><a href="https://developers.cloudflare.com/pages/get-started/direct-upload/">Direct Upload</a></th>
+            <td>A folder or ZIP of your public files.</td>
+            <td>Upload a fresh copy to your project.</td>
           </tr>
           <tr>
-            <td><strong>Deploy Method</strong></td>
-            <td>Git push only</td>
-            <td>Direct upload or Git</td>
-          </tr>
-          <tr>
-            <td><strong>Performance</strong></td>
-            <td>Good</td>
-            <td>Excellent (edge CDN)</td>
-          </tr>
-          <tr>
-            <td><strong>SSL/HTTPS</strong></td>
-            <td>Free, auto</td>
-            <td>Free, auto</td>
-          </tr>
-          <tr>
-            <td><strong>Custom Domain</strong></td>
-            <td>Supported</td>
-            <td>Supported</td>
-          </tr>
-          <tr>
-            <td><strong>Analytics</strong></td>
-            <td>Not built-in</td>
-            <td>Built-in</td>
+            <th scope="row"><a href="https://developers.cloudflare.com/pages/get-started/git-integration/">Git integration</a></th>
+            <td>A connected repository.</td>
+            <td>Push changes to the production branch. Cloudflare can publish them automatically.</td>
           </tr>
         </table>
       </article>

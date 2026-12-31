@@ -4,7 +4,7 @@
 <meta name="color-scheme" content="only light">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Deploy your Functional Websites site to GitHub Pages manually or directly from the builder with Pro.">
+  <meta name="description" content="Track website changes in a GitHub repository. Upload files manually or with Pro and keep a private backup for editing.">
   <link rel="apple-touch-icon" sizes="180x180" href="/img/favicon/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon/favicon-16x16.png">
@@ -14,7 +14,7 @@
   <meta name="msapplication-TileColor" content="#f5efe0">
   <meta name="msapplication-config" content="/img/favicon/browserconfig.xml">
   <meta name="theme-color" content="#f5efe0">
-  <title>GitHub Pages Deployment — Functional Websites</title>
+  <title>Store website files in a GitHub repository — Functional Websites</title>
   <link rel="stylesheet" href="/components/hero-gear.css">
   <link rel="stylesheet" href="/styles/docs.css">
 </head>
@@ -24,227 +24,54 @@
   <main>
     <section class="hero gear-hero">
       <div class="hero-copy">
-        <div class="eyebrow">GitHub Pages Guide</div>
-        <h1>Deploy with GitHub Pages</h1>
-        <p>Host your exported site on GitHub Pages for free, or use the builder's direct GitHub deployment workflow with Pro.</p>
+        <div class="eyebrow">GitHub guide</div>
+        <h1>Keep track of your site files</h1>
+        <p>A GitHub repository is a folder with a history. If you break a layout on Friday, you can look back at Thursday’s code and see what changed.</p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="https://github.com/new">Create Repository</a>
-          <a class="btn btn-secondary" href="https://build.functionalwebsites.com/">Open Builder</a>
-          <a class="btn btn-secondary" href="https://docs.functionalwebsites.com/">Back to Docs</a>
+          <a class="btn btn-primary" href="https://github.com/new">Create a repository</a>
+          <a class="btn btn-secondary" href="https://docs.functionalwebsites.com/cloudflare/">Publish with Cloudflare Pages</a>
+          <a class="btn btn-secondary" href="https://docs.functionalwebsites.com/">Back to docs</a>
         </div>
       </div>
       <aside class="hero-card">
-        <strong>Two deployment options</strong>
+        <strong>Keep two copies</strong>
         <ul>
-          <li>Export a ZIP and push files yourself</li>
-          <li>Deploy directly from the builder with Pro</li>
-          <li>Use GitHub Pages for free static hosting</li>
-          <li>Keep your token private and scoped carefully</li>
+          <li>Keep the original ZIP privately so you can reopen the project.</li>
+          <li>Use the repository for the files visitors receive.</li>
         </ul>
       </aside>
     </section>
 
     <section class="section">
       <article class="doc-card">
-        <h2>Choose a Workflow</h2>
-        <p>GitHub Pages hosts static files from a GitHub repository. Functional Websites gives you two reasonable ways to get your site there:</p>
-        <div class="mini-grid">
-          <div class="mini-card">
-            <strong>Option 1: Export and push yourself</strong>
-            <p>Free. Best if you are comfortable using GitHub's web UI or command line and do not want to store a GitHub token in the builder.</p>
-          </div>
-          <div class="mini-card">
-            <strong>Option 2: Direct deploy from builder</strong>
-            <p>Pro feature. Best if you want the builder to create/update repository files for you after you connect GitHub with a token.</p>
-          </div>
-          <div class="mini-card">
-            <strong>Security tradeoff</strong>
-            <p>Direct deploy is faster, but it requires a GitHub token. Treat that token like a password.</p>
-          </div>
-        </div>
-      </article>
-
-      <article class="doc-card">
-        <h2>Before You Start</h2>
-        <ul>
-          <li>A GitHub account.</li>
-          <li>A Functional Websites project ready to publish.</li>
-          <li>For manual export: a repository and either Git installed locally or comfort using GitHub's browser upload flow.</li>
-          <li>For direct deploy: Pro unlocked in the builder and a GitHub personal access token.</li>
-        </ul>
-      </article>
-
-      <article class="doc-card">
-        <h2>Option 1: Export and Publish Yourself</h2>
-        <p>This path keeps GitHub credentials out of the builder. It is the simplest security model and ZIP export stays free.</p>
-
-        <h3>Step 1: Export the Site</h3>
+        <h2>Upload files by hand</h2>
         <ol>
-          <li>Open your project in the Site Builder.</li>
-          <li>Choose <strong>Download ZIP</strong> in Tools or <strong>Download</strong> beside the website on the dashboard.</li>
-          <li>Keep the original ZIP private. Extract a copy and <a href="/docs/export-selfhost/">separate the public files</a> from the builder project data before committing.</li>
-          <li>Confirm the extracted folder contains <code>index.html</code> at the root.</li>
-        </ol>
-
-        <h3>Step 2: Create a Repository</h3>
-        <ol>
-          <li>Go to <a href="https://github.com/new">github.com/new</a>.</li>
-          <li>Name the repository, for example <code>my-website</code>.</li>
-          <li>Choose <strong>Public</strong> unless you have a GitHub plan that supports Pages for private repositories.</li>
-          <li>Create the repository.</li>
-        </ol>
-
-        <h3>Step 3A: Upload in the Browser</h3>
-        <ol>
-          <li>Open your new repository on GitHub.</li>
-          <li>Choose <strong>uploading an existing file</strong> or <strong>Add file > Upload files</strong>.</li>
-          <li>Drag in the exported files and folders, including <code>index.html</code>.</li>
-          <li>Commit the upload to the <code>main</code> branch.</li>
-        </ol>
-
-        <h3>Step 3B: Or Push with Git</h3>
-        <p>Open Terminal, navigate to your site folder, and run:</p>
-        <div style="background: var(--paint-0a0d0d,#0a0d0d); border: 1px solid var(--paint-2a3333,#2a3333); border-radius: 12px; padding: 16px; margin-top: 12px; overflow-x: auto; font-family: monospace; font-size: 13px;">
-git init<br>
-git add .<br>
-git commit -m "Initial site commit"<br>
-git branch -M main<br>
-git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPO-NAME.git<br>
-git push -u origin main
-        </div>
-        <p style="margin-top: 16px;"><strong>Replace:</strong> YOUR-USERNAME with your GitHub username and YOUR-REPO-NAME with your repository name.</p>
-
-        <h3>Step 4: Enable GitHub Pages</h3>
-        <ol>
-          <li>Go to the repository on GitHub.</li>
-          <li>Open <strong>Settings</strong>.</li>
-          <li>Open <strong>Pages</strong> in the sidebar.</li>
-          <li>Set the source to <strong>Deploy from a branch</strong>.</li>
-          <li>Select <strong>main</strong> and the folder where your site files live, usually <strong>/root</strong>.</li>
-          <li>Save. Your site will publish at <code>https://YOUR-USERNAME.github.io/YOUR-REPO-NAME</code>.</li>
+          <li>In the builder, choose <strong>Tools</strong> and <strong>Download ZIP</strong>. Keep the ZIP intact and extract a copy.</li>
+          <li><a href="https://docs.functionalwebsites.com/export-selfhost/">Separate the public files</a> from the project data. Check that <code>index.html</code> is at the top of your site folder and keep the folders for images, styles, and scripts together.</li>
+          <li>Create a repository on GitHub. Choose private if you want to control who sees the source files.</li>
+          <li>Upload the contents of the site folder. Review the file list, describe the change, and commit it. A commit records a version you can come back to.</li>
         </ol>
       </article>
 
       <article class="doc-card">
-        <h2>Option 2: Deploy Directly from the Builder (Pro)</h2>
-        <p>Direct GitHub deployment lets the builder create or update repository files for you. This is faster for repeated updates, but it requires a GitHub personal access token.</p>
-
-        <h3>Step 1: Create a GitHub Token</h3>
+        <h2>Upload from the builder with Pro</h2>
         <ol>
-          <li>Sign in to GitHub.</li>
-          <li>Open <strong>Settings</strong> from your GitHub profile menu.</li>
-          <li>Open <strong>Developer settings</strong>.</li>
-          <li>Open <strong>Personal access tokens</strong>.</li>
-          <li>Prefer a fine-grained token when possible. Limit it to the repository or organization you plan to deploy to.</li>
-          <li>Grant only the permissions needed to create/update repository contents. If you use classic tokens, avoid broad scopes unless you understand the risk.</li>
-          <li>Set an expiration date. Shorter is safer.</li>
-          <li>Generate the token and copy it once. GitHub will not show it again.</li>
-        </ol>
-
-        <h3>Step 2: Store the Token in the Builder</h3>
-        <ol>
-          <li>Open the Site Builder.</li>
-          <li>Unlock Pro if you have not already.</li>
-          <li>Open <strong>Settings</strong>.</li>
-          <li>Find <strong>GitHub Integration</strong>.</li>
-          <li>Paste your token into <strong>Personal Access Token</strong>.</li>
-          <li>Enter your default GitHub username or organization.</li>
-          <li>Click <strong>Save &amp; Verify</strong>.</li>
-        </ol>
-
-        <h3>Step 3: Deploy</h3>
-        <ol>
-          <li>Open the project you want to publish.</li>
-          <li>Click <strong>Deploy</strong>.</li>
-          <li>Choose GitHub as the target.</li>
-          <li>Enter the repository name, branch, and optional folder.</li>
-          <li>Start the deploy. The builder will prepare the HTML files and upload them to GitHub.</li>
-          <li>After the files are in GitHub, enable GitHub Pages for that branch/folder if you have not already.</li>
+          <li>Connect GitHub in <strong>Settings</strong>. Use a token with only the access you need. Keep it out of your website files.</li>
+          <li>Choose <strong>Deploy</strong>, then <strong>GitHub repository</strong>. Check the owner, repository name, branch, and optional subfolder.</li>
+          <li><strong>The builder creates new repositories as public.</strong> For private work, create a private repository first and check the name carefully.</li>
+          <li>Choose <strong>Upload files</strong>, then <strong>View repository</strong> to check your changes.</li>
         </ol>
       </article>
 
       <article class="doc-card">
-        <h2>Protect Your GitHub Token</h2>
-        <p>A GitHub token can allow code or tools to modify repositories under your account. Treat it like a password.</p>
-        <ul>
-          <li>Do not paste your token into chats, emails, public issues, screenshots, or repository files.</li>
-          <li>Use the least access that works. Repository-specific fine-grained tokens are safer than broad account-wide tokens.</li>
-          <li>Set an expiration date and rotate tokens periodically.</li>
-          <li>Remove tokens you no longer use from GitHub's token settings.</li>
-          <li>If a token is exposed, revoke it immediately and create a new one.</li>
-          <li>Do not use a token from a shared or public computer.</li>
-          <li>Remember that browser storage is not a vault. Direct deploy is convenient, but manual export is safer if you do not want credentials stored in the browser.</li>
-        </ul>
+        <h2>When does the site change?</h2>
+        <p>Your host puts the files online. If you connect a branch to <a href="https://docs.functionalwebsites.com/cloudflare/">Cloudflare Pages</a>, changes to that branch can publish automatically. If you upload files by hand, repeat that upload with your host when you’re ready.</p>
       </article>
 
       <article class="doc-card">
-        <h2>Custom Domains</h2>
-        <ol>
-          <li>Buy or use a domain from your registrar.</li>
-          <li>Open your domain's DNS settings.</li>
-          <li>For a subdomain such as <code>www.example.com</code>, create a <strong>CNAME</strong> record pointing to <code>YOUR-USERNAME.github.io</code>.</li>
-          <li>In GitHub, open repository <strong>Settings > Pages</strong> and enter your custom domain.</li>
-          <li>Wait for DNS and HTTPS certificate provisioning. This can take minutes or, in some cases, several hours.</li>
-        </ol>
+        <h2>Open the project again</h2>
+        <p>Use <strong>Upload Existing Site</strong> on the dashboard with your original ZIP to restore the builder project. If you only have the published files, <strong>Import from GitHub</strong> can bring static HTML back into the builder. You may need to rebuild some editing controls.</p>
       </article>
-
-      <article class="doc-card">
-        <h2>Updating Your Site Later</h2>
-        <ul>
-          <li><strong>Manual export:</strong> download a fresh ZIP, replace the old files in your repository, and commit/push again.</li>
-          <li><strong>Direct deploy:</strong> open the project in the builder, click <strong>Deploy</strong>, and publish to the same repository/branch.</li>
-          <li>For important launches, preview the site before deploy and keep a known-good ZIP backup.</li>
-        </ul>
-      </article>
-
-      <article class="doc-card">
-        <h2>Troubleshooting</h2>
-        <h3>Site Not Showing?</h3>
-        <ul>
-          <li>Verify <code>index.html</code> is in the folder GitHub Pages is publishing.</li>
-          <li>Check that Pages is enabled in repository settings.</li>
-          <li>Wait a minute or two, then refresh.</li>
-          <li>Check the repository's <strong>Actions</strong> or <strong>Pages</strong> status if GitHub reports a build or publish error.</li>
-        </ul>
-
-        <h3>Broken Links or Images?</h3>
-        <ul>
-          <li>Make sure all exported HTML, CSS, JavaScript, and image files were uploaded.</li>
-          <li>Keep folder names intact, especially the exported <code>images</code> folder.</li>
-          <li>Check for uppercase/lowercase filename mismatches. GitHub hosting is case-sensitive.</li>
-        </ul>
-
-        <h3>Token or Deploy Errors?</h3>
-        <ul>
-          <li>Confirm the token has access to the target repository or organization.</li>
-          <li>Confirm the repository name and owner are spelled correctly.</li>
-          <li>If GitHub returns <strong>Not Found</strong>, the token may not have permission even if the repository exists.</li>
-          <li>If you suspect token exposure, revoke it in GitHub immediately.</li>
-        </ul>
-      </article>
-
-      <article class="doc-card">
-        <h2>Best Practices</h2>
-        <ul>
-          <li><strong>Use clear repository names:</strong> A readable repo name makes the GitHub Pages URL easier to share.</li>
-          <li><strong>Keep exports small:</strong> Compress large images before publishing.</li>
-          <li><strong>Test before publishing:</strong> Use Preview in the builder and check mobile layout.</li>
-          <li><strong class="callout">Protect credentials:</strong> Prefer manual export if you do not want to store a token in your browser.</li>
-        </ul>
-      </article>
-    </section>
-
-    <section class="section">
-      <div class="cta">
-        <div class="eyebrow">Next Steps</div>
-        <h2>Ready to deploy?</h2>
-        <p>Use manual export for the safest credential model, or use Pro direct deploy when speed matters.</p>
-        <div class="cta-actions">
-          <a class="btn btn-primary" href="https://github.com/new">Create Repository</a>
-          <a class="btn btn-secondary" href="https://build.functionalwebsites.com/">Open Builder</a>
-          <a class="btn btn-secondary" href="https://docs.functionalwebsites.com/">View All Guides</a>
-        </div>
-      </div>
     </section>
   </main>
 

@@ -725,7 +725,7 @@ function showWhyGoProModal() {
       <div style="display: grid; gap: 10px; margin-bottom: 18px;">
         <div style="background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 12px;">
           <strong>Direct deploys</strong>
-          <p style="color: var(--text2); margin: 4px 0 0; font-size: 13px; line-height: 1.45;">Publish straight to GitHub Pages or Cloudflare Pages without manually moving ZIP files around.</p>
+          <p style="color: var(--text2); margin: 4px 0 0; font-size: 13px; line-height: 1.45;">Publish to Cloudflare Pages or upload files to a GitHub repository directly from the builder.</p>
         </div>
         <div style="background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 12px;">
           <strong>Reusable libraries</strong>
@@ -993,7 +993,7 @@ function checkProThenDeploy() {
   if (!isProUnlocked()) {
     showProUpsell(
       'Deploy Website',
-      'Deploy directly to GitHub Pages or Cloudflare Pages with Pro. ZIP export stays free for all users.'
+      'With Pro, publish to Cloudflare Pages or upload files to a GitHub repository. ZIP export stays free for all users.'
     );
     return false;
   }
