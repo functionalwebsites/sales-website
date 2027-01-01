@@ -255,11 +255,11 @@ function layerLabel(entry) {
   const name = node.attrs.id ? '#'+node.attrs.id : layerText(node) || node.attrs.alt || node.attrs['aria-label'] || '';
   return '<'+node.tag+'> '+name.slice(0,55);
 }
-function renderHTMLLayers() {
+function renderHTMLLayers(reuseTree=false) {
   const list = document.getElementById('layout-list');
   if (!_projectData || !list) return;
   const previous = list.contains(document.activeElement) && document.activeElement.dataset.layer;
-  buildLayers();
+  if (!reuseTree) buildLayers();
   syncInsertPosition();
   list.replaceChildren();
   if (!layerNodes.length) {
@@ -291,7 +291,9 @@ function renderHTMLLayers() {
       el.setAttribute('aria-expanded',String(open));
     }
     const text = document.createElement('span');
-    text.textContent = label;
+    const tag = document.createElement('code');
+    tag.textContent = '<'+entry.node.tag+'>';
+    text.append(tag,label.slice(tag.textContent.length));
     line.title = label;
     line.append(disclosure,text);
     line.onclick = ()=>selectLayer(entry,true);
@@ -439,7 +441,20 @@ function bindCanvasLayers(doc) {
   },true);
   showLayerSelection();
 }
-const layerOutlineCSS = '[data-layer-active] {outline:2px solid currentColor!important;outline-offset:2px} [data-visual-layer]:hover:not(:has([data-visual-layer]:hover)),[data-editor-layer]:hover:not(:has([data-editor-layer]:hover)){outline:1px dashed currentColor;cursor:pointer} [data-edit-text]:hover {cursor:text!important} :where([data-edit-text]:empty) {min-width:1ch;height:1em} [data-edit-text][contenteditable] {outline:2px solid currentColor!important;outline-offset:2px;user-select:text!important;cursor:text!important}';
+// Draw inside filled boxes so white ink on a colored block stays visible
+// even when the surrounding page is white. Leave the text caret clear.
+const layerOutlineCSS = `
+  [data-layer-active] { outline:2px dotted currentColor!important; outline-offset:-2px }
+  [data-layer-active][data-edit-text] { outline-offset:1px }
+  [data-visual-layer]:hover:not(:has([data-visual-layer]:hover)),
+  [data-editor-layer]:hover:not(:has([data-editor-layer]:hover)) { outline:1px dashed currentColor; cursor:pointer }
+  [data-edit-text]:hover { cursor:text!important }
+  :where([data-edit-text]:empty) { min-width:1ch; height:1em }
+  [data-edit-text][contenteditable] {
+    outline:2px solid currentColor!important; outline-offset:2px;
+    user-select:text!important; cursor:text!important
+  }
+`;
 
 function confirmMarkupChange(subject,onConfirm,pageChange = false) {
   const dialog = document.getElementById('markup-warning');
@@ -640,8 +655,10 @@ function renderLayerProperties(panel,entry) {
     if (item === entry) text('strong','<'+item.node.tag+'>',crumbs);
     else action('<'+item.node.tag+'>',()=>selectLayer(item),crumbs);
   });
-  renderMovementControls(form,entry);
-  const tools = text('div','');
+  const actions=liveSource.enabled ? text('details','') : form;
+  if (actions!==form) text('summary','Element actions',actions);
+  renderMovementControls(actions,entry);
+  const tools = text('div','',actions);
   tools.className = 'layer-actions';
   if (childList(block,entry) || (raw && containerTags.has(node.tag) && acceptsChildren(node))) action('Add inside',startNesting,tools);
   if (!isComponentEditor()) {
@@ -685,6 +702,7 @@ function renderLayerProperties(panel,entry) {
         const to = loc?.endOffset ?? from;
         commitLayer(current,patchSource(current.source,[{from,to,value:escapeHtml(value)}]),current.node.index,live);
       },true,form,live);
+      input.dataset.textIndex=Math.max(0,textIndex);
       if (editableLayer(entry)) {
         input.dataset.layerText='';
         input.rows=2;
@@ -899,7 +917,7 @@ function revealLayer(entry,wholeElement = false) {
   if (target) selectCodeNode(target,wholeElement);
   else sourceEditor.focus();
 }
-function layerCodeNode(entry,nodes) {
+function layerCodeNode(entry,nodes,documentSource=pageSource()) {
   const {block,node,source} = entry;
   if (!block) return nodes[node.index];
   // Generated tags use classes in page source. Locate them by their owner
@@ -920,11 +938,11 @@ function layerCodeNode(entry,nodes) {
   const repeated = layerNodes.filter(n=>!n.node.index && n.source===source && n.block?.props.blocks?.length===block.props.blocks?.length).findIndex(n=>n.block===block);
   let start = 0;
   for (let i=0;i<=repeated;i++) {
-    start = pageSource().indexOf(rendered,i ? start+rendered.length : 0);
+    start = documentSource.indexOf(rendered,i ? start+rendered.length : 0);
     if (start<0) break;
   }
   const opening = source.slice(node.loc.startOffset,node.loc.startTag.endOffset);
-  if (start<0 && rendered!==source) start=pageSource().indexOf(rendered);
-  const offset = start>=0 ? start+node.loc.startOffset : pageSource().indexOf(opening);
+  if (start<0 && rendered!==source) start=documentSource.indexOf(rendered);
+  const offset = start>=0 ? start+node.loc.startOffset : documentSource.indexOf(opening);
   return nodes.find(n=>n.loc.startOffset===offset);
 }

@@ -36,7 +36,16 @@ try {
     const button=page.frameLocator('#canvas-iframe').locator(slot);
     await button.waitFor();
     for (const selector of ['.canvas-wrap','#canvas-frame','#canvas-iframe']) {
-      assert.equal(await page.locator(selector).evaluate(el=>getComputedStyle(el).backgroundColor),papers.white,selector);
+      const [color,image,border]=await page.locator(selector).evaluate(el=>{
+        const style=getComputedStyle(el);
+        return [style.backgroundColor,style.backgroundImage,style.borderTopWidth];
+      });
+      assert.equal(color,papers.white,selector);
+      if (selector==='.canvas-wrap') assert.match(image,/image\/svg/);
+      else {
+        assert.equal(image,'none',selector);
+        assert.equal(border,'0px',selector);
+      }
     }
     assert.deepEqual(await button.evaluate(el=>[getComputedStyle(el).backgroundColor,getComputedStyle(el).color]),[papers.white,black]);
   }
@@ -64,6 +73,8 @@ ${js}
   async function check(selector,language,background='white') {
     const field=page.locator(selector+' .cm-content');
     await field.waitFor();
+    // A glyph inside the editable region would displace the caret and placeholders.
+    assert.equal(await field.evaluate(el=>getComputedStyle(el,'::before').maskImage),'none');
     // The file editor draws its own cursor. Compact fields use the native caret.
     if (selector==='#code-editor') await page.locator(selector+' .cm-cursor').first().waitFor({state:'attached'});
     const rendered=await field.evaluate(el=>{
@@ -114,6 +125,9 @@ ${js}
     await page.click('#section-code [data-lang='+language+']');
     await sectionEditor(page).fill(texts[language]);
     await check('#section-source',language);
+    assert.deepEqual(await page.locator('#section-code [data-lang='+language+']').evaluate(el=>[
+      getComputedStyle(el).backgroundColor,getComputedStyle(el,'::before').backgroundColor
+    ]),[{html:red,css:blue,js:green}[language],papers.white]);
     await theme('green','black');
     await check('#section-source',language,'green');
     await theme('white','black');
@@ -156,6 +170,20 @@ ${js}
       if (text===background) continue;
       await theme(background,text);
       const palette=await check('#code-editor','html',background);
+      const marks=await page.evaluate(()=>{
+        const icon=selector=>getComputedStyle(document.querySelector(selector),'::before');
+        const glyphs=['#file-path','[data-file="css/pages.css"]','[data-file="js/main.js"]'].map(icon);
+        return {
+          colors:glyphs.map(style=>style.backgroundColor),
+          shapes:new Set(glyphs.map(style=>style.maskImage).filter(value=>value!=='none')).size,
+          selected:icon('#file-tree [aria-current=true]').backgroundColor,
+          tag:getComputedStyle(document.querySelector('#element-list code')).color
+        };
+      });
+      assert.equal(marks.shapes,3);
+      assert.deepEqual(marks.colors,[palette[red],palette[blue],palette[green]]);
+      assert.equal(marks.tag,palette[red]);
+      assert.equal(marks.selected,papers[background]);
       if (expected) assert.deepEqual(palette,expected);
       expected=palette;
     }

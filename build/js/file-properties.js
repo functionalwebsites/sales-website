@@ -1,4 +1,4 @@
-// File selection belongs to the workspace. Only Code mounts a source editor.
+// File selection belongs to the workspace. Properties can also sit beside live code.
 function openFileProperties(path) {
   const pageIndex=_projectData.pages.findIndex((page,i)=>pageFile(page,i)===path);
   if (workspace.classList.contains('panel-right-collapsed')) toggleBuilderPanel('right',false);
@@ -58,7 +58,9 @@ function renderFileProperties(panel) {
   panel.replaceChildren();
   const form=inspectorControl(panel,'div',null,'file-properties');
   const bar=inspectorControl(form,'div',null,'file-bar');
-  inspectorControl(bar,'h2',file.path).tabIndex=-1;
+  const heading=inspectorControl(bar,'h2',file.path);
+  heading.tabIndex=-1;
+  heading.dataset.subject=file.path.split('.').pop().toLowerCase();
   fileButton(bar,'Rename',()=>fileAction('rename'));
   fileButton(bar,'Delete',()=>fileAction('delete')).disabled=file.pageIndex!=null && _projectData.pages.length===1;
   const restore=fileButton(bar,file.pageIndex==null?'Restore file':'Restore visual',()=>fileAction('reset'));
@@ -172,11 +174,12 @@ function stylesheetFields(form,file,write) {
   });
   const fields=inspectorControl(form,'div');
   if (!file.global && !file.added) inspectorControl(form,'p','Editing this generated stylesheet saves a separate copy. Restore the file to follow site settings again.');
-  let rules;
+  let rules,stale;
   function populate(last=false) {
     const selected=selector.selectedIndex;
     const sheet=file.content;
     rules=[];
+    stale=false;
     const seen=new Map();
     declarationParser.parse(sheet).iterate({enter({node}) {
       if (node.name!=='RuleSet') return;
@@ -188,7 +191,7 @@ function stylesheetFields(form,file,write) {
       }
       const count=(seen.get(name)||0)+1;
       seen.set(name,count);
-      rules.push({label:count>1?name+' ('+count+')':name,from:body.from+1,to:body.to-1});
+      rules.push({label:count>1?name+' ('+count+')':name,start:node.from,from:body.from+1,to:body.to-1});
     }});
     selector.replaceChildren(...rules.map((rule,i)=>new Option(rule.label,i)));
     selector.parentElement.hidden=!rules.length;
@@ -207,6 +210,7 @@ function stylesheetFields(form,file,write) {
       const delta=value.length-read().length;
       write(file.content.slice(0,rule.from)+value+file.content.slice(rule.to));
       rule.to+=delta;
+      stale=true;
     }
     const css='x{'+read()+'}';
     const block=declarationParser.parse(css).topNode.firstChild?.getChild('Block');
@@ -221,6 +225,7 @@ function stylesheetFields(form,file,write) {
     for (const key of variables) {
       const value=style.getPropertyValue(key).trim();
       const field=fileField(fields,key.slice(2).replaceAll('-',' '),'text',value);
+      field.parentElement.dataset.cssProperty=key;
       const row=inspectorControl(field.parentElement,'span',null,'file-value');
       row.append(field);
       let color;
@@ -245,6 +250,16 @@ function stylesheetFields(form,file,write) {
   }
   // A nested edit can shift both its ancestors and siblings.
   selector.onchange=()=>populate();
+  selector.dataset.rulePicker='';
+  selector.selectedRule=()=>rules[selector.selectedIndex];
+  selector.followCode=at=>{
+    if (stale) populate();
+    const index=rules.findLastIndex(rule=>rule.start<=at && at<=rule.to);
+    if (index>=0 && selector.selectedIndex!==index) {
+      selector.selectedIndex=index;
+      populate();
+    }
+  };
   populate();
 }
 
@@ -301,6 +316,8 @@ function scriptFields(form,file,write,linked) {
     const n=(occurrences.get(name)||0)+1;
     occurrences.set(name,n);
     const input=fileField(form,n>1?name+' ('+n+')':name,type==='boolean'?'checkbox':type==='number'?'number':setting.value.includes('\n')?'textarea':'text',setting.value);
+    input.dataset.scriptValue='';
+    input.scriptRange=setting;
     if (type==='number') input.step='any';
     input.oninput=()=>{
       if (type==='number' && !Number.isFinite(input.valueAsNumber)) return;

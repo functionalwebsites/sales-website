@@ -52,7 +52,7 @@ body.builder-light { --ink: inherit; --paper: inherit; --display: inherit; }
     cursor:pointer; line-height:1.25; font-weight:500; max-width:100%;
   }
   :is(.props-panel, .settings-body, .modal, dialog, .setup-dialog, .file-pane .file-bar) button:not(nav button):is(:enabled:hover,:active,[aria-pressed=true],.active) {
-    background:var(--ink) !important; color:var(--paper) !important;
+    background:var(--language-color,var(--ink)) !important; color:var(--paper) !important;
   }
   :is(.props-panel, .settings-body, .modal, dialog, .setup-dialog) button :is(span,svg) { color:inherit !important; }
   :is(.props-panel, .settings-body, .modal, dialog) button:disabled { cursor:default !important; text-decoration:none !important; }
@@ -129,6 +129,9 @@ body.builder-light { --ink: inherit; --paper: inherit; --display: inherit; }
     transform: none !important;
   }
   .setup-group, .setup-preview { border: 0 !important; padding-inline: 0; }
+  @media (forced-colors:none) {
+    #setup-preview-stage:has(iframe:not([hidden])) { background:white var(--desktop-dots) !important; }
+  }
   .setup-group legend { padding: 0; }
   .setup-header, .setup-footer { border: none !important; }
   .project-name, .settings-section-title, .modal-title, .editor-title, .panel-title, .blocks-section-label {
@@ -326,6 +329,9 @@ body:has(#view-dashboard.active) #toasts {
 #setup-width { flex:1 1 250px; }
 #view-editor .canvas-wrap { justify-content:flex-start; }
 #canvas-frame { flex:none; max-width:none; margin-inline:auto; transition:none; }
+@media (min-width:768px) {
+  #mode-visual { margin:8px; }
+}
 .width-stage { position:relative; flex:1; min-height:8rem; overflow:hidden; }
 .width-stage iframe { position:absolute; top:0; transform-origin:top left; max-width:none; }
 #section-properties {
@@ -418,7 +424,9 @@ button[data-hint]:enabled::after {
     display:none !important;
   }
   #view-editor :is(.panel-switch,.file-pane) button[aria-pressed=true]:focus-visible,
-  #view-editor .editor-mode-tab.active:focus-visible, #section-code [data-lang]:focus-visible {
+  #view-editor .editor-mode-tab.active:focus-visible, #section-code [data-lang]:focus-visible,
+  #file-tree [aria-current=true]:focus-visible, #learn-lab [data-lang]:focus-visible,
+  #live-source .live-toolbar button:focus-visible, #lab-run:focus-visible, #section-code [data-run]:focus-visible {
     outline-color:var(--ink) !important;
   }
 }

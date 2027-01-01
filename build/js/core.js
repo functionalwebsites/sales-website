@@ -44,6 +44,7 @@ const UNDO_LIMIT = 50;
 let _undoStack = [];
 let _redoStack = [];
 let _undoPending = false;
+let undoTimer;
 let _saveState = 'saved';
 let _projectOpenedAt = Date.now();
 let _zipBackupReminderShown = false;
@@ -102,6 +103,7 @@ function setSaveStatus(state, text = '') {
 }
 
 function markDirty() {
+  liveSource.schedule();
   if (_saveState !== 'saving') setSaveStatus('dirty');
   maybeShowZipBackupReminder();
 }
@@ -167,22 +169,15 @@ function pushUndoDebounced() {
   if (_undoPending) return;
   _undoPending = true;
   pushUndo();
-  setTimeout(() => { _undoPending = false; }, 600);
+  clearTimeout(undoTimer);
+  undoTimer=setTimeout(() => { _undoPending = false; }, 600);
 }
 
 function undo() {
   _undoPending = false;
   if (!_undoStack.length) return;
   _redoStack.push(_snapshot());
-  _restore(_undoStack.pop());
-  clearBuilderSelection();
-  setProjectIdInUrl(STATE.currentProjectId, STATE.currentPageIndex);
-  renderCanvas();
-  renderLayoutList();
-  renderProps();
-  renderTemplatesSection();
-  _updateUndoUI();
-  markDirty();
+  restoreHistory(_undoStack.pop());
   toast('Undone', 'info');
 }
 
@@ -190,16 +185,22 @@ function redo() {
   _undoPending = false;
   if (!_redoStack.length) return;
   _undoStack.push(_snapshot());
-  _restore(_redoStack.pop());
+  restoreHistory(_redoStack.pop());
+  toast('Redone', 'info');
+}
+
+function restoreHistory(snapshot) {
+  const inspector=liveSource.enabled && rememberInspector();
+  _restore(snapshot);
   clearBuilderSelection();
   setProjectIdInUrl(STATE.currentProjectId, STATE.currentPageIndex);
   renderCanvas();
   renderLayoutList();
-  renderProps();
+  if (liveSource.enabled) liveSource.restore(inspector);
+  else renderProps();
   renderTemplatesSection();
   _updateUndoUI();
   markDirty();
-  toast('Redone', 'info');
 }
 
 function _updateUndoUI() {

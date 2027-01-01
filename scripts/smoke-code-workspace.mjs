@@ -102,7 +102,7 @@ try {
   await page.click('#markup-warning [data-continue]');
   await page.frameLocator('#source-visual iframe').getByText('Second draft').waitFor();
   assert.equal(await page.locator('#file-tree').isVisible(),false);
-  await page.click('#source-visual button');
+  await page.getByRole('button',{name:'Edit in Code',exact:true}).click();
   await page.evaluate(()=>saveProject(true));
   await page.reload();
   await page.locator('#source-visual:visible').waitFor();

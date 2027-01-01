@@ -117,6 +117,16 @@ function editOnCanvas() {
   patchCanvas(entry,{edit:true});
 }
 
+// Keep comments on either side of the value, including before !important.
+function declarationValueRange(decl) {
+  const colon=decl.getChild(':');
+  if (!colon) return null;
+  let start=colon.nextSibling, end=decl.lastChild;
+  while (start?.name==='Comment') start=start.nextSibling;
+  while (end && ['Important','Comment'].includes(end.name)) end=end.prevSibling;
+  if (!start || start.name==='Important') return {from:colon.to,to:colon.to};
+  return {from:start.from,to:end.to};
+}
 // Use the same CSS parser as Code mode. Patch the declaration's value range
 // rather than serializing CSSStyleDeclaration, which loses comments and units.
 function rewriteDeclaration(css,property,value) {
@@ -141,13 +151,8 @@ function rewriteDeclaration(css,property,value) {
     const end = match.nextSibling?.name===';' ? match.nextSibling.to : match.to;
     return css.slice(0,match.from-2)+css.slice(end-2);
   }
-  const colon=match.getChild(':');
-  if (!colon) return css;
-  let start=colon.nextSibling;
-  while (start?.name==='Comment') start=start.nextSibling;
-  const from=(start?.from ?? colon.to)-2;
-  const to=(match.getChild('Important')?.from ?? match.to)-2;
-  return css.slice(0,from)+value+css.slice(from+css.slice(from,to).trimEnd().length);
+  const range=declarationValueRange(match);
+  return range ? css.slice(0,range.from-2)+value+css.slice(range.to-2) : css;
 }
 
 // Keep the original selector, surrounding at-rules and offsets. This also
@@ -175,15 +180,14 @@ function authoredDeclarations(css) {
   const block=declarationParser.parse(source).topNode.firstChild?.getChild('Block');
   const entries=new Map();
   for (const decl of block?.getChildren('Declaration') || []) {
-    const colon=decl.getChild(':');
-    if (!colon) continue;
+    const range=declarationValueRange(decl);
+    if (!range) continue;
     const key=source.slice(decl.firstChild.from,decl.firstChild.to);
     const property=key.startsWith('--') ? key : key.toLowerCase();
     const priority=decl.getChild('Important');
     if (!priority && entries.get(property)?.priority) continue;
-    let start=colon.nextSibling;
-    while (start?.name==='Comment') start=start.nextSibling;
-    entries.set(property,{value:source.slice(start?.from ?? colon.to,priority?.from ?? decl.to).trim(),priority:!!priority});
+    entries.set(property,{value:source.slice(range.from,range.to),priority:!!priority,
+      from:range.from-2,to:range.to-2});
   }
   return entries;
 }
@@ -219,6 +223,10 @@ function ruleSources(entry) {
       const index=occurrences.get(label) || 0;
       occurrences.set(label,index+1);
       sources.push({selector,conditional:conditions.length>0,key:name+'#'+index+':'+label,label:label+' · '+name,
+        embeddedRange:embeddedOffset && (()=>{
+          const offset=embeddedOffset();
+          return {from:offset+from,to:offset+to};
+        }),
         read:()=>get().slice(from,to),
         reveal:()=>{
           const offset=embeddedOffset ? embeddedOffset() : 0;
@@ -314,7 +322,7 @@ function renderStyleInspector(form,entry) {
   const source=inspectorControl(group,'select');
   source.setAttribute('aria-label','Style source');
   let rules;
-  function refreshSources() {
+  function refreshSources(event) {
     const previous=source.value;
     const firstLoad=!source.options.length;
     rules=ruleSources(currentLayer() || entry);
@@ -324,7 +332,8 @@ function renderStyleInspector(form,entry) {
     if (rules.some(rule=>rule.key===previous)) source.value=previous;
     // Reflect an unambiguous authored rule in Plain HTML. Leave an explicit
     // choice for competing rules, breakpoints and elements with inline edits.
-    if (firstLoad && _projectData.projectType==='plain' && !entry.node.attrs.style) {
+    if ((firstLoad || event?.type==='refresh-sources') && _projectData.projectType==='plain' &&
+        !(currentLayer() || entry).node.attrs.style) {
       const base=rules.filter(rule=>!rule.conditional && rule.selector!=='*');
       if (base.length===1) source.value=base[0].key;
     }
@@ -374,6 +383,20 @@ function renderStyleInspector(form,entry) {
   // Re-read the ranges before selecting another rule, preserving source order.
   source.onchange=refreshSources;
   group.addEventListener('refresh-sources',refreshSources);
+  group.liveStyle={
+    get key(){ return source.value; },
+    get label(){ return active?.label || 'Inline CSS'; },
+    get value(){ return css.value; },
+    write(value){ css.value=value; apply(); },
+    // Match an embedded declaration by source position, even when several
+    // identical selectors apply to this element at different breakpoints.
+    embeddedAt(at) {
+      for (const rule of rules) {
+        const range=rule.embeddedRange?.();
+        if (range && range.from<=at && at<=range.to) return {...range,key:rule.key};
+      }
+    }
+  };
   refreshSources();
 }
 
@@ -492,11 +515,14 @@ function styleControls(group,tag,read,write,related=()=>[]) {
         adjust.value=hex || (property==='color'?'#000000':'#ffffff');
         return;
       }
-      const match=/^(\d*\.?\d+)(px|%|v[wh]|[sdl]v[wh]|r?em|ch)?$/i.exec(current);
+      const match=/^(-?\d*\.?\d+)(px|%|v[wh]|[sdl]v[wh]|r?em|ch)?$/i.exec(current);
       unit=match?.[2] || 'px';
       const n=Number(match?.[1] || 0);
-      adjust.max=Math.max(n,unit==='px'?limit:unit.endsWith('em')?10:100);
-      adjust.step=unit==='px'?'1':'0.1';
+      const max=unit==='px'?limit:unit.endsWith('em')?10:100;
+      adjust.max=Math.max(n,max);
+      adjust.min=property==='margin'?Math.min(-max,n):0;
+      const decimals=match?.[1].split('.')[1]?.length || 0;
+      adjust.step=10**-Math.max(unit==='px'?0:1,decimals);
       adjust.value=n;
       adjust.disabled=!!current && !match && current!=='auto';
       adjust.setAttribute('aria-valuetext',current || 'Not set');

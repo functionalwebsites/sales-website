@@ -23,11 +23,14 @@ function rememberInspector() {
     order:layerNodes.filter(n=>n.node.tag===entry.node.tag).indexOf(entry),
     rule:document.querySelector('#props-panel .css-inspector select')?.value};
 }
-function restoreInspector(snapshot,file) {
+function matchingLayer(snapshot) {
   if (!snapshot || layerPage().id!==snapshot.page) return;
   const candidates=layerNodes.filter(n=>n.node.tag===snapshot.tag);
-  const entry=(snapshot.htmlId && candidates.find(n=>n.node.attrs.id===snapshot.htmlId)) ||
+  return (snapshot.htmlId && candidates.find(n=>n.node.attrs.id===snapshot.htmlId)) ||
     candidates.find(n=>n.id===snapshot.id) || candidates[snapshot.order];
+}
+function restoreInspector(snapshot,file) {
+  const entry=matchingLayer(snapshot);
   if (!entry) return;
   selectLayer(entry);
   const source=document.querySelector('#props-panel .css-inspector select');
@@ -60,9 +63,10 @@ function syncPanelControls(browser,mode) {
   document.getElementById('mode-code').classList.toggle('hidden',!coding);
   document.getElementById('site-preview').hidden = !coding && !workspace.classList.contains('file-preview');
   visualSource.hidden = coding || layerPage().codeHTML == null;
-  const labels = {right:coding ? 'Code' : 'Properties'};
+  const choice=liveSource.enabled ? 'both' : mode;
+  const labels = {right:choice==='both' ? 'Both' : coding ? 'Code' : 'Properties'};
   workspace.querySelectorAll('.panel-switch button').forEach(button=>{
-    const active = button.dataset.browser===browser || button.dataset.editor===mode;
+    const active = button.dataset.browser===browser || button.dataset.editor===choice;
     button.setAttribute('aria-pressed',String(active));
     if (button.dataset.browser) {
       document.getElementById(button.getAttribute('aria-controls')).hidden = !active;
@@ -92,6 +96,8 @@ function refreshBrowserPanel() {
   }
 }
 function setWorkspacePanels(browser,mode,options={}) {
+  const both=mode==='both';
+  if (both) mode='visual';
   const coding = mode==='code';
   const wasCoding = STATE.currentMode==='code' && !!currentFile;
   const {preset,path,confirmed} = options;
@@ -99,7 +105,7 @@ function setWorkspacePanels(browser,mode,options={}) {
     _projectData.pages.forEach((page,i)=>reconcilePage(i));
     const changed = _projectData.pages.find(p=>visualPages.has(p.id) && p.codeHTML!=null);
     if (!confirmed && changed) {
-      confirmMarkupChange(changed.name || 'This page',()=>setWorkspacePanels(browser,mode,{...options,confirmed:true}),true);
+      confirmMarkupChange(changed.name || 'This page',()=>setWorkspacePanels(browser,both?'both':mode,{...options,confirmed:true}),true);
       return false;
     }
   }
@@ -113,6 +119,8 @@ function setWorkspacePanels(browser,mode,options={}) {
   // Reconciliation can restore a visual page. Only the header shortcuts
   // choose a left view automatically, never the middle panel switch.
   if (preset) browser = defaultBrowserPanel(mode);
+  const hadBoth=liveSource.enabled;
+  if (coding || preset || both || options.editorTab) liveSource.enable(both);
   STATE.currentMode = mode;
   syncPanelControls(browser,mode);
   if (preset && workspace.dataset.ready && !isMobile() &&
@@ -124,12 +132,16 @@ function setWorkspacePanels(browser,mode,options={}) {
   const initialize = !workspace.dataset.ready;
   workspace.dataset.ready = 'true';
   if (coding && (!wasCoding || path)) {
-    const resume = !preset && lastFile?.page===layerPage().id ? lastFile.path : undefined;
+    const resume = !hadBoth && !preset && lastFile?.page===layerPage().id ? lastFile.path : undefined;
     openSiteFile(path || propertyPath || resume);
   } else if (!coding && (wasCoding || initialize)) {
     const previousFile=currentFile;
     const snapshot=inspectedLayer;
     if (wasCoding) {
+      if (both && sourceEditor.state) {
+        const at=(codeSlice?.from || 0)+sourceEditor.state.selection.main.from;
+        liveSource.resume(currentFile.path,at);
+      }
       clearBuilderSelection();
       lastFile = {page:layerPage().id,path:currentFile.path};
       rememberFilePosition();
@@ -144,7 +156,8 @@ function setWorkspacePanels(browser,mode,options={}) {
         visualSource.querySelector('iframe').dataset.scroll = String(previewScroll);
       }
     }
-    if (previousFile && !preset && !options.settings && browser==='files') {
+    if (previousFile && !preset && !options.settings && (browser==='files' || (both && previousFile.pageIndex==null)) &&
+        !(both && snapshot && previousFile.pageIndex!=null)) {
       return openFileProperties(options.fileProperties || previousFile.path);
     }
     renderCanvas(wasCoding ? previewScroll : undefined);
@@ -154,6 +167,7 @@ function setWorkspacePanels(browser,mode,options={}) {
     if (previousFile) restoreInspector(options.inspector || snapshot,previousFile);
     if (wasCoding) switchMobileTab(preset ? 'canvas' : 'props');
   } else {
+    if (hadBoth!==liveSource.enabled && currentLayer()) liveSource.rebuild(true);
     if (preset && !coding && propertyPath) {
       propertyPath=null;
       renderProps();
@@ -163,8 +177,12 @@ function setWorkspacePanels(browser,mode,options={}) {
   }
 }
 workspace.querySelectorAll('.panel-switch button').forEach(button=>{
-  button.onclick = ()=>setWorkspacePanels(button.dataset.browser || workspace.dataset.browser,
-    button.dataset.editor || STATE.currentMode);
+  button.onclick = event=>{
+    const editorTab=button.dataset.editor;
+    const split=editorTab && event.shiftKey && !isComponentEditor();
+    setWorkspacePanels(button.dataset.browser || workspace.dataset.browser,
+      split ? 'both' : editorTab || STATE.currentMode,{editorTab});
+  };
 });
 function rememberFilePosition() {
   if (!currentFile || currentFile.binary) return;
@@ -173,6 +191,7 @@ function rememberFilePosition() {
   if (filePositions.size>20) filePositions.delete(filePositions.keys().next().value);
 }
 function closeWorkspace() {
+  liveSource.enable(false);
   builderMenu.dismiss();
   clearPropertyEditors();
   delete workspace.dataset.ready;
@@ -201,8 +220,12 @@ function showSourcePage(page) {
   if (custom) {
     buildLayers();
     document.getElementById('source-empty').hidden = layerNodes.some(n=>n.node.tag!=='main' || layerText(n.node));
+    // An empty frame has no selectable content. Keep it out of hit testing
+    // and the tab order while the first-element chooser opens above it.
+    const frame=visualSource.querySelector('iframe');
+    frame.inert=!layerNodes.length;
     const files = publicSiteFiles(_projectData);
-    displaySite(visualSource.querySelector('iframe'), files, pageFile(page,STATE.currentPageIndex));
+    displaySite(frame, files, pageFile(page,STATE.currentPageIndex));
   } else visualSource.querySelector('iframe').removeAttribute('srcdoc');
   return custom;
 }
@@ -265,6 +288,7 @@ function renderFileTree(focusFolder='') {
         button.textContent = name;
         button.title = item.path;
         button.dataset.file = item.path;
+        button.dataset.subject = item.path.split('.').pop().toLowerCase();
         if (item.path === activePath) button.setAttribute('aria-current','true');
         button.onclick = () => {
           if (STATE.currentMode==='code') {
@@ -328,6 +352,7 @@ function updateSourceInfo() {
     txt:'A plain text file. Search engines read robots.txt for crawling instructions.'
   };
   const linked = !['css','js'].includes(ext) || fileLinked(file);
+  document.getElementById('file-path').dataset.subject = ext;
   document.getElementById('code-language').textContent = ext === 'js' ? 'JavaScript' : ext.toUpperCase();
   const lesson = document.getElementById('code-lesson');
   lesson.classList.toggle('file-guidance', Boolean(codeSlice || file.binary));
@@ -542,6 +567,17 @@ document.querySelector('#file-asset input').onchange = async event => {
 function fileDataURL(file) {
   return 'data:' + file.type + (file.binary ? ';base64,' + file.content : ';charset=utf-8,' + encodeURIComponent(file.content));
 }
+// During a preview swap the browser can deliver the first click to the iframe
+// element itself. Ask the matching document to pick the layer at that point.
+// Normal clicks inside the document never bubble through this handler.
+visualSource.querySelector('iframe').addEventListener('click',event=>{
+  const frame=event.currentTarget;
+  if (!event.detail || frame.inert || !frame.getClientRects().length) return;
+  const rect=frame.getBoundingClientRect();
+  frame.contentWindow.postMessage({
+    pickPreview:Number(frame.dataset.preview), x:event.clientX-rect.left, y:event.clientY-rect.top
+  },'*');
+});
 // This function is serialized into the sandbox. It has no access to the builder DOM.
 function previewBridge(id, top, visual, bindContext, install, applyPatch) {
   const send = data => parent.postMessage({preview:id,...data},'*');
@@ -551,8 +587,16 @@ function previewBridge(id, top, visual, bindContext, install, applyPatch) {
   bindContext?.(document,'data-editor-layer',send);
   if (visual) {
     const start=install?.(document,'data-editor-layer',(layer,text)=>send({canvasText:Number(layer),text}));
+    const pick=element=>{
+      const target=element?.closest('[data-editor-layer]');
+      send({layer:target ? Number(target.dataset.editorLayer) : -1});
+    };
     window.addEventListener('message',event=>{
       if (event.source!==parent) return;
+      if (event.data?.pickPreview===id) {
+        pick(document.elementFromPoint(event.data.x,event.data.y));
+        return;
+      }
       if (applyPatch && Number.isInteger(event.data?.patchLayer)) {
         const el=document.querySelector('[data-editor-layer="'+event.data.patchLayer+'"]');
         applyPatch(el,event.data.patch,start);
@@ -567,8 +611,7 @@ function previewBridge(id, top, visual, bindContext, install, applyPatch) {
     document.addEventListener('click',event=>{
       event.preventDefault();
       event.stopImmediatePropagation();
-      const target = event.target.closest('[data-editor-layer]');
-      send({layer:target ? Number(target.dataset.editorLayer) : -1});
+      pick(event.target);
     },true);
     return;
   }

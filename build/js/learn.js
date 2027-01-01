@@ -113,7 +113,8 @@ const learning = (() => {
     const tag=button.dataset.tag;
     return (button.textContent+' '+(aliases[tag] || '')).toLowerCase().includes(term);
   }
-  function show(label,description,link,go) {
+  function show(subject,label,description,link,go) {
+    term.dataset.subject=subject;
     if (term.textContent!==label) term.textContent=label;
     if (meaning.textContent!==description) {
       meaning.textContent=description;
@@ -147,23 +148,23 @@ const learning = (() => {
   function explainTag(tag,selected=false) {
     const tip=Object.hasOwn(elements,tag) ? elements[tag] : 'An HTML element. Its opening tag can hold attributes that describe it.';
     const label='<'+tag+'>';
-    if (!selected) return show(label,tip);
+    if (!selected) return show('html',label,tip);
     const entry=currentLayer();
     if (entry && ['section','div','main'].includes(tag) && !entry.children.length && !layerText(entry.node)) {
-      return show(label,tip,'Find a heading',()=>findElement('h1','inside'));
+      return show('html',label,tip,'Find a heading',()=>findElement('h1','inside'));
     }
     if (entry && tag==='h1') {
       const text=props.querySelector('[data-layer-text]');
       if (text && (!text.value.trim() || text.value==='Heading 1')) {
-        return show(label,tip,'Name this heading',()=>{ text.focus(); text.select(); });
+        return show('html',label,tip,'Name this heading',()=>{ text.focus(); text.select(); });
       }
-      if (!layerNodes.some(row=>row.node.tag==='p')) return show(label,tip,'Find a paragraph',()=>findElement('p','after'));
+      if (!layerNodes.some(row=>row.node.tag==='p')) return show('html',label,tip,'Find a paragraph',()=>findElement('p','after'));
     }
-    show(label,tip,'Find in Layers',layers);
+    show('html',label,tip,'Find in Layers',layers);
   }
   function explainCSS(key,value) {
     const label=value && value.length<=16 ? key+': '+value : key;
-    show(label || 'CSS',Object.hasOwn(css,key) ? css[key] : (key?.startsWith('--')
+    show('css',label || 'CSS',Object.hasOwn(css,key) ? css[key] : (key?.startsWith('--')
       ? 'A custom property. Reuse its value with var('+key+') wherever it’s in scope.'
       : 'A selector picks what to style. Inside the braces, each declaration pairs a property with a value.'));
   }
@@ -171,13 +172,15 @@ const learning = (() => {
   // and JavaScript, so a word in a comment is never mistaken for a tag.
   const languages={html:EditorKit.html(),css:EditorKit.css(),js:EditorKit.js()};
   let parsed,documentKey;
-  function codeTip() {
+  function codeTip(live) {
     const file=currentFile;
-    if (!file) return;
-    const ext=file.path.split('.').pop().toLowerCase();
-    if (!Object.hasOwn(languages,ext) || !sourceEditor.state) return show(file.path,'This file travels with your website. Its path is how your pages find it.');
-    const {doc,selection}=sourceEditor.state;
-    if (!document.getElementById('link-page-file').hidden) return show(file.path,'Choose “Link to page” so this page can use the file. Each page decides which files to load.');
+    if (!file && !live) return;
+    const ext=live?.language || file.path.split('.').pop().toLowerCase();
+    const state=live?.state || sourceEditor.state;
+    if (!Object.hasOwn(languages,ext) || !state) return show('',file.path,'This file travels with your website. Its path is how your pages find it.');
+    const {doc,selection}=state;
+    if (live?.property) return explainCSS(live.property);
+    if (!live && !document.getElementById('link-page-file').hidden) return show('',file.path,'Choose “Link to page” so this page can use the file. Each page decides which files to load.');
     let syntax;
     if (doc.length<120000) {
       if (documentKey!==doc) {
@@ -189,16 +192,16 @@ const learning = (() => {
     }
     const read=n=>doc.sliceString(n.from,n.to);
     for (let n=syntax;n;n=n.parent) {
-      if (/Comment/.test(n.name)) return show('Comment','A note to yourself or another person reading this file. The browser skips it.');
+      if (/Comment/.test(n.name)) return show('','Comment','A note to yourself or another person reading this file. The browser skips it.');
       if (n.name==='Declaration') return explainCSS(read(n.firstChild));
       if (n.name==='StyleSheet') return explainCSS();
       if (n.name==='Script') {
         const word=syntax.to-syntax.from<32 ? read(syntax) : '';
-        return show(Object.hasOwn(js,word) ? word : 'JavaScript',Object.hasOwn(js,word) ? js[word] : 'Make the page respond to people. Choose Run JS to test a script you trust in Preview.');
+        return show('js',Object.hasOwn(js,word) ? word : 'JavaScript',Object.hasOwn(js,word) ? js[word] : 'Make the page respond to people. Choose Run JS to test a script you trust in Preview.');
       }
       if (n.name==='Attribute') {
         const key=read(n.firstChild);
-        return show(key,Object.hasOwn(attributes,key) ? attributes[key] : 'An attribute gives the browser another detail about this element.');
+        return show('html',key,Object.hasOwn(attributes,key) ? attributes[key] : 'An attribute gives the browser another detail about this element.');
       }
       if (n.name==='Element') {
         const name=n.firstChild?.getChild('TagName');
@@ -206,8 +209,8 @@ const learning = (() => {
       }
     }
     if (ext==='css') return explainCSS();
-    if (ext==='js') return show('JavaScript','Respond to a click or change the page. Use Properties to set up a click action.');
-    show('HTML','Give the page structure. Put a heading inside <body> or choose one in Elements.','Find a heading',findHeading);
+    if (ext==='js') return show('js','JavaScript','Respond to a click or change the page. Use Properties to set up a click action.');
+    show('html','HTML','Give the page structure. Put a heading inside <body> or choose one in Elements.','Find a heading',findHeading);
   }
   function visualTip() {
     const focused=document.activeElement;
@@ -215,20 +218,20 @@ const learning = (() => {
       const row=focused.closest('[data-css-property]');
       if (row) return explainCSS(row.dataset.cssProperty,row.querySelector('.input')?.value);
       const attr=focused.closest('label')?.firstChild?.textContent.trim();
-      if (attr && Object.hasOwn(attributes,attr)) return show(attr,attributes[attr]);
+      if (attr && Object.hasOwn(attributes,attr)) return show('html',attr,attributes[attr]);
     }
     const entry=currentLayer();
     if (entry) return explainTag(entry.node.tag,true);
     const file=siteFiles?.get(propertyPath);
     if (file?.path.endsWith('.css')) return explainCSS();
-    if (file?.path.endsWith('.js')) return show('JavaScript','Make a button do something. Link this file to your page and open “Add a click action”.');
+    if (file?.path.endsWith('.js')) return show('js','JavaScript','Make a button do something. Link this file to your page and open “Add a click action”.');
     const block=findBlockById(STATE.selectedBlockId);
     if (block) {
       const root=layerNodes.find(row=>row.block===block);
       if (root) return explainTag(root.node.tag,true);
     }
-    if (!layerNodes.length) return show('Start small.','Give your page a main heading, then add a paragraph underneath.','Find a heading',findHeading);
-    show('DOM','Layers shows the tree the browser builds from HTML. Inside a section, headings and paragraphs are its children.','Explore Layers',layers);
+    if (!layerNodes.length) return show('','Start small.','Give your page a main heading, then add a paragraph underneath.','Find a heading',findHeading);
+    show('html','DOM','Layers shows the tree the browser builds from HTML. Inside a section, headings and paragraphs are its children.','Explore Layers',layers);
   }
   let timer;
   function refresh() {
@@ -236,7 +239,8 @@ const learning = (() => {
     clearTimeout(timer);
     timer=setTimeout(()=>{
       if (tips.hidden || !STATE.currentProjectId) return;
-      if (STATE.currentMode==='code') codeTip();
+      const live=liveSource.focused();
+      if (live || STATE.currentMode==='code') codeTip(live);
       else visualTip();
     },60);
   }

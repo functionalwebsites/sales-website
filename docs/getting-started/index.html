@@ -69,10 +69,14 @@
 
       <article class="doc-card">
         <h2>Learn as you build</h2>
+        <p>Follow the symbols from Files to the editor. Red brackets mark HTML, which gives the page structure. A blue brush marks CSS, which styles it. A green bolt marks JavaScript, which makes it respond. Try finding the text for a button, changing its color and then making it do something.</p>
         <p>Leave <strong>Learn as I go</strong> checked during setup or switch on <strong>Learn</strong> beside Properties and Code. Your browser remembers the setting. All the editing tools work either way.</p>
         <p>Search Elements for “photo” to find <code>&lt;img&gt;</code> or “menu” to find <code>&lt;nav&gt;</code>. Select an element, focus a style control or place the cursor in Code to see what it does.</p>
         <p>Open <strong>Playground</strong> and choose <strong>Show Answer</strong> in Preview. The question changes into a definition of the DOM. Compare the highlights in <strong>Live DOM</strong> with the original HTML. In JavaScript, rewrite the answer in your own words, choose <strong>Run</strong> and try the button again.</p>
-        <p>Practice edits stay separate from your website and disappear on reload.</p>
+        <p>Playground edits stay separate from your website and disappear on reload.</p>
+        <h3>Can you turn a square into a circle with one number?</h3>
+        <p><a href="/docs/getting-started/round-me-out.zip" download>Download Round me out (6 KB ZIP)</a>. Choose <strong>Upload Existing Site</strong> on the dashboard and select the ZIP. It opens as a separate project you can keep.</p>
+        <p>Choose <strong>Both</strong> and click the blue face in Preview. Expand <strong>Border and corners</strong>. Drag <strong>Corner radius</strong> and watch <code>border-radius</code> change. When the corners meet, try typing <code>50%</code> in the CSS. Now widen the face. Can you make an oval?</p>
       </article>
 
       <article class="doc-card">
@@ -83,7 +87,8 @@
 
       <article class="doc-card" id="editor">
         <h2>Find your way around the editor</h2>
-        <p>The default layout puts <strong>Files, Layers and Elements</strong> on the left, <strong>Preview</strong> in the middle and <strong>Properties and Code</strong> on the right. The highlighted tabs show what’s open.</p>
+        <p>The default layout puts <strong>Files, Layers and Elements</strong> on the left, <strong>Preview</strong> in the middle and <strong>Properties, Code and Both</strong> on the right. The highlighted tabs show what’s open.</p>
+        <p>Choose <strong>Both</strong> to watch a change travel between your controls, your code and the preview. You can also hold Shift and click Properties or Code. Drag the divider or focus it and use the arrow keys. Widen the editing panel to put code and controls side by side. In a narrow panel they stack.</p>
         <ul>
           <li><strong>Files</strong> lists the website’s pages, stylesheets, scripts and assets. Choose a file to open it in the current editing panel.</li>
           <li><strong>Layers</strong> shows the HTML structure of the current page. Choose an element to edit its properties or find its opening tag in Code.</li>
@@ -116,11 +121,12 @@
           <li>Open <strong>Layers</strong>. Use the arrow keys and Enter to select an element. The path in Properties lets you select its parent. Choose <strong>Add inside</strong> on a container to keep building there.</li>
           <li>In Properties, the up and down arrows reorder siblings. Left moves an element out one level. Right places it inside the preceding container. <strong>Move to…</strong> lets you choose a specific section or column.</li>
           <li>Double-click the heading or choose <strong>Edit on canvas</strong> in Properties. Type a title and press Enter to finish. Escape cancels the edit.</li>
-          <li>Select the section and change <strong>Background color</strong>. Watch <strong>Inline CSS</strong> update. Try adding <code>height: 240px;</code> there and watch the Height slider move.</li>
-          <li>Choose <strong>Show in Code</strong> and change the height in the opening tag. Switch back to Visual to see the updated controls.</li>
+          <li>Choose <strong>Both</strong> and select the heading. Move the <strong>Font size</strong> slider. Find the new <code>font-size</code> value in the code.</li>
+          <li>Choose <strong>CSS</strong> above the code. Change the value to <code>2rem</code>. Watch the slider move. What happens if you make it <code>0.75rem</code>? Turn on <strong>Learn</strong> and put your cursor on the value for a clue.</li>
         </ol>
         <p>Inline CSS applies to the selected element. If a stylesheet rule matches, use <strong>Style source</strong> to edit that rule for every matching element. An inline value can override a shared rule.</p>
-        <p>Try adding <code>filter: invert(1);</code> to a div’s inline style in Code. Select the div in Layers and open Properties. Change the new <strong>filter</strong> field to <code>invert(0.5)</code>, then check the value in Code. Fields labeled <strong>Shared rule</strong> edit all matching elements.</p>
+        <p>Try a color trick. Select the heading and add <code>filter: invert(1);</code> in CSS. Find the new <strong>filter</strong> field in Properties. Change it to <code>invert(0.5)</code> and watch the code and the heading. Delete that declaration to get the original colors back.</p>
+        <p>In Plain HTML, choose <strong>HTML</strong> and put your cursor between the heading tags. Type a new heading and watch the text field follow along. In FW starter, Both shows generated HTML as a read-only reference so your presets stay editable. Use <strong>Code</strong> for direct edits to generated markup. You’ll get a warning if an edit requires switching to custom HTML.</p>
         <p>If the page uses width breakpoints, choose one in the preview menu and use the slider’s arrow keys to check either side. Widths from local stylesheets and style tags appear automatically.</p>
         <p>Below the HTML elements, expand <strong>Layout and components</strong> to add columns or <strong>Section presets</strong> to insert a complete layout.</p>
       </article>
@@ -154,7 +160,7 @@
         <p>Choose <strong>Visual</strong> in the header for Elements and Properties, or <strong>Code</strong> for Files and the code editor. For a custom HTML page in FW starter, Visual opens Layers so you can select the elements you wrote. Preview stays in its chosen position. On a phone, use the bottom links to move between the three panels.</p>
         <p>Right-click a file to rename, download or delete it. Right-click a folder to create a file inside it. In <strong>Layers</strong> or Preview, right-click a heading and choose <strong>Insert after</strong>, then <strong>Paragraph</strong>. For containers like sections, choose <strong>Insert inside</strong> to add a child. Choose <strong>Browse all elements</strong> for the full list.</p>
         <p>With a file, folder, layer or element button focused, press <kbd>Shift + F10</kbd> or the Menu key. Use the arrow keys to navigate, Enter to choose and Escape to close. When editing text or running JavaScript in Preview, right-click opens the browser menu.</p>
-        <p>Select a file in <strong>Files</strong>. The editing panel stays on <strong>Properties</strong> or <strong>Code</strong> as you move between files. Switch between them to see how your edits affect the source.</p>
+        <p>Select a file in <strong>Files</strong>. The editing panel keeps your choice of <strong>Properties</strong>, <strong>Code</strong> or <strong>Both</strong>. In Both, place your cursor in a CSS rule or a simple JavaScript value to find its control. Focus the control to locate its value in the file. Scripts wait for you to choose <strong>Run JS</strong>.</p>
         <ul>
           <li>Choose an HTML file to set the page title and search description. Rename changes the filename and updates local links.</li>
           <li>In FW starter, select <code>css/pages.css</code> and choose a <strong>Style rule</strong>. To create one, expand <strong>Add a style rule</strong>, pick a target in <strong>Apply to</strong> and choose <strong>Add rule</strong>. Try changing the text alignment, then switch to Code to see the CSS. A shared rule affects every matching element.</li>

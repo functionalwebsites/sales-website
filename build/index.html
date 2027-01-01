@@ -218,7 +218,7 @@ dialog.modal::backdrop { background: rgba(0,0,0,.6); }
   .dashboard-actions .long-label { display: none; }
 }
 
-@media (max-width: 23rem) {
+@media (max-width: 64rem) {
   .dashboard-actions { display:grid; grid-template-columns:1fr auto; justify-items:start; }
 }
 
@@ -335,8 +335,8 @@ body.panel-resizing .panel-resize-handle::after {
 .panel-restore-btn[data-edge=left]::before { content:"‹" / ""; }
 .panel-resize-handle::after { right:5px; width:2px; }
 .panel-resize-handle::before {
-  content:""; position:absolute; top:50%; left:4px; width:4px; height:24px;
-  background:radial-gradient(circle, currentColor 1.4px, transparent 1.6px) center / 4px 8px;
+  content:""; position:absolute; top:50%; left:2px; width:8px; height:40px;
+  transform:translateY(-50%); background:currentColor; mask-image:var(--grip);
 }
 @media (min-width: 768px) {
   .panel-resize-handle {
@@ -779,7 +779,7 @@ textarea::placeholder {
 }
 
 .canvas-wrap {
-  background: #fff;
+  background: #fff var(--desktop-dots);
   box-shadow: none !important;
 }
 
@@ -871,8 +871,8 @@ select:hover {
 }
 
 .canvas-frame {
-  border: 1px solid rgba(16, 16, 13, 0.22);
-  border-radius: 2px !important;
+  border: 0;
+  border-radius: 0 !important;
   box-shadow: none !important;
 }
 
@@ -915,7 +915,7 @@ select:hover {
 }
 .builder-tools { position:relative; }.builder-tools summary { list-style:none;cursor:pointer; }.builder-tools-menu { position:absolute;right:0;top:calc(100% + 10px);background:var(--bg2);border:2px solid var(--border);border-radius:8px;padding:8px;min-width:180px;z-index:100;box-shadow:4px 4px 0 #222; }.builder-tools-menu button { display:block;width:100%;text-align:left;margin:4px 0; }
 .settings-actions { display:flex;flex-wrap:wrap;gap:6px;margin:10px 0; }
-.search-preview,.social-preview { border:1px solid var(--border);border-radius:10px;margin:16px 0;overflow:hidden;overflow-wrap:anywhere; }
+.search-preview,.social-preview { margin:16px 0;overflow:hidden;overflow-wrap:anywhere; }
 .search-preview { padding:14px; }.search-preview>div { color:#5269c7;font-size:18px;margin-top:6px; }.search-preview p,.social-preview p { font-size:12px;margin:6px 0;color:var(--text2); }
 .social-preview img { width:100%;aspect-ratio:1200/630;object-fit:cover;display:block; }.social-preview>div { padding:14px; }.social-placeholder { background:var(--bg3);aspect-ratio:1200/630;display:grid;place-items:center; }
 .selection-tools { border-bottom:1px solid var(--border);padding:10px; }.selection-tools button { margin:2px; }.props-section details summary { cursor:pointer;padding:12px 0;font-weight:600; }
@@ -1035,13 +1035,23 @@ body:not(.component-mode) #component-view,
 #mode-visual .file-pane button[aria-pressed] { padding-inline:6px; }
 .panel-switch button:hover { text-decoration-thickness:2px; }
 .preview-label { color:var(--ink); font:700 13px/1.4 var(--builder-mono); }
-#site-preview .file-foot { display:flex; align-items:center; flex-wrap:wrap; gap:8px 16px; padding:8px 0 0; }
+/* Keep the builder's help and status at the panel width, even when
+   testing a very narrow page. Only the website lives on the desktop. */
+.editor-preview > .file-foot {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
+  gap:4px 16px; padding:6px 12px; border:0; font:400 12px/1.5 var(--builder-mono);
+}
+.editor-preview:not(:has(#site-preview:not([hidden]))) #preview-info,
+.editor-preview:not(:has(#source-visual:not([hidden]))) #canvas-help,
+.file-preview #canvas-help { display:none; }
+#canvas-help button { min-height:32px; }
+#preview-info #preview-page { margin:0; }
 #preview-status { flex:1 1 14em; }
 @media (min-width:768px) {
   .editor-left, .editor-middle { overflow:visible; }
   .editor-middle > #mode-code { overflow:hidden; }
   .editor-layout { gap:12px; }
-  #view-editor .editor-preview .canvas-wrap { padding:8px; }
+  #view-editor .editor-preview .canvas-wrap { padding:12px; }
 }
 @media (max-width:767px) {
   #mode-code #code-editor { font-size:16px; }
@@ -1117,8 +1127,7 @@ body:not(.component-mode) #component-view,
 .file-properties .file-value { display:flex; align-items:center; gap:8px; }
 .file-properties .file-value input[type=color] { width:42px; flex:none; }
 #file-tree button:hover { text-decoration:underline; }
-#file-tree button[aria-current=true] { background:var(--ink); color:var(--paper); }
-#file-tree button[aria-current=true]::before { content:"> " / ""; }
+#file-tree button[aria-current=true] { background:var(--ink); color:var(--paper); font-weight:700; }
 #file-asset { flex:1; min-height:0; overflow:auto; padding:1em; }
 #file-asset img { display:block; margin:1em auto; max-width:100%; max-height:70%; object-fit:contain; }
 #code-scope { display:flex; flex-wrap:wrap; gap:0 1em; padding:0 1rem .4rem; font-size:13px; }
@@ -1127,23 +1136,26 @@ body:not(.component-mode) #component-view,
 #code-editor { flex:1; min-width:0; overflow:hidden; font-size:14px; }
 /* Inherit the page background. Keep syntax independent of the user's
    text color, with at least 4.5:1 contrast on each available background. */
+:root {
+  --syntax-html:#c00; --syntax-css:#00f; --syntax-js:#007500;
+}
 .code-surface {
   --ink:#000; --border:color-mix(in srgb,var(--ink) 65%,var(--paper));
-  --syntax-html:#c00; --syntax-css:#00f; --syntax-js:#007500;
   color:var(--ink); background:var(--paper);
 }
-[data-fw-paper="green"] .code-surface {
+[data-fw-paper="green"] {
   --syntax-html:#900; --syntax-js:#005800;
 }
-[data-fw-paper="red"] .code-surface {
+[data-fw-paper="red"] {
   --syntax-html:#330000; --syntax-css:#000057; --syntax-js:#001900;
 }
-[data-fw-paper="blue"] .code-surface {
-  --ink:#fff; --syntax-html:#ffabab; --syntax-css:#bbceff; --syntax-js:#64ff64;
+[data-fw-paper="blue"] {
+  --syntax-html:#ffabab; --syntax-css:#bbceff; --syntax-js:#64ff64;
 }
-[data-fw-paper="black"] .code-surface {
-  --ink:#fff; --syntax-html:#ff5959; --syntax-css:#749eff; --syntax-js:#47f647;
+[data-fw-paper="black"] {
+  --syntax-html:#ff5959; --syntax-css:#749eff; --syntax-js:#47f647;
 }
+:is([data-fw-paper="blue"],[data-fw-paper="black"]) .code-surface { --ink:#fff; }
 #props-panel .code-surface {
   height:10em; min-height:6em; margin-top:4px; font-size:13px;
   resize:vertical; overflow:hidden; border:1px solid var(--border); border-radius:3px;
@@ -1396,10 +1408,10 @@ body:not(.component-mode) #component-view,
     <label><input type="checkbox" id="letter-shortcuts" checked> Letter shortcuts</label>
   </div>
   <div class="dashboard-actions" role="group" aria-label="Website and component tools">
-    <button type="button" data-letter="C" aria-label="Create New Website" onclick="openNewProjectModal()">Create New<span class="long-label"> Website</span></button>
-    <button type="button" data-letter="B" onclick="openComponents()">Components</button>
-    <button type="button" data-letter="U" aria-label="Upload Existing Site" title="Upload an editable website ZIP exported from fun(web)" onclick="triggerExistingSiteUpload()">Upload<span class="long-label"> Existing Site</span></button>
-    <button type="button" data-letter="I" aria-label="Import from GitHub" onclick="openGithubImportModal()">Import<span class="long-label"> from GitHub</span></button>
+    <button type="button" data-icon="new-page" data-letter="C" aria-label="Create New Website" onclick="openNewProjectModal()">Create New<span class="long-label"> Website</span></button>
+    <button type="button" data-icon="toolbox" data-letter="B" onclick="openComponents()">Components</button>
+    <button type="button" data-icon="folder" data-letter="U" aria-label="Upload Existing Site" title="Upload an editable website ZIP exported from fun(web)" onclick="triggerExistingSiteUpload()">Upload<span class="long-label"> Existing Site</span></button>
+    <button type="button" data-icon="branch" data-letter="I" aria-label="Import from GitHub" onclick="openGithubImportModal()">Import<span class="long-label"> from GitHub</span></button>
   </div>
 </div>
 
@@ -1523,7 +1535,7 @@ body:not(.component-mode) #component-view,
         <button class="editor-mode-tab" title="Show Files and Code" data-letter="C" data-mode="code" onclick="switchEditorMode('code')">Code</button>
       </div>
       <details class="builder-tools d-only">
-        <summary class="btn btn-secondary btn-sm">Tools ▾</summary>
+        <summary class="btn btn-secondary btn-sm" data-icon="toolbox">Tools ▾</summary>
         <div class="builder-tools-menu" onclick="if(event.target.closest('button:not(.canvas-tool-toggle)'))this.parentElement.open=false">
           <button data-tool-screen class="btn btn-ghost btn-sm" onclick="openLibraryModal()">Section library</button>
           <button data-tool-screen class="btn btn-ghost btn-sm" onclick="openImageLibrary(null)">Images</button>
@@ -1541,8 +1553,8 @@ body:not(.component-mode) #component-view,
           <button type="button" class="btn btn-ghost btn-sm" data-keep-screen onclick="resetBuilderPanels()">Reset panels</button>
         </div>
       </details>
-      <button data-tool-screen class="btn btn-secondary btn-sm d-only" data-letter="P" onclick="previewProject()">Preview</button>
-      <button data-keep-screen class="btn btn-primary btn-sm" onclick="saveProject()">Save</button>
+      <button data-tool-screen class="btn btn-secondary btn-sm d-only" data-letter="P" data-icon="window" onclick="previewProject()">Preview</button>
+      <button data-keep-screen class="btn btn-primary btn-sm" data-icon="disk" onclick="saveProject()">Save</button>
       <!-- Mobile overflow trigger -->
       <button data-keep-screen aria-label="More tools" aria-controls="mob-overflow-menu" aria-expanded="false" class="btn btn-ghost btn-sm m-only builder-menu-toggle" onclick="toggleMobileOverflow(event)" style="font-size:18px;padding:4px 8px;">⋮</button>
     </div>
@@ -1609,8 +1621,9 @@ body:not(.component-mode) #component-view,
       <div class="panel-resize-handle" data-panel="right" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Resize middle panel" aria-controls="editing-column" title="Drag or use arrow keys to resize the editor and preview. Double-click to reset."></div>
       <div class="panel-title panel-title-row">
         <div role="group" aria-label="Edit website" class="panel-switch">
-          <button data-editor="visual" aria-pressed="true" aria-controls="props-panel">Properties</button>
-          <button data-editor="code" aria-pressed="false" aria-controls="mode-code">Code</button>
+          <button data-editor="visual" aria-pressed="true" aria-controls="props-panel" title="Properties · Shift-click for both">Properties</button>
+          <button data-editor="code" aria-pressed="false" aria-controls="mode-code" title="Code · Shift-click for both">Code</button>
+          <button data-editor="both" aria-pressed="false" aria-controls="live-source props-panel" title="Edit code and properties together">Both</button>
         </div>
         <label class="learn-switch" title="Explain the current element, style or file"><input type="checkbox" id="learn-toggle" aria-controls="learn-tips"> Learn</label>
         <button class="btn btn-ghost btn-sm panel-collapse-btn d-only" type="button" onclick="toggleBuilderPanel('right')" title="Collapse middle panel" aria-label="Collapse middle panel">‹</button>
@@ -1619,8 +1632,22 @@ body:not(.component-mode) #component-view,
         <p><strong id="learn-term"></strong> <span id="learn-meaning" aria-live="polite"></span></p>
         <div><button id="learn-action" type="button"></button><button id="learn-play" type="button">Playground</button></div>
       </aside>
+      <div id="property-workspace">
+      <section id="live-source" hidden aria-label="Live code">
+        <div class="live-toolbar">
+          <strong id="live-path"></strong>
+          <div role="group" aria-label="Element code" hidden>
+            <button type="button" id="live-html" aria-pressed="true">HTML</button>
+            <button type="button" id="live-css" aria-pressed="false">CSS</button>
+          </div>
+        </div>
+        <div id="live-editor" class="code-surface"></div>
+        <small id="live-hint"></small>
+      </section>
+      <div id="live-divider" role="separator" tabindex="0" aria-controls="live-source" aria-label="Resize code and properties" aria-orientation="horizontal" aria-valuemin="20" aria-valuemax="70" aria-valuenow="40" title="Drag or use arrow keys to resize. Double-click to reset." hidden></div>
       <div class="props-panel" id="props-panel">
         <div class="text-muted text-sm">Click a block in the canvas to edit its properties.</div>
+      </div>
       </div>
       <div id="mode-code" class="hidden">
         <section id="current-file" class="file-pane" aria-label="Current file">
@@ -1664,15 +1691,21 @@ body:not(.component-mode) #component-view,
         <div class="canvas-frame" id="canvas-frame">
           <iframe title="Website canvas" id="canvas-iframe" sandbox="allow-scripts allow-same-origin"></iframe>
           <section id="source-visual" hidden>
-            <div class="file-bar">Select an element here or in Layers. <button onclick="setWorkspacePanels(workspace.dataset.browser,'code',{path:selectedPagePath()})">Edit in Code</button></div>
             <button id="source-empty" type="button" hidden onclick="openSectionChooser(0,this)">+ add your first section</button>
             <iframe title="Custom HTML page" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
           </section>
           <section id="site-preview" class="file-pane" hidden aria-label="Site preview">
             <iframe title="Site preview" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
-            <div class="file-foot"><select id="preview-page" aria-label="Preview page"></select><p id="preview-status" role="status"></p></div>
           </section>
         </div>
+      </div>
+      <div class="file-foot" id="canvas-help">
+        <span>Select an element<span class="d-only"> here or in Layers</span>.</span>
+        <button class="btn btn-sm" onclick="setWorkspacePanels(workspace.dataset.browser,'code',{path:selectedPagePath()})">Edit in Code</button>
+      </div>
+      <div class="file-foot" id="preview-info">
+        <select id="preview-page" aria-label="Preview page"></select>
+        <p id="preview-status" role="status"></p>
       </div>
     </div>
   </div>
@@ -1806,6 +1839,11 @@ body:not(.component-mode) #component-view,
       </form>
       <aside class="setup-preview" aria-label="Website preview">
         <div id="setup-plain-preview" hidden><h3>index.html</h3><pre></pre>
+          <ul class="language-key" aria-label="How the builder marks code">
+            <li data-subject="html"><strong>HTML</strong> structure</li>
+            <li data-subject="css"><strong>CSS</strong> style</li>
+            <li data-subject="js"><strong>JavaScript</strong> interaction</li>
+          </ul>
           <p class="setup-hint">Add elements in Visual or type between the body tags in Code. Create stylesheets and scripts in Files and choose “Link to page”.</p>
         </div>
         <div class="setup-preview-heading"><h3>Live preview</h3><div id="setup-width" class="width-tools"></div></div>
@@ -2099,7 +2137,8 @@ body:not(.component-mode) #component-view,
           <li>Turn on <strong>Learn</strong> beside Code to see tips for your selection. Open <strong>Playground</strong> to experiment with HTML, CSS, JavaScript and the live DOM separately from your website.</li>
           <li>On the left, use <strong>Files</strong> for pages, stylesheets and scripts, <strong>Layers</strong> for the page structure and <strong>Elements</strong> to add content.</li>
           <li>Right-click a file, folder, layer or preview element for actions. With a file or layer focused, press <kbd>Shift + F10</kbd> to open the same menu. Press <kbd>Esc</kbd> to close it.</li>
-          <li>Choose <strong>Properties</strong> or <strong>Code</strong> on the right. Preview starts in the middle. Selecting a file keeps that choice. Drag either divider to resize the panels. Click a collapsed panel’s label to reopen it. On a phone, switch panels with the bottom links.</li>
+          <li>Choose <strong>Properties</strong>, <strong>Code</strong> or <strong>Both</strong> on the right. Preview starts in the middle. Selecting a file keeps that choice. Drag a divider to resize the panels. Click a collapsed panel’s label to reopen it. On a phone, switch panels with the bottom links.</li>
+          <li>Try <strong>Both</strong> with a heading. Drag Font size and watch its CSS change. Edit the words between the heading tags and watch the text field change. Turn on Learn to explore the code under your cursor.</li>
           <li>Drag the width slider or choose a CSS breakpoint to check the layout. Choose <strong>Preview</strong> to test your work. Choose <strong>Save</strong> to keep your changes in this browser.</li>
           <li>Choose <strong>Design health</strong> in Tools. Review flagged sample text, including example testimonials, before you publish.</li>
           <li>Use <strong>Download ZIP</strong> in Tools or <strong>Download</strong> beside the website on the dashboard to make a backup.</li>
@@ -2217,6 +2256,7 @@ body:not(.component-mode) #component-view,
 <script src="/build/js/code-scope.js"></script>
 <script src="/build/js/context-menu.js"></script>
 <script src="/build/js/learn.js"></script>
+<script src="/build/js/live-source.js"></script>
 <script src="/build/js/app.js"></script>
 <script>
   (() => {

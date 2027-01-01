@@ -44,6 +44,11 @@ try {
   await page.click('#left-tab-layout');
   assert.equal(await layers.count(),2);
   await layers.first().click();
+  const selected = page.locator('#layout-list [aria-selected=true] > .layer-line');
+  assert.ok(await selected.evaluate(line=>{
+    const tag=getComputedStyle(line.querySelector('code'));
+    return tag.color===getComputedStyle(line).color && tag.backgroundColor==='rgba(0, 0, 0, 0)';
+  }),'The selected HTML tag should inherit the highlighted row’s ink and background');
   await page.keyboard.press('ArrowLeft');
   assert.equal(await layers.count(),1);
   await page.keyboard.press('ArrowRight');
@@ -90,6 +95,14 @@ try {
   await frame.getByText('Fresh').click();
   await label('href').waitFor();
   assert.equal(await label('href').inputValue(),'/hello');
+  // Simulate a click reaching the frame itself while the page is repainting.
+  const rect=await frame.getByText('Second').boundingBox();
+  await page.locator('#source-visual iframe').dispatchEvent('click',{
+    detail:1,clientX:rect.x+6,clientY:rect.y+6
+  });
+  await props.getByText('<p>',{exact:true}).waitFor();
+  await frame.getByText('Fresh').click();
+  await label('href').waitFor();
   console.log('PASS handwritten HTML, click to inspect, source preservation and reload');
   await page.setViewportSize({width:390,height:820});
   await page.click('[data-mob=add]');

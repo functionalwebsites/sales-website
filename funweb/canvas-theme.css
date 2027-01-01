@@ -1,8 +1,11 @@
 /* Editor controls only. This stylesheet never enters exported websites. */
 /* A paper edge keeps the selection visible even on matching project colors. */
 .block-wrapper:is(:hover, .selected), .fw-builder-column:is(:hover, .selected-column) {
-  outline-width: 2px !important;
+  outline-width: 1px !important;
   outline-offset: -3px;
+}
+.block-wrapper.selected, .fw-builder-column.selected-column {
+  outline: 2px dotted var(--fw-control-ink) !important;
 }
 .block-wrapper:is(:hover, .selected)::after,
 .fw-builder-column:is(:hover, .selected-column)::after {

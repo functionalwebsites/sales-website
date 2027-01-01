@@ -24,21 +24,31 @@ const codeSyntax = (() => {
 })();
 
 // Smaller source fields share the same parsers and palette as file editing.
-function compactCodeEditor(parent,language,doc,attributes,onChange) {
+function compactCodeEditor(parent,language,doc,attributes,onChange,options={}) {
   const kit=EditorKit;
   let reflecting=false;
   const extensions=[
     codeSyntax(language), kit.EditorView.lineWrapping, kit.history(), kit.bracketMatching(),
+    options.live ? [kit.drawSelection(),kit.lineNumbers(),kit.highlightActiveLineGutter()] : [],
+    options.readOnly ? [kit.EditorState.readOnly.of(true),kit.EditorView.editable.of(false)] : [],
     kit.keymap.of([...kit.historyKeymap,...kit.defaultKeymap]),
     kit.EditorView.contentAttributes.of({...attributes,spellcheck:'false',autocapitalize:'off',autocomplete:'off'}),
     kit.EditorView.updateListener.of(update=>{
-      if (!reflecting && update.docChanged) onChange(update.state.doc.toString());
+      if (reflecting) return;
+      if (update.docChanged) onChange(update.state.doc.toString());
+      if (update.docChanged || update.selectionSet) options.onCursor?.(update.state.selection.main.head,update.docChanged);
     })
   ];
   const view=new kit.EditorView({parent,doc,extensions});
   return {
     focus:()=>view.focus(),
     destroy:()=>view.destroy(),
+    get state(){return view.state;},
+    select(from,to=from) {
+      reflecting=true;
+      try { view.dispatch({selection:{anchor:from,head:to},scrollIntoView:true}); }
+      finally { reflecting=false; }
+    },
     get value(){return view.state.doc.toString();},
     // Show the property edit in place, keeping focus on the control and
     // including the patch in this pane's undo history.

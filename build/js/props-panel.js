@@ -160,6 +160,7 @@ function mountPropertyEditors(panel) {
   }
 }
 function renderProps() {
+  liveSource.schedule();
   learning.refresh();
   clearPropertyEditors();
   const panel = document.getElementById('props-panel');

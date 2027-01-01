@@ -1,4 +1,4 @@
-const FW_BUILDER_CACHE = 'fw-builder-offline-2026-12-29-actions';
+const FW_BUILDER_CACHE = 'fw-builder-offline-2026-12-31-workspace';
 const FW_IS_ROOT_WORKER = new URL(self.location.href).pathname === '/sw.js';
 
 const FW_APP_ASSETS = [
@@ -31,6 +31,7 @@ const FW_APP_ASSETS = [
   '/build/js/code-scope.js',
   '/build/js/context-menu.js',
   '/build/js/learn.js',
+  '/build/js/live-source.js',
   '/build/learn.css',
   '/build/js/app.js',
   '/build/js/project-setup.js',
