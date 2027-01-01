@@ -47,6 +47,15 @@ const learning = (() => {
     td:'One data cell inside a table row.',
     tr:'One row of heading or data cells in a table.',
     img:'Show a picture. Set src to its address and alt to its meaning. Use empty alt for decoration.',
+    svg:'Draw with coordinates. The viewBox sets the drawing space. Change aria-label to describe what your picture means.',
+    circle:'Start at (cx, cy). Try doubling r. The center stays put as the circle grows.',
+    rect:'x and y place the top left corner. Raise rx to round the corners.',
+    ellipse:'Try setting rx and ry to the same number. What shape do you get?',
+    line:'Join two points. Set y1 and y2 to the same number to make a horizontal line.',
+    path:'Read d like directions. M moves your pen, L connects the next points and Z closes the shape.',
+    g:'Group shapes to move or style them together. Try transform="translate(10 5)".',
+    meter:'Show a measurement. Change value and watch the browser compare it with low, high and optimum.',
+    progress:'Show how much of a task is done. Clear value to see what happens when the finish time is unknown.',
     figure:'Keep an illustration or photo with its caption.',
     figcaption:'Give the figure a visible caption. The image still needs its own alt attribute.',
     video:'Play a movie. Add controls and captions so more people can use it.',
@@ -62,12 +71,21 @@ const learning = (() => {
   for (let i=3;i<=6;i++) elements['h'+i]='A subheading inside an h'+(i-1)+' topic. Choose the level for the outline, then style it with CSS.';
   const aliases={
     h1:'title main headline big text',h2:'subtitle subheading',p:'body copy writing',a:'url hyperlink visit',
-    img:'photo picture logo',nav:'menu links',div:'box wrapper group layout',button:'click action',
+    img:'photo picture logo',svg:'draw drawing vector pen pencil path circle ellipse rectangle line shape icon logo',
+    progress:'loading completion bar',meter:'gauge level battery',nav:'menu links',div:'box wrapper group layout',button:'click action',
     details:'accordion faq show hide',input:'field checkbox radio',textarea:'message long answer',
     select:'dropdown drop down choices',ul:'bullets',ol:'steps',hr:'line separator',pre:'ascii art',
     form:'contact signup',header:'top banner',footer:'bottom credits',strong:'bold',em:'italic'
   };
   const attributes={
+    viewBox:'Four numbers set the left edge, top edge, width and height in SVG units. Try halving the last two to zoom in.',
+    cx:'The horizontal center. Increase cx to move right.',
+    cy:'The vertical center. Increase cy to move down.',
+    r:'Radius is the distance from the center to the edge. A circle is twice as wide as its radius.',
+    d:'M starts at a point. L draws straight lines through pairs of x and y coordinates. Try adding Z to close the path.',
+    fill:'Paint the inside. Try a color name, a hex value or none.',
+    stroke:'Paint the outline. Try currentColor to match the surrounding text.',
+    'stroke-width':'Set the thickness of the outline in SVG units.',
     href:'Where the link goes. Try #about to jump to an element with id="about".',
     src:'Where to find this file. A relative path starts from the current document.',
     alt:'What would someone miss if the image disappeared? Put that meaning here.',
@@ -213,6 +231,8 @@ const learning = (() => {
     show('html','HTML','Give the page structure. Put a heading inside <body> or choose one in Elements.','Find a heading',findHeading);
   }
   function visualTip() {
+    if (builderSelection.layerGroup) return show('html','Layers','Deleting a parent removes its children too. Undo restores the whole selection in one step.');
+    if (builderSelection.fileGroup) return show('','Files','Deleting a file can break links to it. Check your links in Preview after making a change.');
     const focused=document.activeElement;
     if (props.contains(focused)) {
       const row=focused.closest('[data-css-property]');

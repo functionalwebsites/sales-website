@@ -1,11 +1,20 @@
 // Shared by the canvas and the script-paused sandbox. Only send a location
 // and a layer identifier. The builder decides which commands are available.
 function bindPreviewContext(doc,attribute,send) {
+  // WebKit may select a word between pointerdown and contextmenu. Only
+  // preserve the native selection menu for a selection the user already made.
+  let pointerTarget;
+  function hasSelection(target) {
+    const selection=doc.getSelection();
+    return selection && !selection.isCollapsed && selection.containsNode(target,true);
+  }
   function request(event) {
     const target=event.target;
-    const selection=doc.getSelection();
-    if (target.isContentEditable || target.closest('input,textarea,select,.block-controls,.column-controls,.micro-props') ||
-        (selection && !selection.isCollapsed && selection.containsNode(target,true))) return;
+    if (target.isContentEditable || target.closest('input,textarea,select,.block-controls,.column-controls,.micro-props')) return;
+    if (hasSelection(target)) {
+      if (event.type!=='contextmenu' || pointerTarget!==target) return;
+      doc.getSelection().removeAllRanges();
+    }
     const native=attribute==='data-visual-layer';
     const slot=native ? target.closest('body > .fw-insert') : null;
     const el=target.closest('['+attribute+']') ||
@@ -23,7 +32,10 @@ function bindPreviewContext(doc,attribute,send) {
   doc.addEventListener('keydown',event=>{
     if (event.key==='ContextMenu' || (event.shiftKey && event.key==='F10')) request(event);
   },true);
-  doc.addEventListener('pointerdown',()=>send({dismissMenu:true}),true);
+  doc.addEventListener('pointerdown',e=>{
+    pointerTarget=(e.button===2 || e.ctrlKey) && !hasSelection(e.target) ? e.target : null;
+    send({dismissMenu:true});
+  },true);
 }
 
 const builderMenu=(()=>{
@@ -89,11 +101,14 @@ const builderMenu=(()=>{
     }
     menu.hidden=false;
     menu.scrollTop=0;
-    const maxLeft=innerWidth-menu.offsetWidth-6;
-    // Keep the other file rows available for another right-click.
-    const left=point.treeRight<=maxLeft ? point.treeRight : point.x;
-    menu.style.left=Math.max(6,Math.min(left,maxLeft))+'px';
-    menu.style.top=Math.max(6,Math.min(point.y,innerHeight-menu.offsetHeight-6))+'px';
+    // Keep a corner at the click, flipping toward the available space at an edge.
+    function fit(at,size,limit) {
+      const max=limit-size-6;
+      if (at>max && at-size>=6) return at-size;
+      return Math.max(6,Math.min(at,max));
+    }
+    menu.style.left=fit(point.x,menu.offsetWidth,innerWidth)+'px';
+    menu.style.top=fit(point.y,menu.offsetHeight,innerHeight)+'px';
     function focus(i) {
       const button=buttons[(i+buttons.length)%buttons.length];
       button.focus({preventScroll:true});
@@ -127,7 +142,6 @@ const builderMenu=(()=>{
     origin=target;
     point={x,y};
     if (fileTree.contains(target)) {
-      point.treeRight=fileTree.getBoundingClientRect().right;
       point.treeTop=fileTree.scrollTop;
       point.treeLeft=fileTree.scrollLeft;
     }
@@ -187,6 +201,8 @@ function showFileProperties(path) {
   else openFileProperties(path);
 }
 function fileActions(path) {
+  const group=builderSelection.menu('files',path);
+  if (group) return group[1];
   // Use the same file map that rendered the tree. Compiling every page here
   // delays the menu on larger projects.
   const file=siteFiles?.get(path);
@@ -284,6 +300,8 @@ function layerMarkup(entry) {
 }
 let copiedInlineStyle='';
 function layerMenu(entry) {
+  const group=builderSelection.menu('layers',entry.id);
+  if (group) return group;
   const {block,node}=entry;
   const root=isBlockRoot(entry);
   const raw=!block || rawElementHTML(block)!=null;
@@ -295,6 +313,9 @@ function layerMenu(entry) {
     if (visual) return selectLayer(target);
     activateLayer(target);
     setWorkspacePanels('layers','visual',{inspector:rememberInspector()});
+  }
+  if (visual && raw && svgDrawing.root(entry)) {
+    items.push(['Edit SVG',()=>{properties(entry);svgDrawing.start('move');}]);
   }
   const quickFields={
     a:[['Edit link','href']], img:[['Change image','src'],['Edit alt text','alt']],
@@ -417,7 +438,8 @@ function workspaceContext(event) {
   // File and folder names are controls, even when the browser selects the
   // word under the pointer. Keep native selection menus in actual text.
   const selection=document.getSelection();
-  if (!inTree && selection && !selection.isCollapsed && selection.containsNode(target,true)) return;
+  if (!inTree && !target.closest('button,summary,[role=treeitem]') &&
+      selection && !selection.isCollapsed && selection.containsNode(target,true)) return;
   const layer=target.closest('[data-layer][role=treeitem]');
   const palette=target.closest('#element-list button,.preset-row button');
   let actions;

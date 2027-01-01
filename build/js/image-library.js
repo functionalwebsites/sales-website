@@ -20,23 +20,28 @@ function renderImageLibraryGrid() {
       ? `${images.length} image${images.length > 1 ? 's' : ''} stored privately in this project (${formatBytes(totalBytes)} total).`
       : '';
   }
-  if (images.length === 0) {
-    grid.innerHTML = '';
-    empty.style.display = 'block';
-    return;
+  empty.style.display = images.length ? 'none' : 'block';
+  grid.replaceChildren();
+  for (const img of images) {
+    const row=inspectorControl(grid,'div',null,'img-lib-item');
+    const button=inspectorControl(row,'button','×','img-lib-del');
+    button.type='button';
+    button.setAttribute('aria-label','Delete '+img.name);
+    button.onclick=()=>deleteLibraryImage(img.id);
+    const item=inspectorControl(row,'div',null,'image-choice');
+    const image=inspectorControl(item,'img');
+    image.alt='';
+    image.loading='lazy';
+    image.src=img.dataURL;
+    inspectorControl(item,'div',img.name,'img-lib-name');
   }
-  empty.style.display = 'none';
-  grid.innerHTML = images.map(img => `
-    <div class="img-lib-item${STATE.imgLibSelectedId === img.id ? ' selected' : ''}" onclick="selectLibraryItem('${img.id}')">
-      <button class="img-lib-del" onclick="event.stopPropagation();deleteLibraryImage('${img.id}')" title="Delete">×</button>
-      <img src="${img.dataURL}" alt="${img.name}" loading="lazy">
-      <div class="img-lib-name" title="${img.name}">${img.name}</div>
-    </div>`).join('');
-}
-
-function selectLibraryItem(id) {
-  STATE.imgLibSelectedId = id;
-  renderImageLibraryGrid();
+  STATE.imgLibSelectedId=null;
+  const use=document.getElementById('btn-img-lib-use');
+  use.disabled=true;
+  bindCollectionSelection(grid,'.image-choice','images',indexes=>deleteLibraryImage(indexes.map(i=>images[i].id)),index=>{
+    STATE.imgLibSelectedId=index==null ? null : images[index].id;
+    use.disabled=index==null;
+  });
 }
 
 function useSelectedLibraryImage() {
@@ -55,16 +60,18 @@ function useSelectedLibraryImage() {
 }
 
 async function deleteLibraryImage(id) {
+  const ids=new Set([].concat(id));
+  const names=_projectData.images.filter(i=>ids.has(i.id)).map(i=>i.name);
   const confirmed = await showBuilderDialog({
-    title: 'Delete Image',
-    message: 'Delete this image from the current website library? Blocks using it may no longer display correctly.',
-    confirmText: 'Delete Image',
+    title: ids.size>1 ? 'Delete '+ids.size+' images?' : 'Delete Image',
+    message: 'Remove '+names.join(', ')+' from this website? Blocks using these images may stop displaying them. This cannot be undone.',
+    confirmText: ids.size>1 ? 'Delete images' : 'Delete Image',
     destructive: true
   });
   if (!confirmed) return;
-  pushUndo();
-  _projectData.images = (_projectData.images||[]).filter(i => i.id !== id);
-  if (STATE.imgLibSelectedId === id) STATE.imgLibSelectedId = null;
+  _projectData.images = _projectData.images.filter(i=>!ids.has(i.id));
+  markDirty();
+  renderCanvas();
   renderImageLibraryGrid();
 }
 

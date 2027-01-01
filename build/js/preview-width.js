@@ -37,12 +37,16 @@ function previewWidth(id,stage,frame,canvas=false) {
   const fit=bar.querySelector('button');
   const list=bar.querySelector('select');
   const scaleLabel=bar.querySelector('small');
+  const phone=matchMedia('(max-width:767px)');
+  const autoFit=canvas || id==='full-width';
+  if (autoFit) phone.addEventListener('change',()=>draw(true));
   let fixed, width;
   function draw(force=false) {
     const style=getComputedStyle(stage);
     const available=Math.round(stage.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight));
     if (available<=0 || !stage.clientHeight) return;
-    width=fixed || available;
+    const requested=autoFit && phone.matches ? null : fixed;
+    width=requested || available;
     if (force || document.activeElement!==number) number.value=width;
     const responsive=bar.closest('#section-code')?.querySelector('#style-at-width');
     if (responsive) responsive.textContent='Style up to '+width+'px';
@@ -52,10 +56,10 @@ function previewWidth(id,stage,frame,canvas=false) {
     slider.setAttribute('aria-valuetext',width+' pixels');
     list.value=String(width);
     if (list.selectedIndex<0) list.selectedIndex=0;
-    fit.setAttribute('aria-pressed',String(!fixed));
+    fit.setAttribute('aria-pressed',String(!requested));
     if (canvas) {
       // The interactive canvas uses unscaled coordinates for drag handles.
-      frame.style.width=fixed ? width+'px' : '100%';
+      frame.style.width=requested ? width+'px' : '100%';
     } else {
       const scale=Math.min(1,available/width);
       frame.style.width=width+'px';

@@ -14,6 +14,24 @@
   const nav = root.querySelector('nav');
   const menu = root.querySelector('.menu-toggle');
   const mobile = matchMedia('(max-width: 768px)');
+  if (dashboard) {
+    // Keep the desktop controls (and their current sign-in state) in the light DOM.
+    const account = document.createElement('button');
+    account.type = 'button';
+    const control = () => document.getElementById(isProUnlocked() ? 'btn-settings' : 'btn-unlock-pro');
+    account.onclick = () => {
+      toggle(false);
+      menu.focus();
+      control().click();
+    };
+    function positionAccount() {
+      if (mobile.matches) nav.append(account);
+      else account.remove();
+    }
+    positionAccount();
+    mobile.addEventListener('change', positionAccount);
+    menu.addEventListener('click', () => { account.textContent = control().textContent; });
+  }
   const inTools = page === 'qr' || page.startsWith('tools');
   const current = page === 'download' ? '/download/' : inTools ? '/tools/' : page.startsWith('docs') ? '/docs/' :
     page.endsWith('pricing') ? '/pricing/' : page === 'home' ? '/' : '';

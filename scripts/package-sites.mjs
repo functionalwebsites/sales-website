@@ -144,6 +144,7 @@ const productVersion = createHash('sha256')
   .update(await readFile(join(root, 'components/appearance.js')))
   .update(await readFile(join(funweb, 'build/offline-sw.js')))
   .update(await readFile(join(funweb, 'styles/shared.css')))
+  .update(await readFile(join(funweb, 'qr/vendor/qrcode.js')))
   .update(await readFile(join(funweb, 'build/vendor/jszip.min.js')))
   .update(await readFile(join(funweb, 'build/vendor/editor-kit.min.js')))
   .update((await Promise.all((await readdir(join(funweb, 'build/js'), { recursive: true }))
@@ -183,7 +184,7 @@ async function unifyProductPages(dir) {
       </section>\n    <!-- GitHub -->`);
     }
     if (pageName === 'build' || pageName === 'download') {
-      html = html.replace(/src="(\/build\/(?:js|vendor)\/[^"?]+\.js)"/g, `src="$1?v=${productVersion}"`);
+      html = html.replace(/src="(\/(?:build\/(?:js|vendor)|qr\/vendor)\/[^"?]+\.js)"/g, `src="$1?v=${productVersion}"`);
     }
     html = html.replaceAll('href="/">Open the builder', 'href="https://build.funweb.dev/">Open the builder');
     html = html.replace('href="/build/setup.css"', `href="/build/setup.css?v=${productVersion}"`);
@@ -238,7 +239,7 @@ await packageQRWeb(root, funweb);
 const offlineWorker = join(funweb, 'build/offline-sw.js');
 // Keep the worker's cache keys identical to the versioned URLs requested on first load.
 const builderHtml = await readFile(join(funweb, 'build/index.html'), 'utf8');
-const builderAssets = [...builderHtml.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="(\/(?:build|styles|components)\/[^"]+\.(?:js|css)(?:\?[^"]*)?)"/g)]
+const builderAssets = [...builderHtml.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="(\/(?:build|styles|components|qr)\/[^"]+\.(?:js|css)(?:\?[^"]*)?)"/g)]
   .map(match => match[1]);
 builderAssets.push('/download/', `/build/js/portable-download.js?v=${productVersion}`, `/styles/appearance.css?v=${productVersion}`, `/styles/navigation.css?v=${productVersion}`, '/img/favicon/fw2027/icon.svg', '/img/favicon/fw2027/icon-180.png');
 const workerSource = await readFile(offlineWorker, 'utf8');

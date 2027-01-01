@@ -86,7 +86,7 @@ function maybeShowZipBackupReminder() {
   try { localStorage.setItem(key, String(now)); } catch (error) {}
   // Opening a dialog during an input event would end the canvas editing session.
   const editing = document.activeElement?.matches('iframe,input,textarea,select,[contenteditable]') ||
-    document.querySelector('dialog[open]');
+    document.querySelector('dialog[open],#svg-tools:not([hidden])');
   if (STATE.currentMode !== 'code' && !editing && document.getElementById('modal-backup-reminder')) {
     openModal('modal-backup-reminder');
   } else {
@@ -103,6 +103,7 @@ function setSaveStatus(state, text = '') {
 }
 
 function markDirty() {
+  if (builderSelection.fileGroup || builderSelection.layerGroup) builderSelection.clear();
   liveSource.schedule();
   if (_saveState !== 'saving') setSaveStatus('dirty');
   maybeShowZipBackupReminder();
@@ -148,6 +149,7 @@ function _restore(snap) {
 }
 
 function clearBuilderSelection() {
+  builderSelection.reset();
   activeLayer = null;
   STATE.selectedBlockId = null;
   STATE.selectedColumn = null;
@@ -196,6 +198,7 @@ function restoreHistory(snapshot) {
   setProjectIdInUrl(STATE.currentProjectId, STATE.currentPageIndex);
   renderCanvas();
   renderLayoutList();
+  svgDrawing.restore();
   if (liveSource.enabled) liveSource.restore(inspector);
   else renderProps();
   renderTemplatesSection();

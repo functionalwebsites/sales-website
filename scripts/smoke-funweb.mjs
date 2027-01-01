@@ -125,6 +125,10 @@ try {
   await page.click('#setup-create-button');
   await page.waitForSelector('#view-editor:visible');
   assert.equal(await page.textContent('#editor-project-name'), 'Offline test');
+  await page.click('.builder-menu-toggle');
+  await page.click('#mob-overflow-menu .send-site');
+  await page.waitForSelector('.transfer-scan svg');
+  await page.keyboard.press('Escape');
   assert.deepEqual(errors, []);
 
   // Compare the rendered text, since different header controls can shift the

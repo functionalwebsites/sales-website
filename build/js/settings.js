@@ -147,10 +147,10 @@ async function updateOfflineStatus() {
     const builderCacheName = cacheNames.find(name => name.startsWith('fw-builder-offline-'));
     const cache = builderCacheName ? await caches.open(builderCacheName) : null;
     const cachedApp = cache ? await cache.match(isBuilderHost ? '/' : '/build/') || await cache.match('/build/index.html') : null;
-    const cachedZip = cache ? await cache.match('/build/vendor/jszip.min.js') : null;
+    const cachedZip = cache ? await cache.match('/build/vendor/jszip.min.js',{ignoreSearch:true}) : null;
     const controlled = Boolean(navigator.serviceWorker.controller);
 
-    const assets = document.querySelectorAll('script[src^="/build/"], script[src^="/components/"], link[rel="stylesheet"][href^="/"]');
+    const assets = document.querySelectorAll('script[src^="/build/"], script[src^="/qr/vendor/"], script[src^="/components/"], link[rel="stylesheet"][href^="/"]');
     const cachedAssets = cache && await Promise.all(Array.from(assets, node => cache.match(node.src || node.href)));
     if (cachedApp && cachedZip && cachedAssets?.every(Boolean)) {
       const controlText = controlled ? 'This page is controlled by the offline worker.' : 'Reload once if offline fallback does not start immediately.';

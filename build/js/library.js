@@ -208,20 +208,24 @@ function renderLibraryModal() {
         </div>
       </div>`).join('');
   }
+  for (const [list,kind] of [[templateList,'pageTemplates'],[blockList,'blocks']]) {
+    bindCollectionSelection(list,'.library-card-title','items',indexes=>deleteLibraryItem(kind,indexes.map(i=>library[kind][i].id)));
+  }
 }
 
 async function deleteLibraryItem(kind, id) {
   const library = getLibraryData();
   if (!library[kind]) return;
-  const item = library[kind].find(entry => entry.id === id);
+  const ids=new Set([].concat(id));
+  const names=library[kind].filter(entry=>ids.has(entry.id)).map(item=>item.name);
   const confirmed = await showBuilderDialog({
-    title: 'Delete Library Item',
-    message: `Delete "${item?.name || 'this library item'}"? This cannot be undone.`,
-    confirmText: 'Delete Item',
+    title: ids.size>1 ? 'Delete '+ids.size+' library items?' : 'Delete Library Item',
+    message: 'Delete '+names.join(', ')+'? This cannot be undone.',
+    confirmText: ids.size>1 ? 'Delete items' : 'Delete Item',
     destructive: true
   });
   if (!confirmed) return;
-  library[kind] = library[kind].filter(item => item.id !== id);
+  library[kind] = library[kind].filter(item => !ids.has(item.id));
   saveLibraryData(library);
   renderTemplatesSection();
   renderLibraryModal();

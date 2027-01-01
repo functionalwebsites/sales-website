@@ -5,7 +5,7 @@
   outline-offset: -3px;
 }
 .block-wrapper.selected, .fw-builder-column.selected-column {
-  outline: 2px dotted var(--fw-control-ink) !important;
+  outline: 2px solid var(--fw-control-ink) !important;
 }
 .block-wrapper:is(:hover, .selected)::after,
 .fw-builder-column:is(:hover, .selected-column)::after {

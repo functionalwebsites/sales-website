@@ -1,7 +1,7 @@
 // Run against the packaged local builder. No credentials or production projects needed.
 import assert from 'node:assert/strict';
-const {chromium} = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
-const browser = await chromium.launch({channel:process.env.BROWSER_CHANNEL || 'chrome'});
+const {chromium,webkit} = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const browser = process.env.WEBKIT ? await webkit.launch() : await chromium.launch({channel:process.env.BROWSER_CHANNEL || 'chrome'});
 try {
   const page = await browser.newPage({viewport:{width:1440,height:880},reducedMotion:'reduce'});
   page.setDefaultTimeout(6500);
@@ -114,14 +114,23 @@ try {
   assert.equal(await tree.locator('[aria-current]').getAttribute('data-file'),'css/base.css');
   await file('index.html').click();
   console.log('PASS release keeps the menu open, Rename targets the clicked file and normal clicks still work');
-  for (const [row,name] of [[file('index.html'),'index.html'],[folder,'css/'],[file('css/base.css'),'css/base.css']]) {
+  async function checkFileMenu(row,name,x,flip=false) {
+    await row.scrollIntoViewIfNeeded();
+    const bounds=await row.boundingBox();
     await row.evaluate(el=>getSelection().selectAllChildren(el));
-    await row.click({button:'right',position:{x:17,y:15}});
+    await row.click({button:'right',position:{x,y:15}});
     assert.equal(await title.textContent(),name);
-    const bounds=await tree.boundingBox();
-    assert.ok((await menu.boundingBox()).x>=bounds.x+bounds.width-1);
+    const popup=await menu.boundingBox();
+    assert.ok(Math.abs(popup.x+(flip ? popup.width : 0)-bounds.x-x)<=1,name+' horizontal anchor');
+    assert.ok(Math.abs(popup.y-bounds.y-15)<=1,name+' vertical anchor');
+    await page.keyboard.press('Escape');
   }
-  await page.keyboard.press('Escape');
+  await checkFileMenu(file('index.html'),'index.html',17);
+  await checkFileMenu(folder,'css/',40);
+  await checkFileMenu(file('css/base.css'),'css/base.css',72);
+  await page.evaluate(()=>setBuilderPanelState({order:'right preview left'}));
+  await checkFileMenu(file('index.html'),'index.html',40,true);
+  await page.evaluate(()=>setBuilderPanelState({order:'left preview right'}));
   await tree.evaluate(el=>{
     getSelection().removeAllRanges();
     el.style.flex='0 0 150px';
@@ -138,7 +147,7 @@ try {
   await tree.evaluate(el=>{el.scrollTop+=10;});
   await menu.waitFor({state:'hidden'});
   await tree.evaluate(el=>el.style.removeProperty('flex'));
-  console.log('PASS selected labels, direct retargeting and pending vs new file-tree scrolls');
+  console.log('PASS pointer anchoring on files and folders, right-edge flip and pending vs new file-tree scrolls');
   await right(folder);
   await choose('New file');
   assert.equal(await page.inputValue('#file-dialog input'),'css/');

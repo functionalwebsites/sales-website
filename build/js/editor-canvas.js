@@ -33,7 +33,7 @@ function openEditor(id, options = {}) {
   closeWorkspace();
   learning.start(options.learn);
   switchMobileTab('canvas');
-  const startCode = _projectData.startView==='code' && !isComponentEditor() && !options.selection;
+  const startCode = _projectData.startView==='code' && !isComponentEditor() && !options.selection && !options.preview;
   switchEditorMode(startCode ? 'code' : 'visual');
   if (isComponentEditor()) setBuilderPanelState({leftCollapsed:false,rightCollapsed:false});
   else applyBuilderPanelState();
@@ -51,15 +51,10 @@ async function saveProject(silent = false) {
   setSaveStatus('saving');
   try {
     if (STATE.currentMode === 'code') _projectData.pages.forEach((page,i)=>reconcilePage(i));
-    if (!isComponentEditor()) saveProjectData(savingId, _projectData);
+    if (!isComponentEditor()) normalizeProjectData(_projectData);
     before = JSON.stringify(_projectData);
     if (isComponentEditor()) await saveComponentDesign(savingId,structuredClone(_projectData));
-    const project = STATE.projects.find(p => p.id === savingId);
-    if (project) {
-      project.modified = Date.now();
-      project.name = _projectData.name;
-      saveProjectsMeta();
-    }
+    else await saveWebsite(savingId, structuredClone(_projectData));
     await ProjectStorage.flush();
     if (STATE.currentProjectId === savingId) {
       setSaveStatus(JSON.stringify(_projectData) === before ? 'saved' : 'dirty');
@@ -68,7 +63,9 @@ async function saveProject(silent = false) {
     return true;
   } catch (error) {
     if (STATE.currentProjectId === savingId) setSaveStatus('error');
-    toast(escapeHtml(error.designMessage || 'Save failed. Download a ZIP backup before closing.'), 'error');
+    toast(escapeHtml(error.designMessage || (error.name==='AbortError'
+      ? 'Another tab changed your projects. Download a ZIP of your edits before reloading.'
+      : 'Save failed. Download a ZIP backup before closing.')), 'error');
     return false;
   }
 }
@@ -979,14 +976,15 @@ function addCanvasSectionControls(doc) {
 }
 
 function renderCanvas(restoreScroll) {
+  svgDrawing.clearPreview();
   if (STATE.currentMode === 'code') {
     // Page, Add and Layers commands can change the model beside an open file.
     openSiteFile(currentFile?.pageIndex == null ? currentFile?.path : selectedPagePath());
     return;
   }
-  document.getElementById('page-url-display').textContent = selectedPagePath();
   if (workspace.dataset.browser==='files') refreshBrowserPanel();
   if (showSourcePage(_projectData.pages[STATE.currentPageIndex])) return;
+  previewTabs.render(workspace.dataset.browser==='files' ? siteFiles : null);
   const iframe = document.getElementById('canvas-iframe');
   const html = getCanvasHTML();
   iframe.pendingLayerPatches=new Map();
@@ -1273,7 +1271,7 @@ function updateBackButton() {
   const home = isComponentEditor() ? 'Components' : 'Dashboard';
   backBtn.setAttribute('aria-label', inNonCanvasTab ? 'Back to preview' : 'Back to '+home.toLowerCase());
   if (inNonCanvasTab) {
-    backBtn.innerHTML = '← Preview';
+    backBtn.textContent = '←';
     backBtn.onclick = () => switchMobileTab('canvas');
     backBtn.title = 'Back to Preview';
   } else {
@@ -1328,6 +1326,7 @@ window.deselectBlock = function(e) {
 };
 
 window.selectBlock = function(id, scrollToBlock = false, stayOnCanvas = false) {
+  builderSelection.reset();
   activeLayer = null;
   if (findBlockById(id)?.type === 'element') {
     buildLayers();

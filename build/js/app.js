@@ -240,6 +240,14 @@ window.handleBuilderShortcut = function(eventLike = {}) {
   const key = String(eventLike.key || '');
   const shortcut = Boolean(eventLike.metaKey || eventLike.ctrlKey);
 
+  if (builderSelection.fileGroup || builderSelection.layerGroup) {
+    if (key==='Escape') { builderSelection.clear(); return true; }
+    if (key==='Delete' || key==='Backspace') {
+      if (!eventLike.repeat) builderSelection.deleteGroup();
+      return true;
+    }
+    return false;
+  }
   if (currentLayer() && shortcut && !eventLike.altKey && !eventLike.shiftKey && (key==='ArrowUp' || key==='ArrowDown')) {
     layerAction(key==='ArrowUp'?'up':'down');
     return true;
@@ -292,10 +300,16 @@ document.addEventListener('DOMContentLoaded', async function init() {
   await ProjectStorage.init();
   refreshDesignRecipes();
   loadProjects();
-  importContactFormFromUrlParam();
-  if (!restoreProjectFromUrl()) {
+  if (location.hash.startsWith('#fw1=')) {
     renderDashboard();
+    void receiveWebsiteLink();
+  } else {
+    importContactFormFromUrlParam();
+    if (!restoreProjectFromUrl()) renderDashboard();
   }
+  window.addEventListener('hashchange',()=>{
+    if (location.hash.startsWith('#fw1=')) void receiveWebsiteLink();
+  });
   // Fetch in the background so a slow connection never blocks existing projects.
   void initProExtras();
 

@@ -161,6 +161,7 @@ function mountPropertyEditors(panel) {
 }
 function renderProps() {
   liveSource.schedule();
+  svgDrawing.sync();
   learning.refresh();
   clearPropertyEditors();
   const panel = document.getElementById('props-panel');
@@ -540,6 +541,7 @@ function updateProjectFaviconCrop(key, value) {
 async function regenerateFaviconsFromProjectLogo(silent = false) {
   try {
     await regenerateProjectFavicons(_projectData);
+    previewTabs.render();
     renderProps();
     if (!silent) toast('Favicons regenerated.', 'success');
   } catch (error) {
@@ -1657,6 +1659,7 @@ async function setNavLogoAsFavicon(navbarId) {
     _projectData.favicons = await buildFaviconSetFromLogo(dataURL, _projectData.brandName || _projectData.name || 'Website', _projectData.logo?.faviconCrop || {});
     _projectData.meta = _projectData.meta || {};
     _projectData.meta.favicon = 'favicon.ico';
+    previewTabs.render();
     renderProps();
     toast('Favicons generated from logo.', 'success');
   } catch (error) {

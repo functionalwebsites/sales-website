@@ -129,6 +129,9 @@ try {
     showDashboard();
     await importProjectZip(file);
   });
+  await page.getByRole('dialog',{name:'Compare versions'}).waitFor();
+  await page.getByRole('button',{name:'Select newer files'}).click();
+  await page.getByRole('button',{name:'Apply changes'}).click();
   await editor.waitFor();
   await page.click('#file-tree [title="pages/about.html"]');
   assert.match(await source(),/src="\.\.\/js\/main.js"/);

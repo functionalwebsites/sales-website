@@ -26,7 +26,7 @@ const codeSyntax = (() => {
 // Smaller source fields share the same parsers and palette as file editing.
 function compactCodeEditor(parent,language,doc,attributes,onChange,options={}) {
   const kit=EditorKit;
-  let reflecting=false;
+  let reflecting=false, saved;
   const extensions=[
     codeSyntax(language), kit.EditorView.lineWrapping, kit.history(), kit.bracketMatching(),
     options.live ? [kit.drawSelection(),kit.lineNumbers(),kit.highlightActiveLineGutter()] : [],
@@ -50,6 +50,17 @@ function compactCodeEditor(parent,language,doc,attributes,onChange,options={}) {
       finally { reflecting=false; }
     },
     get value(){return view.state.doc.toString();},
+    // Discard intermediate pointer samples before reflecting the single
+    // committed change. They must never become individual undo steps.
+    preview(value) {
+      if (value!=null) {
+        saved ??= view.state;
+        this.reflect(value);
+      } else if (saved) {
+        view.setState(saved);
+        saved=null;
+      }
+    },
     // Show the property edit in place, keeping focus on the control and
     // including the patch in this pane's undo history.
     reflect(value) {

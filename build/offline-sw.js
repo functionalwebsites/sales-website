@@ -1,4 +1,4 @@
-const FW_BUILDER_CACHE = 'fw-builder-offline-2026-12-31-workspace';
+const FW_BUILDER_CACHE = 'fw-builder-offline-2027-01-01-select';
 const FW_IS_ROOT_WORKER = new URL(self.location.href).pathname === '/sw.js';
 
 const FW_APP_ASSETS = [
@@ -26,13 +26,19 @@ const FW_APP_ASSETS = [
   '/build/js/html-layers.js',
   '/build/js/file-properties.js',
   '/build/js/code-workspace.js',
+  '/build/js/preview-tabs.js',
   '/build/js/components.js',
   '/build/js/preview-width.js',
   '/build/js/code-scope.js',
   '/build/js/context-menu.js',
   '/build/js/learn.js',
   '/build/js/live-source.js',
+  '/build/js/selection.js',
+  '/build/js/svg-editor.js',
   '/build/learn.css',
+  '/qr/vendor/qrcode.js',
+  '/build/js/project-versions.js',
+  '/build/js/site-transfer.js',
   '/build/js/app.js',
   '/build/js/project-setup.js',
   '/build/setup.css',
@@ -69,6 +75,7 @@ const shouldHandle = request => {
     url.pathname === '/' ||
     url.pathname === '/build/' ||
     url.pathname.startsWith('/build/') ||
+    url.pathname === '/qr/vendor/qrcode.js' ||
     url.pathname.startsWith('/styles/') ||
     url.pathname.startsWith('/components/') ||
     url.pathname.startsWith('/img/favicon/')

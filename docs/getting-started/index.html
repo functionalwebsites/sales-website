@@ -85,8 +85,17 @@
         <p>For an ordinary ZIP or repository without a builder manifest, the importer puts each HTML page’s body in a text block. Review the result in Preview, especially links, images and scripts.</p>
       </article>
 
+      <article class="doc-card" id="devices">
+        <h2>Take your site to your phone</h2>
+        <p>Choose <strong>Send</strong> beside the website or <strong>Send to device</strong> in Tools. For a small site, scan the QR code with your phone’s camera and choose <strong>Add website</strong>. Anyone with the link can copy your project, so share it privately.</p>
+        <p>For any size site, send the editable ZIP. Use <strong>Share ZIP</strong> where available, or download it to a shared folder you can open on your phone, Mac or PC. Choose <strong>Upload</strong> on the other device and select the intact ZIP.</p>
+        <p>In Visual, use <strong>Test site</strong> to try links and scripts at your phone’s width. Close the test to edit text or adjust properties. Save, then send the site back when you’re ready. Each browser keeps its own copy.</p>
+        <p>When a project returns, <strong>Select newer files</strong> uses its edit history to pick new files and updates. If you changed the same file on both devices, check <strong>See first change</strong> and choose a whole version. Review deletions separately, then choose <strong>Apply changes</strong>. If you want to keep both projects, choose <strong>Save as copy</strong>. Older ZIPs without version history open separately.</p>
+      </article>
+
       <article class="doc-card" id="editor">
         <h2>Find your way around the editor</h2>
+        <p>If you can build and learn just as easily without something, we leave it out. That’s our design rule. There’s still room for a little fun, like the pixel icons that help you spot each kind of file.</p>
         <p>The default layout puts <strong>Files, Layers and Elements</strong> on the left, <strong>Preview</strong> in the middle and <strong>Properties, Code and Both</strong> on the right. The highlighted tabs show what’s open.</p>
         <p>Choose <strong>Both</strong> to watch a change travel between your controls, your code and the preview. You can also hold Shift and click Properties or Code. Drag the divider or focus it and use the arrow keys. Widen the editing panel to put code and controls side by side. In a narrow panel they stack.</p>
         <ul>
@@ -103,6 +112,8 @@
 
       <article class="doc-card" id="pages">
         <h2>Add a page and edit its properties</h2>
+        <p>Preview shows the title and favicon you’d see in a browser tab. Try editing <strong>Page title</strong> or the HTML <code>&lt;title&gt;</code>. Without a title, you’ll see the filename. Use a favicon from your project or an embedded image so it works offline.</p>
+        <p>Add a second HTML page to see tabs. Click a tab or focus one and use the left and right arrow keys. Keep a shared CSS or JavaScript file open while you switch pages to check how each page uses it. When space runs out, choose a page from <strong>Pages</strong>.</p>
         <ol>
           <li>Open <strong>Files</strong>, choose <strong>+ Add Page</strong>, enter “About” and select <strong>Add Page</strong>. The builder creates <code>about.html</code>.</li>
           <li>Choose <code>about.html</code> in Files and select <strong>Properties</strong> on the right. Change <strong>Page name</strong> to “Our team” to change the page label. The filename stays <code>about.html</code>.</li>
@@ -118,7 +129,7 @@
         <ol>
           <li>Open <strong>Elements</strong> and choose <strong>Section</strong> under Structure. The insertion menu now says <strong>Inside &lt;section&gt;</strong>.</li>
           <li>Choose <strong>Heading 2</strong>, <strong>Paragraph</strong>, then <strong>Button</strong>. They appear together inside the section. Choose <strong>End of page</strong> when you want a new top-level element.</li>
-          <li>Open <strong>Layers</strong>. Use the arrow keys and Enter to select an element. The path in Properties lets you select its parent. Choose <strong>Add inside</strong> on a container to keep building there.</li>
+          <li>Open <strong>Layers</strong>. Use the arrow keys to select an element. The path in Properties lets you select its parent. Choose <strong>Add inside</strong> on a container to keep building there.</li>
           <li>In Properties, the up and down arrows reorder siblings. Left moves an element out one level. Right places it inside the preceding container. <strong>Move to…</strong> lets you choose a specific section or column.</li>
           <li>Double-click the heading or choose <strong>Edit on canvas</strong> in Properties. Type a title and press Enter to finish. Escape cancels the edit.</li>
           <li>Choose <strong>Both</strong> and select the heading. Move the <strong>Font size</strong> slider. Find the new <code>font-size</code> value in the code.</li>
@@ -129,6 +140,21 @@
         <p>In Plain HTML, choose <strong>HTML</strong> and put your cursor between the heading tags. Type a new heading and watch the text field follow along. In FW starter, Both shows generated HTML as a read-only reference so your presets stay editable. Use <strong>Code</strong> for direct edits to generated markup. You’ll get a warning if an edit requires switching to custom HTML.</p>
         <p>If the page uses width breakpoints, choose one in the preview menu and use the slider’s arrow keys to check either side. Widths from local stylesheets and style tags appear automatically.</p>
         <p>Below the HTML elements, expand <strong>Layout and components</strong> to add columns or <strong>Section presets</strong> to insert a complete layout.</p>
+      </article>
+
+      <article class="doc-card" id="draw-svg">
+        <h2>Draw an SVG and read the code</h2>
+        <p>Open <strong>Elements</strong>, then <strong>Media</strong> and choose <strong>SVG</strong>. In Preview, draw inside the dashed frame with a mouse, trackpad, pen or finger. On a narrow screen, pick a tool from the dropdown. Choose <strong>Both</strong> to see the page code alongside Properties.</p>
+        <ol>
+          <li>Choose <strong>Circle</strong>. Drag from the center to the edge, or use <strong>Add shape</strong> to place one with the keyboard. Watch the radius <code>r</code> grow. Try changing <code>fill</code> to <code>gold</code> in Properties.</li>
+          <li>Choose <strong>Move</strong> and drag the circle. Its center is <code>cx</code> and <code>cy</code>. Try a slider or, in Plain HTML, type a new value in the code. Increasing <code>cy</code> moves the circle down.</li>
+          <li>Use <strong>Pen</strong> to draw a smile. In the path’s <code>d</code> attribute, <code>M</code> moves to the starting point and <code>L</code> draws through each pair of coordinates. Undo removes one stroke at a time.</li>
+          <li>Try <strong>Direct select</strong> on the smile. Drag a point and watch just that pair of coordinates change. You can also grab a line endpoint, rectangle corner or the edge of a circle. Use <kbd>[</kbd> and <kbd>]</kbd> to step through points. While editing the drawing, arrow keys move the selected shape or point by one SVG unit. Hold <kbd>Shift</kbd> to move ten.</li>
+          <li>Choose <strong>Done</strong>. Select the parent <code>&lt;svg&gt;</code> in Layers and give it an <code>aria-label</code> describing your drawing. Click the drawing in Preview to reopen it in <strong>Move</strong>. In Layers, press <kbd>Enter</kbd> on the shape or use <strong>Edit SVG</strong> in Properties.</li>
+        </ol>
+        <p>The drawing lives directly in the HTML. To reuse it, choose <strong>Download SVG</strong> in the element actions. This saves the SVG itself. Styles from the surrounding page stay with the page.</p>
+        <p>To work on an existing drawing, paste its inline <code>&lt;svg&gt;</code> into the page code. Direct select works with absolute coordinate pairs, including curve control points. For relative paths, arcs or horizontal and vertical commands, use Move or edit the path in Properties. A separate file linked with <code>&lt;img&gt;</code> has no shapes in the page’s Layers.</p>
+        <p>Try another live experiment in <strong>Forms</strong>. Add a <strong>Progress bar</strong>, move the value slider and clear the value to show a task with no known finish time. Add a <strong>Meter</strong> and watch how <code>low</code>, <code>high</code> and <code>optimum</code> affect its display.</p>
       </article>
 
       <article class="doc-card">
@@ -159,6 +185,8 @@
         <h2>Work with website files</h2>
         <p>Choose <strong>Visual</strong> in the header for Elements and Properties, or <strong>Code</strong> for Files and the code editor. For a custom HTML page in FW starter, Visual opens Layers so you can select the elements you wrote. Preview stays in its chosen position. On a phone, use the bottom links to move between the three panels.</p>
         <p>Right-click a file to rename, download or delete it. Right-click a folder to create a file inside it. In <strong>Layers</strong> or Preview, right-click a heading and choose <strong>Insert after</strong>, then <strong>Paragraph</strong>. For containers like sections, choose <strong>Insert inside</strong> to add a child. Choose <strong>Browse all elements</strong> for the full list.</p>
+        <p>In <strong>Files</strong> or <strong>Layers</strong>, use Up and Down to select rows. Left and Right collapse or expand folders and parent elements. Hold <kbd>Shift</kbd> while clicking or using Up and Down to select a range. <kbd>Command</kbd>-click on Mac or <kbd>Ctrl</kbd>-click on Windows and Linux adds or removes individual items. Those clicks also work in the visual preview and on the names of saved websites, components and library items.</p>
+        <p>Press <kbd>Command</kbd> or <kbd>Ctrl</kbd> with <kbd>A</kbd> to select all visible items in a list. <kbd>Escape</kbd> clears the group. <kbd>Delete</kbd> or <kbd>Backspace</kbd> removes the selection. Deleting a parent includes its children. One Undo restores a group of layers or files. The builder asks before removing files and keeps at least one HTML page. Deleting saved websites and library items is permanent.</p>
         <p>With a file, folder, layer or element button focused, press <kbd>Shift + F10</kbd> or the Menu key. Use the arrow keys to navigate, Enter to choose and Escape to close. When editing text or running JavaScript in Preview, right-click opens the browser menu.</p>
         <p>Select a file in <strong>Files</strong>. The editing panel keeps your choice of <strong>Properties</strong>, <strong>Code</strong> or <strong>Both</strong>. In Both, place your cursor in a CSS rule or a simple JavaScript value to find its control. Focus the control to locate its value in the file. Scripts wait for you to choose <strong>Run JS</strong>.</p>
         <ul>

@@ -45,7 +45,7 @@ const liveSource=(()=>{
     const style=inspector();
     const id=entry?.id;
     const moved=selection!==id;
-    if (moved) styleMode=!!style?.key;
+    if (moved) styleMode=!!style?.key && !svgDrawing.root(entry);
     selection=id;
     const file=propertyPath && siteFiles?.get(propertyPath);
     const page=layerPage();
@@ -95,6 +95,28 @@ const liveSource=(()=>{
     styleMode=on;
     schedule();
   }
+  let previewBlock;
+  function previewHTML(source,entry) {
+    if (source==null) {
+      previewBlock=null;
+      return editor?.preview(null);
+    }
+    if (!editor) return;
+    if (language!=='html' || surface.contains(document.activeElement)) return;
+    if (entry.block) {
+      // A raw element in an FW page is only part of the generated document.
+      // Match it once per drag. Don't guess if compilation changed its source.
+      if (!previewBlock) {
+        const doc=editor.value;
+        const node=layerCodeNode(entry,htmlTree(doc,true).nodes,doc);
+        const at=node?.loc.startOffset-entry.node.loc.startOffset;
+        if (!node || !doc.startsWith(entry.source,at)) return;
+        previewBlock={before:doc.slice(0,at),after:doc.slice(at+entry.source.length)};
+      }
+      source=previewBlock.before+source+previewBlock.after;
+    }
+    editor.preview(source.replace(/\r\n?/g,'\n'));
+  }
   function resume(file,at) {
     // The full editor may have been showing just one element. Its caller
     // translates the caret back into a file offset before closing that view.
@@ -138,7 +160,7 @@ const liveSource=(()=>{
         const value=authoredDeclarations(source.slice(range.from,range.to)).get(property);
         if (value) selectRange(range.from+value.from,range.from+value.to);
       } else if (node && layerPage().codeHTML!=null) {
-        const loc=node.loc.attrs?.[input.dataset.attribute] ||
+        const loc=node.loc.attrs?.[input.dataset.attribute?.toLowerCase()] ||
           node.texts[input.dataset.textIndex]?.sourceCodeLocation;
         if (loc) selectRange(loc.startOffset,loc.endOffset);
       }
@@ -280,7 +302,7 @@ const liveSource=(()=>{
         }
       }
       const field=[...props.querySelectorAll('[data-text-index],[data-attribute]')].find(el=>
-        inside(node.loc.attrs?.[el.dataset.attribute]) || inside(node.texts[el.dataset.textIndex]?.sourceCodeLocation));
+        inside(node.loc.attrs?.[el.dataset.attribute?.toLowerCase()]) || inside(node.texts[el.dataset.textIndex]?.sourceCodeLocation));
       mark(field?.closest('label'));
     } else {
       if (changed) rebuild(true);
@@ -318,7 +340,7 @@ const liveSource=(()=>{
     event.preventDefault();
     resize(Number(divider.getAttribute('aria-valuenow'))+delta);
   };
-  return {enable,schedule,restore,rebuild,resume,get enabled(){return enabled;},
+  return {enable,schedule,restore,rebuild,resume,previewHTML,get enabled(){return enabled;},
     focused:()=>enabled && surface.contains(document.activeElement) && editor ?
       {state:editor.state,language,property:props.querySelector('[data-live-match]')?.dataset.cssProperty} : null};
 })();

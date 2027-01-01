@@ -148,8 +148,8 @@ const htmlPalette = [
   ['Text', {h1:'Heading 1',h2:'Heading 2',h3:'Heading 3',h4:'Heading 4',h5:'Heading 5',h6:'Heading 6',p:'Paragraph',a:'Link',button:'Button',span:'Span',strong:'Strong',em:'Emphasis',blockquote:'Quote',pre:'Preformatted',code:'Code',br:'Line break',hr:'Divider'}],
   ['Structure', {div:'Container',section:'Section',article:'Article',header:'Header',nav:'Navigation',aside:'Aside',footer:'Footer',details:'Disclosure'}],
   ['Lists and tables', {ul:'Bulleted list',ol:'Numbered list',li:'List item',table:'Table'}],
-  ['Media', {img:'Image',figure:'Figure',video:'Video',audio:'Audio'}],
-  ['Forms', {form:'Form',label:'Label',input:'Input',textarea:'Text area',select:'Select',option:'Option',fieldset:'Fieldset'}]
+  ['Media', {img:'Image',svg:'SVG',figure:'Figure',video:'Video',audio:'Audio'}],
+  ['Forms', {form:'Form',label:'Label',input:'Input',textarea:'Text area',select:'Select',option:'Option',fieldset:'Fieldset',progress:'Progress bar',meter:'Meter'}]
 ];
 function htmlSnippet(tag,label) {
   if (['div','section','article','header','aside','footer'].includes(tag)) return '<'+tag+'></'+tag+'>';
@@ -159,6 +159,9 @@ function htmlSnippet(tag,label) {
     table:'<table><thead><tr><th scope="col">Heading</th></tr></thead><tbody><tr><td>Cell</td></tr></tbody></table>',
     img:'<img alt="Describe this image">',figure:'<figure><img alt="Describe this image"><figcaption>Caption</figcaption></figure>',
     video:'<video controls></video>',audio:'<audio controls></audio>',
+    svg:'<svg viewBox="0 0 480 300" width="100%" role="img" aria-label="Describe this drawing"></svg>',
+    progress:'<progress value="40" max="100" aria-label="Upload progress"></progress>',
+    meter:'<meter value="6" min="0" max="10" low="3" high="8" optimum="9" aria-label="Battery level"></meter>',
     details:'<details><summary>Show details</summary><p>Details</p></details>',
     form:'<form><label>Email <input type="email" name="email"></label><button type="submit">Submit</button></form>',
     input:'<input type="text" aria-label="Your name" placeholder="Your name">',
@@ -296,7 +299,7 @@ function renderHTMLLayers(reuseTree=false) {
     text.append(tag,label.slice(tag.textContent.length));
     line.title = label;
     line.append(disclosure,text);
-    line.onclick = ()=>selectLayer(entry,true);
+    line.onclick = e=>builderSelection.pickLayer(entry,e,true);
     el.append(line);
     if (entry.children.length && !foldedLayers.has(entry.id)) {
       const group = document.createElement('div');
@@ -310,6 +313,7 @@ function renderHTMLLayers(reuseTree=false) {
   const rows = [...list.querySelectorAll('[role=treeitem]')];
   if (!rows.some(r=>r.tabIndex===0)) rows[0].tabIndex=0;
   if (previous) rows.find(r=>r.dataset.layer===previous)?.focus({preventScroll:true});
+  if (builderSelection.layerGroup) builderSelection.paint();
   setupLayoutDrag();
   setCommandDragMode(_commandDragActive);
 }
@@ -327,39 +331,8 @@ function toggleLayer(entry,close) {
   renderHTMLLayers();
   focusLayer(entry.id);
 }
-document.getElementById('layout-list').onkeydown = event=>{
-  const rows = [...event.currentTarget.querySelectorAll('[role=treeitem]')];
-  const index = rows.indexOf(event.target);
-  const entry = layerNodes.find(n=>n.id===event.target.dataset.layer);
-  if (!entry) return;
-  // Tree focus can move independently of selection. Never delete or move a
-  // different row from the one the keyboard user is looking at.
-  if (['Delete','Backspace'].includes(event.key) ||
-      ((event.metaKey || event.ctrlKey) && ['ArrowUp','ArrowDown'].includes(event.key))) {
-    if (entry!==currentLayer()) {
-      event.preventDefault();
-      event.stopPropagation();
-      toast('Press Enter to select this element first.','info');
-    }
-    return;
-  }
-  if (event.metaKey || event.ctrlKey) return;
-  const folded = foldedLayers.has(entry.id);
-  const actions = {
-    ArrowDown:()=>focusLayer(rows[index+1]?.dataset.layer),
-    ArrowUp:()=>focusLayer(rows[index-1]?.dataset.layer),
-    Home:()=>focusLayer(rows[0].dataset.layer),End:()=>focusLayer(rows.at(-1).dataset.layer),
-    ArrowLeft:()=>entry.children.length && !folded ? toggleLayer(entry,true) : focusLayer(entry.parent?.id),
-    ArrowRight:()=>folded ? toggleLayer(entry,false) : focusLayer(entry.children[0]?.id),
-    Enter:()=>selectLayer(entry,true),' ':()=>selectLayer(entry,true)
-  };
-  if (Object.hasOwn(actions,event.key)) {
-    event.preventDefault();
-    event.stopPropagation();
-    actions[event.key]();
-  }
-};
 function activateLayer(entry) {
+  builderSelection.reset();
   activeLayer = entry.id;
   insertPosition.dataset.selection = '';
   _undoPending = false;
@@ -388,10 +361,17 @@ function selectLayer(entry,fromList = false) {
     if (fromList) panel.querySelector('button')?.focus({preventScroll:true});
   }
 }
+function selectCanvasLayer(entry,event) {
+  if (!entry) return;
+  builderSelection.pickLayer(entry,event);
+  if (svgDrawing.root(entry) && !event.shiftKey && !event.ctrlKey && !event.metaKey) svgDrawing.start('move');
+}
 function showLayerSelection(scroll = false) {
+  svgDrawing.sync();
   const entry = currentLayer();
+  const ids=builderSelection.layerIds();
   if (layerPage().codeHTML != null) {
-    visualSource.querySelector('iframe').contentWindow?.postMessage({selectLayer:entry?.node.index ?? -1,scroll},'*');
+    visualSource.querySelector('iframe').contentWindow?.postMessage({selectLayer:entry?.node.index ?? -1,selected:ids.map(id=>Number(id.slice(5))),scroll},'*');
     return;
   }
   const doc = document.getElementById('canvas-iframe').contentDocument;
@@ -401,7 +381,10 @@ function showLayerSelection(scroll = false) {
   doc.querySelectorAll('.block-wrapper.selected,.selected-column').forEach(el=>el.classList.remove('selected','selected-column'));
   doc.defaultView?.hideMicroProps?.();
   const target = [...doc.querySelectorAll('[data-visual-layer]')].find(el=>el.dataset.visualLayer===entry.id);
-  target?.setAttribute('data-layer-active','');
+  const selected=new Set(ids);
+  for (const el of doc.querySelectorAll('[data-visual-layer]')) {
+    if (selected.has(el.dataset.visualLayer)) el.setAttribute('data-layer-active','');
+  }
   if (scroll) target?.scrollIntoView({block:'nearest'});
 }
 function bindCanvasLayers(doc) {
@@ -429,22 +412,30 @@ function bindCanvasLayers(doc) {
   canvasEditors.set(doc,installTextEditing(doc,'data-visual-layer',(id,value)=>{
     if (doc===document.getElementById('canvas-iframe').contentDocument) changeLayerText(layerNodes.find(n=>n.id===id),value,true);
   }));
+  svgDrawing.bind(doc);
   doc.defaultView.addEventListener('click',event=>{
     const el = event.target.closest('[data-visual-layer]');
     const entry = el && layerNodes.find(n=>n.id===el.dataset.visualLayer);
     if (!entry || event.target.isContentEditable || event.target.closest('.block-controls,.block-resize-handle,.column-controls,.column-width-handle')) return;
+    if (rawElementHTML(entry.block) === null && workspace.dataset.browser!=='layers' &&
+        (event.shiftKey || event.ctrlKey || event.metaKey)) {
+      const owner=layerNodes.find(n=>n.block===entry.block && !n.node.index);
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      return builderSelection.pickLayer(owner,event);
+    }
     if (rawElementHTML(entry.block) === null && (workspace.dataset.browser!=='layers' ||
         event.target.closest('.nav-toggle,dialog.nav-panel[open]'))) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    selectLayer(entry);
+    selectCanvasLayer(entry,event);
   },true);
   showLayerSelection();
 }
 // Draw inside filled boxes so white ink on a colored block stays visible
 // even when the surrounding page is white. Leave the text caret clear.
 const layerOutlineCSS = `
-  [data-layer-active] { outline:2px dotted currentColor!important; outline-offset:-2px }
+  [data-layer-active] { outline:2px solid currentColor!important; outline-offset:-2px }
   [data-layer-active][data-edit-text] { outline-offset:1px }
   [data-visual-layer]:hover:not(:has([data-visual-layer]:hover)),
   [data-editor-layer]:hover:not(:has([data-editor-layer]:hover)) { outline:1px dashed currentColor; cursor:pointer }
@@ -495,7 +486,8 @@ function commitLayer(entry,html,select = entry.node.index,continuous = false,pat
 const insertPosition = document.getElementById('element-position');
 const containerTags = new Set(['section','main','div','article','aside','header','footer','nav','form','fieldset','details','figure','blockquote','ul','ol','li','td','th']);
 function acceptsChildren(node) {
-  return !!node?.loc.endTag && !voidTags.has(node.tag) && !['textarea','option','iframe'].includes(node.tag);
+  return !!node?.loc.endTag && node.raw.namespaceURI!=='http://www.w3.org/2000/svg' &&
+    !voidTags.has(node.tag) && !['textarea','option','iframe'].includes(node.tag);
 }
 function childList(block,entry) {
   if (!block || block.props.sectionCode?.html) return null;
@@ -506,7 +498,7 @@ function childList(block,entry) {
   return null;
 }
 function syncInsertPosition() {
-  const entry = currentLayer();
+  const entry = svgDrawing.root() || currentLayer();
   const column = STATE.selectedColumn;
   const block = findBlockById(STATE.selectedBlockId);
   const key = [layerPage().id,entry?.id,block?.id,column?.parentId,column?.index].join('/');
@@ -602,7 +594,9 @@ function insertPageSection(blocks,index) {
   const page = layerPage();
   const placement = index==null ? insertPosition.value : 'page';
   const inside = placement==='inside';
-  const entry = placement==='page' ? null : currentLayer();
+  let entry = placement==='page' ? null : currentLayer();
+  // A selected drawing primitive is not an HTML insertion point.
+  if (entry && !inside) entry = svgDrawing.root(entry) || entry;
   const ctx = placement==='page' ? null : findBlockContext(STATE.selectedBlockId);
   const column = placement==='page' ? null : STATE.selectedColumn;
   const container = column ? findBlockById(column.parentId)?.props.columns?.[column.index] : childList(ctx?.block,entry);
@@ -626,6 +620,7 @@ function insertPageSection(blocks,index) {
 }
 function finishInsertion() {
   if (STATE.currentMode!=='code') {
+    if (currentLayer()?.node.tag==='svg') svgDrawing.start();
     if (isMobile()) switchMobileTab('canvas');
     return;
   }
@@ -666,11 +661,14 @@ function renderLayerProperties(panel,entry) {
     componentTools(tools,isBlockRoot(entry) ? entry.block : null);
   }
   action('Duplicate',()=>layerAction('duplicate'),tools);
-  action('Delete',()=>layerAction('delete'),tools);
+  action('Delete',()=>builderSelection.layerGroup ? builderSelection.deleteGroup() : layerAction('delete'),tools);
   if (block && block.type !== 'element') {
     action('Block settings',()=>selectBlock(block.id),tools);
     action('Edit section code',()=>openSectionCode(),tools).className='edit-section-code';
   }
+  const svg = svgDrawing.root(entry);
+  if (svg && raw) action('Edit SVG',()=>svgDrawing.start()).className='svg-start';
+  if (svg && raw) action('Download SVG',svgDrawing.download,tools);
   if (node.tag==='button' && node.children.some(n=>n.tag==='a') || node.tag==='a' && node.parent?.tag==='button') {
     text('p','For navigation use a link. For an action use a button. Avoid nesting a link inside a button.');
   }
@@ -687,8 +685,8 @@ function renderLayerProperties(panel,entry) {
     return input;
   }
   const chunks = node.texts.filter(n=>n.value.trim());
-  if (chunks.length || (!node.raw.childNodes.length && !entry.children.length && node.loc.endTag) ||
-      (node.texts.length===1 && node.raw.childNodes.length===1 && node.loc.endTag)) {
+  if (chunks.length || ((!svg || ['text','tspan','desc'].includes(node.tag)) && !['progress','meter'].includes(node.tag) &&
+      !entry.children.length && node.loc.endTag && node.raw.childNodes.length===node.texts.length && node.texts.length<=1)) {
     // Clearing one text node in mixed content must never shift the next field onto a sibling.
     const live = raw && node.raw.childNodes.length <= 1;
     const slots = chunks.length ? chunks : [node.texts[0] || null];
@@ -711,6 +709,8 @@ function renderLayerProperties(panel,entry) {
     });
   }
   const fields = {
+    ...svgDrawing.fields(node),
+    progress:['value','max'],meter:['value','min','max','low','high','optimum'],
     a:['href','target','rel'],button:['type','name','value'],img:['src','alt','width','height','loading'],
     input:['type','name','value','placeholder'],textarea:['name','placeholder'],label:['for'],
     form:['action','method'],select:['name'],option:['value'],video:['src','poster'],audio:['src'],
@@ -718,11 +718,13 @@ function renderLayerProperties(panel,entry) {
   };
   function editAttribute(current,key,value,live) {
     if (!allowedLayerAttribute(key)) return;
-    if (/^(href|src|action|formaction)$/.test(key) && /^javascript:/i.test(value?.replace(/\s/g,''))) {
+    if (/^(?:xlink:href|href|src|action|formaction)$/i.test(key) && /^javascript:/i.test(value?.replace(/\s/g,''))) {
       toast('Use a URL for this attribute.','error'); return;
     }
     const change = attributeChange(current.source,current.node,key,value);
-    commitLayer(current,patchSource(current.source,[change]),current.node.index,live);
+    const patch=live && (svg || ['progress','meter'].includes(node.tag)) && safeVisualAttribute(key) ? {attributes:{[key]:value}} : null;
+    commitLayer(current,patchSource(current.source,[change]),current.node.index,live,patch);
+    if (svg) svgDrawing.sync();
     if (live) form.querySelector('.css-inspector')?.dispatchEvent(new Event('refresh-sources'));
   }
   const names = new Set([...(fields[node.tag] || []),'id','class','aria-label','title',...Object.keys(node.attrs)]);
@@ -733,7 +735,9 @@ function renderLayerProperties(panel,entry) {
     const bool = ['disabled','required','checked','selected','multiple','hidden','controls','readonly','autofocus','open'].includes(key);
     if (bool) continue;
     if (key==='id' && fields[node.tag]) renderStyleInspector(form,entry);
-    field(key,node.attrs[key] ?? '',(current,value)=>editAttribute(current,key,value || (key==='alt' ? '' : null),raw)).dataset.attribute=key;
+    const input=field(key,node.attrs[key] ?? '',(current,value)=>editAttribute(current,key,value || (key==='alt' ? '' : null),raw),svg && ['d','points'].includes(key));
+    input.dataset.attribute=key;
+    if (raw && (svg || ['progress','meter'].includes(node.tag))) addVisualControl(input,node,form);
   }
   const flags = {input:['disabled','required','checked'],button:['disabled'],textarea:['required','disabled'],select:['multiple','required'],option:['selected'],details:['open'],audio:['controls'],video:['controls']};
   for (const key of new Set([...(flags[node.tag] || []),...Object.keys(node.attrs).filter(k=>['hidden','readonly','autofocus'].includes(k))])) {
@@ -748,7 +752,7 @@ function renderLayerProperties(panel,entry) {
   const name = field('Name','',()=>{},false,extra);
   const value = field('Value','',()=>{},false,extra);
   action('Add',()=>{
-    const key = name.value.toLowerCase().trim();
+    const key = svg ? name.value.trim() : name.value.toLowerCase().trim();
     if (!allowedLayerAttribute(key)) {toast('Use a valid attribute, such as data-name.','info');return;}
     editAttribute(currentLayer(),key,value.value,false);
   },extra);
@@ -831,7 +835,7 @@ function movementOptions(entry) {
   const raw = !block || rawElementHTML(block)!=null;
   const targets = [];
   if (raw) for (const candidate of layerNodes) {
-    if (candidate.block!==block || candidate.id===entry.parent?.id) continue;
+    if (candidate.block!==block || candidate.id===entry.parent?.id || (svgDrawing.root(entry) && node.tag!=='svg')) continue;
     const dest = candidate.node;
     if (!acceptsChildren(dest) || !containerTags.has(dest.tag)) continue;
     if (dest.loc.startOffset>=node.loc.startOffset && dest.loc.startOffset<node.loc.endOffset) continue;
@@ -839,7 +843,7 @@ function movementOptions(entry) {
   }
   return {
     up:index>0,down:index+1<group.length,
-    out:raw && node.parent?.loc.endTag && (()=>moveSourceNode(entry,node.parent,'after')),
+    out:raw && node.parent?.tag!=='svg' && node.parent?.loc.endTag && (()=>moveSourceNode(entry,node.parent,'after')),
     nest:raw && acceptsChildren(prev) && containerTags.has(prev.tag) && (()=>moveSourceNode(entry,prev)),
     targets
   };

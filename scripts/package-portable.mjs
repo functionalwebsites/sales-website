@@ -86,6 +86,7 @@ async function makeArchive(root, product, version, pro) {
   const zip = new JSZip();
   const folder = zip.folder('funweb-' + edition.toLowerCase());
   folder.file('index.html', html);
+  folder.file('NOTICE-QRCode.txt', await readFile(join(root,'qr/vendor/LICENSE')));
   folder.file('VERSION.txt', `fun(web) ${edition} local copy\nBuild ${version}\n`);
   for (const name of await readdir(join(root, 'funweb/portable'))) {
     if (name === 'FREE.txt') continue;

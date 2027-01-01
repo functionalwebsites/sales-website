@@ -41,11 +41,8 @@ try {
         return [style.backgroundColor,style.backgroundImage,style.borderTopWidth];
       });
       assert.equal(color,papers.white,selector);
-      if (selector==='.canvas-wrap') assert.match(image,/image\/svg/);
-      else {
-        assert.equal(image,'none',selector);
-        assert.equal(border,'0px',selector);
-      }
+      assert.equal(image,'none',selector);
+      assert.equal(border,'0px',selector);
     }
     assert.deepEqual(await button.evaluate(el=>[getComputedStyle(el).backgroundColor,getComputedStyle(el).color]),[papers.white,black]);
   }

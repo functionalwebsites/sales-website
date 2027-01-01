@@ -231,6 +231,7 @@ function editMetadata(scope, key, value) {
   refreshMetadataPreview();
 }
 function refreshMetadataPreview() {
+  previewTabs.render();
   const el = document.getElementById("metadata-preview");
   if (!el) return;
   const page = _projectData.pages[STATE.currentPageIndex],

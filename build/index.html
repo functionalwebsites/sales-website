@@ -288,7 +288,6 @@ body.command-drag .layout-item:active { cursor: grabbing; }
 }
 .panel-restore-btn::before { content:"›" / ""; writing-mode:horizontal-tb; font-size:20px; }
 .panel-restore-btn:hover { text-decoration-thickness:2px; }
-#page-url-display { overflow-wrap: anywhere; min-width: 0; }
 #section-chooser {
   margin: auto; padding: clamp(1.25rem, 4vw, 2.5rem); width: min(32rem, 92vw);
   max-height: 88dvh; background: var(--paper); color: var(--ink); border: 1px solid currentColor;
@@ -300,7 +299,6 @@ body.command-drag .layout-item:active { cursor: grabbing; }
 #section-chooser button { background: none; color: inherit; text-align: left; min-height: 44px; text-decoration: underline; font-size: 1rem; text-underline-offset: .15em; }
 #section-chooser button:focus-visible { outline: 2px solid currentColor; }
 #section-chooser [data-cancel] { margin-top: 1rem; }
-@media (max-width: 767px) { #page-url-display { display: none; } }
 
 /* Middle panel */
 .editor-middle { width: var(--builder-right-width, 350px); background: var(--bg2); border-left: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; overflow: hidden; height: 100%; min-height: 0; position: relative; }
@@ -335,8 +333,8 @@ body.panel-resizing .panel-resize-handle::after {
 .panel-restore-btn[data-edge=left]::before { content:"‹" / ""; }
 .panel-resize-handle::after { right:5px; width:2px; }
 .panel-resize-handle::before {
-  content:""; position:absolute; top:50%; left:2px; width:8px; height:40px;
-  transform:translateY(-50%); background:currentColor; mask-image:var(--grip);
+  content:""; position:absolute; top:50%; left:5px; width:2px; height:32px;
+  transform:translateY(-50%); background:currentColor;
 }
 @media (min-width: 768px) {
   .panel-resize-handle {
@@ -779,7 +777,7 @@ textarea::placeholder {
 }
 
 .canvas-wrap {
-  background: #fff var(--desktop-dots);
+  background: #fff;
   box-shadow: none !important;
 }
 
@@ -969,7 +967,7 @@ body:not(.component-mode) #component-view,
 #section-code[data-standalone][data-edited] #section-code-title::after { content:" *" / " unsaved changes"; }
 
 .component-mode :is(#editor-mode-tabs,[data-browser="files"],[data-editor="code"],
-  #page-url-display,#btn-deploy-desktop,#btn-deploy-mobile,[onclick*="openSiteSettings("],
+  #preview-pages,#btn-deploy-desktop,#btn-deploy-mobile,[onclick*="openSiteSettings("],
   [onclick*="openDesignHealthModal("],[onclick*="linkBlockAcrossPages("],
   [title="Back to Page / Site settings"]) { display:none !important; }
 .component-mode .selection-tools details { display:none; }
@@ -1013,7 +1011,7 @@ body:not(.component-mode) #component-view,
   color:var(--ink); background:var(--paper); font:400 13px/1.55 var(--builder-mono);
 }
 #mode-visual.file-preview #source-visual, #mode-visual [hidden], #file-dialog [hidden], #mode-visual.custom-page #templates-section,
-#mode-visual:is(.custom-page,.file-preview,[data-editor=code]) :is(#canvas-iframe,.canvas-tool-toggle,#page-url-display),
+#mode-visual:is(.custom-page,.file-preview,[data-editor=code]) :is(#canvas-iframe,.canvas-tool-toggle),
 #mode-visual:not([data-editor=code]) .code-tool { display:none !important; }
 #mode-visual:is(.custom-page,.file-preview,[data-editor=code]) .canvas-frame {
   display:flex; flex-direction:column; height:100%; min-height:0;
@@ -1034,7 +1032,36 @@ body:not(.component-mode) #component-view,
 }
 #mode-visual .file-pane button[aria-pressed] { padding-inline:6px; }
 .panel-switch button:hover { text-decoration-thickness:2px; }
-.preview-label { color:var(--ink); font:700 13px/1.4 var(--builder-mono); }
+.preview-label, #preview-pages { color:var(--ink); font:700 13px/1.4 var(--builder-mono); }
+#preview-pages {
+  display:flex; align-items:center; flex:none; gap:4px; margin:0 8px;
+}
+#preview-tabs {
+  position:relative; display:flex; gap:4px; min-width:0; overflow-x:auto; scrollbar-width:thin;
+  overscroll-behavior-inline:contain; padding:4px; margin-block:-4px;
+}
+.preview-title {
+  display:flex; align-items:center; gap:6px; background:none; color:inherit;
+  max-width:100%; white-space:nowrap; font:inherit; text-align:left;
+}
+.preview-title img { flex:none; width:16px; height:16px; object-fit:contain; }
+.preview-title span { overflow:hidden; text-overflow:ellipsis; font-weight:inherit; }
+#preview-title { max-width:min(26ch,100%); }
+#preview-tabs button {
+  min-width:min(12ch,100%); max-width:min(26ch,100%); min-height:32px; padding:4px 6px; gap:4px;
+  font-weight:400; text-decoration:underline; text-underline-offset:.2em;
+}
+#preview-tabs button[aria-selected=true] {
+  font-weight:700; background:var(--ink); color:var(--paper); text-decoration:none;
+}
+#preview-tabs button:hover { text-decoration-thickness:2px; }
+#preview-page { width:10ch; flex:none; font:inherit; margin-left:auto; }
+@media (max-width:767px) {
+  #preview-tabs button { min-height:40px; }
+}
+@media (forced-colors:active) {
+  #preview-tabs button[aria-selected=true] { color:Highlight; text-decoration:underline; }
+}
 /* Keep the builder's help and status at the panel width, even when
    testing a very narrow page. Only the website lives on the desktop. */
 .editor-preview > .file-foot {
@@ -1045,7 +1072,6 @@ body:not(.component-mode) #component-view,
 .editor-preview:not(:has(#source-visual:not([hidden]))) #canvas-help,
 .file-preview #canvas-help { display:none; }
 #canvas-help button { min-height:32px; }
-#preview-info #preview-page { margin:0; }
 #preview-status { flex:1 1 14em; }
 @media (min-width:768px) {
   .editor-left, .editor-middle { overflow:visible; }
@@ -1080,7 +1106,6 @@ body:not(.component-mode) #component-view,
 .file-bar { min-height:3.2rem; padding:.5rem 1rem; border-bottom:1px solid var(--border); justify-content:space-between; }
 .file-bar h2, .file-meta strong { font:bold 1.05em/1.4 var(--builder-mono); margin-right:auto; overflow-wrap:anywhere; }
 .file-foot { font-size:12px; padding:.6rem 1rem 1rem; border-top:1px solid var(--border); max-height:34%; overflow:auto; }
-#preview-page { max-width:100%; font:inherit; padding:.35rem 0; margin-bottom:.45rem; }
 #file-tree { flex:1; min-height:0; overflow:auto; padding:.65rem .65rem 2rem; }
 #file-tree summary { cursor:pointer; padding:.45em; font-weight:bold; }
 #file-tree details { margin-top:.4rem; }
@@ -1189,7 +1214,6 @@ body:not(.component-mode) #component-view,
 .code-surface .cm-editor :is(.cm-matchingBracket,.cm-searchMatch,.cm-selectionMatch) {
   background:transparent !important; outline:1px solid var(--ink); outline-offset:-1px;
 }
-.code-surface .cm-editor .cm-selectionMatch { outline-style:dotted; }
 .code-surface .cm-editor .cm-searchMatch-selected { outline-width:2px; }
 .code-surface .cm-foldPlaceholder { background:var(--paper); color:var(--ink); border-color:var(--border); }
 .code-surface .cm-tooltip [aria-selected=true] { color:var(--paper); background:var(--ink); }
@@ -1541,6 +1565,7 @@ body:not(.component-mode) #component-view,
           <button data-tool-screen class="btn btn-ghost btn-sm" onclick="openImageLibrary(null)">Images</button>
           <button data-tool-screen class="btn btn-ghost btn-sm" onclick="openDesignHealthModal()">Design health</button>
           <button class="btn btn-ghost btn-sm" onclick="openProjectRevisions()">Saved revisions</button>
+          <button data-tool-screen class="btn btn-ghost btn-sm send-site" onclick="openSiteTransfer()">Send to device</button>
           <button data-keep-screen class="btn btn-ghost btn-sm" onclick="downloadZip()">Download ZIP</button>
           <button class="btn btn-ghost btn-sm" id="btn-deploy-desktop" onclick="openDeployModal()">Deploy</button>
           <button data-tool-screen class="btn btn-ghost btn-sm" onclick="openHelpDocs()">Help</button>
@@ -1568,6 +1593,7 @@ body:not(.component-mode) #component-view,
     <button data-tool-screen class="mob-overflow-item" onclick="closeMobileOverflow();openDesignHealthModal()">◇ &nbsp;Design Health</button>
     <button data-tool-screen class="mob-overflow-item" onclick="closeMobileOverflow();previewProject()"><span style="color:var(--green);">◉</span> &nbsp;Preview</button>
     <button class="mob-overflow-item" onclick="closeMobileOverflow();openProjectRevisions()">Saved revisions</button>
+    <button data-tool-screen class="mob-overflow-item send-site" onclick="closeMobileOverflow();openSiteTransfer()">Send to device</button>
     <button data-keep-screen class="mob-overflow-item" onclick="closeMobileOverflow();downloadZip()">⬇ &nbsp;Download ZIP</button>
     <button class="mob-overflow-item" id="btn-deploy-mobile" onclick="closeMobileOverflow();openDeployModal()">▲ &nbsp;Deploy</button>
   </div>
@@ -1587,7 +1613,7 @@ body:not(.component-mode) #component-view,
       </div>
       <section id="file-system" class="file-pane" hidden aria-label="File system">
         <div class="file-bar"><button onclick="addPage()">+ Add Page</button><button id="new-file">+ New file</button><button id="new-folder">+ New folder</button></div>
-        <nav id="file-tree" aria-label="Website files"></nav>
+        <nav id="file-tree" aria-label="Website files" aria-description="Use arrows to navigate, Shift to extend, Command or Control to toggle and Delete to remove."></nav>
         <div class="file-foot">Use <strong>New folder</strong> for an empty folder or a nested path like <code>assets/photos</code>.</div>
       </section>
       <section class="left-tab-panel" id="left-add-panel" aria-label="Elements">
@@ -1612,8 +1638,13 @@ body:not(.component-mode) #component-view,
         <div id="templates-section"></div>
       </section>
       <section class="left-tab-panel" id="left-layout-panel" aria-label="Layers" hidden>
-        <div id="layout-list" role="tree" aria-label="HTML elements"></div>
+        <div id="layout-list" role="tree" aria-multiselectable="true" aria-label="HTML elements" aria-description="Use arrows to navigate, Shift to extend, Command or Control to toggle and Delete to remove."></div>
       </section>
+      <div id="selection-actions" hidden>
+        <span role="status"></span>
+        <button type="button" class="btn btn-sm">Delete</button>
+        <button type="button" class="btn btn-sm" data-clear>Clear</button>
+      </div>
     </div>
 
     <button class="btn btn-secondary btn-sm panel-restore-btn" type="button" aria-expanded="false" aria-controls="editing-column" data-panel="right" onclick="toggleBuilderPanel('right', false)" title="Open editor panel" aria-label="Show middle panel">Properties</button>
@@ -1645,6 +1676,11 @@ body:not(.component-mode) #component-view,
         <small id="live-hint"></small>
       </section>
       <div id="live-divider" role="separator" tabindex="0" aria-controls="live-source" aria-label="Resize code and properties" aria-orientation="horizontal" aria-valuemin="20" aria-valuemax="70" aria-valuenow="40" title="Drag or use arrow keys to resize. Double-click to reset." hidden></div>
+      <section id="selection-summary" class="props-panel" aria-labelledby="selected-count" hidden>
+        <h2 id="selected-count"></h2>
+        <p>Choose one to edit its properties.</p>
+        <div></div>
+      </section>
       <div class="props-panel" id="props-panel">
         <div class="text-muted text-sm">Click a block in the canvas to edit its properties.</div>
       </div>
@@ -1662,6 +1698,7 @@ body:not(.component-mode) #component-view,
             <button id="scope-section" data-scope="section" hidden>Section</button>
             <button id="scope-design" data-scope="design" hidden>Preset copy</button>
             <button id="code-original" class="edit-section-code" hidden>Edit original</button>
+            <button id="code-draw" type="button" hidden>Edit SVG</button>
           </div>
           <div id="source-input">
             <div id="code-editor" class="code-surface"></div>
@@ -1680,14 +1717,39 @@ body:not(.component-mode) #component-view,
     <div class="editor-preview" role="region" aria-label="Website preview">
       <div class="editor-toolbar">
         <strong class="d-only preview-label">Preview</strong>
+        <strong class="preview-label preview-title" id="preview-title" hidden></strong>
         <div id="canvas-width" class="width-tools"></div>
         <button class="btn btn-secondary btn-sm d-only" data-letter="F" onclick="toggleCanvasFocusMode()" title="Toggle canvas focus mode">Focus Canvas</button>
         <button type="button" class="btn btn-secondary btn-sm canvas-tool-toggle" data-letter="I" id="show-section-slots" onclick="toggleSectionSlots()" aria-pressed="false">Insert section</button>
         <button class="btn btn-sm code-tool" id="preview-text" aria-pressed="false">Edit text</button>
         <button class="btn btn-sm code-tool" id="preview-run" title="Run scripts in an isolated preview">Run JS</button>
-        <span class="text-muted text-sm ml-auto" id="page-url-display"></span>
+        <button class="btn btn-sm m-only" id="phone-test" type="button" onclick="previewProject()" title="Test links and scripts in a separate preview">Test site</button>
       </div>
-      <div class="canvas-wrap">
+      <div id="preview-pages" hidden>
+        <div id="preview-tabs" role="tablist" aria-label="Preview pages"></div>
+        <select id="preview-page" aria-label="All preview pages" hidden></select>
+      </div>
+      <section id="svg-tools" aria-label="Edit SVG" hidden>
+        <div class="svg-row" role="group" aria-label="Drawing tool">
+          <select id="svg-tool-picker" aria-label="Drawing tool"></select>
+          <button type="button" data-tool="move">Move</button>
+          <button type="button" data-tool="direct">Direct select</button>
+          <button type="button" data-tool="path">Pen</button>
+          <button type="button" data-tool="line">Line</button>
+          <button type="button" data-tool="rect">Rectangle</button>
+          <button type="button" data-tool="circle">Circle</button>
+          <button type="button" data-tool="ellipse">Ellipse</button>
+          <button type="button" id="svg-add" title="Place a shape without dragging">Add shape</button>
+          <button type="button" id="svg-done">Done</button>
+        </div>
+        <div class="svg-row" id="svg-pen">
+          <label>Stroke <input type="color" value="#141414" id="svg-ink"></label>
+          <label>Width <input type="number" min="0.01" max="10000" step="any" value="4" id="svg-weight"></label>
+        </div>
+        <p id="svg-hint"></p>
+        <code id="svg-output" tabindex="0" aria-label="Current SVG markup"></code>
+      </section>
+      <div class="canvas-wrap" id="preview-canvas">
         <div class="canvas-frame" id="canvas-frame">
           <iframe title="Website canvas" id="canvas-iframe" sandbox="allow-scripts allow-same-origin"></iframe>
           <section id="source-visual" hidden>
@@ -1704,7 +1766,6 @@ body:not(.component-mode) #component-view,
         <button class="btn btn-sm" onclick="setWorkspacePanels(workspace.dataset.browser,'code',{path:selectedPagePath()})">Edit in Code</button>
       </div>
       <div class="file-foot" id="preview-info">
-        <select id="preview-page" aria-label="Preview page"></select>
         <p id="preview-status" role="status"></p>
       </div>
     </div>
@@ -2251,12 +2312,18 @@ body:not(.component-mode) #component-view,
 <script src="/build/js/html-layers.js"></script>
 <script src="/build/js/file-properties.js"></script>
 <script src="/build/js/code-workspace.js"></script>
+<script src="/build/js/preview-tabs.js"></script>
 <script src="/build/js/components.js"></script>
 <script src="/build/js/preview-width.js"></script>
 <script src="/build/js/code-scope.js"></script>
 <script src="/build/js/context-menu.js"></script>
 <script src="/build/js/learn.js"></script>
 <script src="/build/js/live-source.js"></script>
+<script src="/build/js/selection.js"></script>
+<script src="/build/js/svg-editor.js"></script>
+<script src="/qr/vendor/qrcode.js"></script>
+<script src="/build/js/project-versions.js"></script>
+<script src="/build/js/site-transfer.js"></script>
 <script src="/build/js/app.js"></script>
 <script>
   (() => {

@@ -104,10 +104,27 @@ function renderCodeScope() {
   originalButton.hidden = !key || !(component ? savedComponentIds().includes(key) :
     layout ? Object.hasOwn(layoutLabels,key.slice(7)) : Object.hasOwn(sectionPresets,key));
   originalButton.onclick = ()=>openSectionCode(key);
+  const draw=document.getElementById('code-draw');
+  draw.hidden=codePick?.raw.namespaceURI!=='http://www.w3.org/2000/svg';
+  draw.onclick=()=>{
+    // Keep the selected tag, even when the user opened just its code slice.
+    const nodes=htmlTree(pageSource(),true).nodes;
+    const entry=previewCodeLayer(nodes,nodes[codePick.index]);
+    if (!entry) return;
+    activateLayer(entry);
+    inspectedLayer=rememberInspector();
+    setWorkspacePanels(workspace.dataset.browser,'both',{drawSVG:true});
+  };
 }
 function highlightCodeNode(scroll) {
   if (liveFrame.pickSource==null || liveFrame.dataset.path!==currentFile?.path) return;
-  liveFrame.contentWindow.postMessage({selectLayer:codePick?.index ?? -1,scroll},'*');
+  let selected;
+  if (builderSelection.layerGroup) {
+    const html=pageSource(),nodes=htmlTree(html,true).nodes;
+    const ids=new Set(builderSelection.layerIds());
+    selected=layerNodes.filter(e=>ids.has(e.id)).map(e=>layerCodeNode(e,nodes,html)?.index);
+  }
+  liveFrame.contentWindow.postMessage({selectLayer:codePick?.index ?? -1,selected,scroll},'*');
 }
 function sourceSelectionChanged() {
   if (!codePick && !codeSlice) return;

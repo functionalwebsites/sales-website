@@ -60,15 +60,17 @@ function renderDashboard(focusId) {
 
   const actions = [
     ['Edit', openEditor],
+    ['Send', openSiteTransfer],
     ['Rename', openRenameModal],
     ['Copy', duplicateProject],
     ['Download', downloadProjectZip],
     ['Delete', openDeleteModal]
   ];
-  for (const project of STATE.projects.slice().reverse()) {
+  const projects=STATE.projects.slice().reverse();
+  for (const project of projects) {
     const row = document.createElement('li');
     row.className = 'project-row';
-    row.innerHTML = `<div class="project-info"><h2 class="project-name"></h2><p class="project-meta"></p></div>
+    row.innerHTML = `<div class="project-info"><h2 class="project-name" data-icon="folder"></h2><p class="project-meta"></p></div>
       <div class="project-actions"></div>`;
     const name = project.name || 'Untitled site';
     const count = getProjectData(project.id).pages.length;
@@ -94,6 +96,23 @@ function renderDashboard(focusId) {
     list.appendChild(row);
     if (project.id === focusId) controls.firstElementChild.focus();
   }
+  bindCollectionSelection(list,'.project-info','websites',async indexes=>{
+    const selected=indexes.map(i=>projects[i]);
+    if (selected.length===1) return openDeleteModal(selected[0].id);
+    const confirmed=await showBuilderDialog({
+      title:'Delete '+selected.length+' websites?',
+      message:'This permanently removes '+selected.map(p=>p.name || 'Untitled site').join(', ')+' from this browser. Download a copy first if you need one.',
+      confirmText:'Delete websites',destructive:true
+    });
+    if (!confirmed) return;
+    const ids=new Set(selected.map(p=>p.id));
+    loadProjects();
+    STATE.projects=STATE.projects.filter(p=>!ids.has(p.id));
+    saveProjectsMeta();
+    for (const id of ids) LS.del('proj_'+id);
+    renderDashboard(STATE.projects.at(-1)?.id || selected[0].id);
+    toast('Websites deleted','info');
+  });
   if (empty && focusId) document.querySelector('.dashboard-actions button').focus();
 }
 
@@ -383,7 +402,7 @@ async function uploadExistingSite(input) {
   try {
     await importProjectZip(file);
   } catch (e) {
-    toast(e.message || 'Import failed', 'error');
+    toast(escapeHtml(e.message || 'Import failed'), 'error');
   }
 }
 
@@ -465,9 +484,7 @@ async function importProjectZip(file) {
     throw new Error('The uploaded project data is incomplete and cannot be imported.');
   }
 
-  const id = uid();
   const importedName = importedData.name || manifest.siteName || file.name.replace(/\.zip$/i, '') || 'Imported Site';
-  const now = Date.now();
   const normalizedData = JSON.parse(JSON.stringify(importedData));
   normalizedData.name = importedName;
   await rehydrateProjectImagesFromZip(normalizedData, zip, basePath);
@@ -485,12 +502,7 @@ async function importProjectZip(file) {
     await storeComponent(normalizedData, true);
     return;
   }
-  STATE.projects.push({ id, name: importedName, created: now, modified: now });
-  saveProjectsMeta();
-  saveProjectData(id, normalizedData);
-  renderDashboard();
-  toast(`Imported "${importedName}"`, 'success');
-  openEditor(id);
+  return receiveWebsite(normalizeProjectData(normalizedData),manifest.transfer);
 }
 
 function extractBodyHtml(html) {
@@ -757,17 +769,15 @@ function openRenameModal(id) {
   document.getElementById('modal-rename').showModal();
   document.getElementById('rename-input').select();
 }
-function confirmRename() {
+async function confirmRename() {
   const name = document.getElementById('rename-input').value.trim();
   if (!name) return;
   const p = STATE.projects.find(p=>p.id===_renameId);
   if (p) {
-    p.name = name;
-    p.modified = Date.now();
-    saveProjectsMeta();
     const data = getProjectData(_renameId);
     data.name = name;
-    saveProjectData(_renameId, data);
+    try { await saveWebsite(_renameId,data); }
+    catch { toast('Could not rename. Reload and try again.','error'); return; }
   }
   document.getElementById('modal-rename').close();
   renderDashboard(_renameId);

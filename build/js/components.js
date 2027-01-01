@@ -110,9 +110,21 @@ function openComponents() {
   el(content,'h3','Saved components');
   const keys = savedComponentIds();
   if (!keys.length) el(content,'p','No components saved yet.');
+  const list=el(content,'div');
+  async function remove(ids) {
+    const names=ids.map(id=>getProjectData(id).name);
+    if (!await showBuilderDialog({
+      title:'Delete '+(ids.length===1 ? names[0] : ids.length+' components')+'?',
+      message:(ids.length>1 ? names.join(', ')+'. ' : '')+'Copies on websites will stay in place. You’ll lose the ability to update them together.',
+      confirmText:'Delete',destructive:true
+    })) return;
+    for (const id of ids) LS.del('proj_'+id);
+    await ProjectStorage.flush();
+    openComponents();
+  }
   for (const id of keys) {
     const data = getProjectData(id);
-    const row = el(content,'div',null,'component-row');
+    const row = el(list,'div',null,'component-row');
     const label = el(row,'div');
     el(label,'h3',data.name);
     el(label,'small',componentKinds[data.componentKind] || 'Custom');
@@ -128,13 +140,9 @@ function openComponents() {
       openComponents();
     });
     fileButton(tools,'Download ZIP',()=>downloadProjectZip(id));
-    fileButton(tools,'Delete',async()=>{
-      if (!await showBuilderDialog({title:'Delete '+data.name+'?',message:'Copies on websites will stay in place. You’ll lose the ability to update them together.',confirmText:'Delete',destructive:true})) return;
-      LS.del('proj_'+id);
-      await ProjectStorage.flush();
-      openComponents();
-    });
+    fileButton(tools,'Delete',()=>remove([id]));
   }
+  bindCollectionSelection(list,'.component-row > div:first-child','components',indexes=>remove(indexes.map(i=>keys[i])));
   const bottom = el(content,'div',null,'modal-actions');
   fileButton(bottom,'Close',()=>componentDialog.close());
   fileButton(bottom,'Import ZIP',()=>{componentDialog.close();triggerExistingSiteUpload();}).dataset.letter='I';
@@ -325,7 +333,7 @@ async function saveComponentDesign(id,source) {
     }
   }
   if (records.size>1) records.set('projects',STATE.projects.map(p=>
-    records.has('proj_'+p.id) ? {...p,modified:Date.now()} : p));
+    records.has('proj_'+p.id) ? projectVersions.savedMeta(p,records.get('proj_'+p.id)) : p));
   const editing = STATE.currentProjectId;
   const live = _projectData;
   await ProjectStorage.saveBatch(records);

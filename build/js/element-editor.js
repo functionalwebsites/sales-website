@@ -64,6 +64,10 @@ function installTextEditing(doc,attribute,notify) {
 
 function applyCanvasPatch(element,patch,start) {
   if (!element) return;
+  for (const [key,value] of Object.entries(patch.attributes || {})) {
+    if (value==null) element.removeAttribute(key);
+    else element.setAttribute(key,value);
+  }
   if (patch.edit) start?.(element);
   if (typeof patch.text==='string' && element.hasAttribute('data-edit-text') && !element.isContentEditable) element.textContent=patch.text;
   if (typeof patch.style==='string') {
@@ -75,6 +79,7 @@ const canvasEditors = new WeakMap();
 function flushLayerPatches(frame) {
   const patches=frame.pendingLayerPatches;
   frame.pendingLayerPatches=null;
+  svgDrawing.sync();
   for (const [id,patch] of patches || []) {
     const entry=layerNodes.find(n=>n.id===id);
     if (entry) patchCanvas(entry,patch);
@@ -85,7 +90,8 @@ function patchCanvas(entry,patch) {
   const frame=entry.block ? document.getElementById('canvas-iframe') : visualSource.querySelector('iframe');
   const pending=frame.pendingLayerPatches;
   if (pending) {
-    pending.set(entry.id,{...pending.get(entry.id),...patch});
+    const previous=pending.get(entry.id);
+    pending.set(entry.id,{...previous,...patch,attributes:{...previous?.attributes,...patch.attributes}});
     return;
   }
   if (!entry.block) {

@@ -4,7 +4,6 @@ const workspace = document.getElementById('mode-visual');
 const fileTree = document.getElementById('file-tree');
 const fileDialog = document.getElementById('file-dialog');
 const liveFrame = document.querySelector('#site-preview iframe');
-const previewSelect = document.getElementById('preview-page');
 const previewStatus = document.getElementById('preview-status');
 const visualSource = document.getElementById('source-visual');
 const fullPreview = document.getElementById('full-site-preview');
@@ -98,6 +97,9 @@ function refreshBrowserPanel() {
 function setWorkspacePanels(browser,mode,options={}) {
   const both=mode==='both';
   if (both) mode='visual';
+  // Opening Layers to inspect a selection made in Preview keeps the group.
+  const keepGroup=browser==='layers' ? builderSelection.layerGroup : browser==='files' && builderSelection.fileGroup;
+  if (!keepGroup || mode!==STATE.currentMode || options.path || options.preset) builderSelection.clear();
   const coding = mode==='code';
   const wasCoding = STATE.currentMode==='code' && !!currentFile;
   const {preset,path,confirmed} = options;
@@ -122,6 +124,7 @@ function setWorkspacePanels(browser,mode,options={}) {
   const hadBoth=liveSource.enabled;
   if (coding || preset || both || options.editorTab) liveSource.enable(both);
   STATE.currentMode = mode;
+  if (coding) svgDrawing.stop();
   syncPanelControls(browser,mode);
   if (preset && workspace.dataset.ready && !isMobile() &&
       (workspace.classList.contains('panel-left-collapsed') || workspace.classList.contains('panel-right-collapsed'))) {
@@ -138,7 +141,7 @@ function setWorkspacePanels(browser,mode,options={}) {
     const previousFile=currentFile;
     const snapshot=inspectedLayer;
     if (wasCoding) {
-      if (both && sourceEditor.state) {
+      if (both && sourceEditor.state && !options.drawSVG) {
         const at=(codeSlice?.from || 0)+sourceEditor.state.selection.main.from;
         liveSource.resume(currentFile.path,at);
       }
@@ -166,6 +169,7 @@ function setWorkspacePanels(browser,mode,options={}) {
     if (options.settings) return openSiteSettings(options.settings);
     if (previousFile) restoreInspector(options.inspector || snapshot,previousFile);
     if (wasCoding) switchMobileTab(preset ? 'canvas' : 'props');
+    if (options.drawSVG) svgDrawing.start();
   } else {
     if (hadBoth!==liveSource.enabled && currentLayer()) liveSource.rebuild(true);
     if (preset && !coding && propertyPath) {
@@ -238,7 +242,6 @@ function selectedPagePath() {
 function setPreviewPage(index) {
   STATE.currentPageIndex = index;
   setProjectIdInUrl(STATE.currentProjectId,index);
-  previewSelect.value = selectedPagePath();
 }
 function renderFileTree(focusFolder='') {
   const activePath = currentFile?.path || propertyPath || selectedPagePath();
@@ -290,7 +293,8 @@ function renderFileTree(focusFolder='') {
         button.dataset.file = item.path;
         button.dataset.subject = item.path.split('.').pop().toLowerCase();
         if (item.path === activePath) button.setAttribute('aria-current','true');
-        button.onclick = () => {
+        button.onclick = e => {
+          if (builderSelection.pickFile(item.path,e)) return;
           if (STATE.currentMode==='code') {
             setWorkspacePanels('files','code',{path:item.path});
             if (isMobile()) sourceEditor.focus();
@@ -304,6 +308,7 @@ function renderFileTree(focusFolder='') {
   const fragment = document.createDocumentFragment();
   render(fragment,tree,'');
   fileTree.replaceChildren(fragment);
+  if (builderSelection.fileGroup) builderSelection.paint();
   if (focus) focus.focus();
   else fileTree.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'});
 }
@@ -317,7 +322,6 @@ function openSiteFile(path) {
   _undoPending = false;
   siteFiles = publicSiteFiles(_projectData);
   currentFile = siteFiles.get(path) || siteFiles.get(selectedPagePath());
-  previewSelect.replaceChildren(..._projectData.pages.map((p,i) => new Option(pageFile(p,i),pageFile(p,i))));
   if (currentFile.pageIndex != null && currentFile.pageIndex!==STATE.currentPageIndex) clearBuilderSelection();
   setPreviewPage(currentFile.pageIndex ?? STATE.currentPageIndex);
   refreshBrowserPanel();
@@ -424,11 +428,18 @@ function filePathTaken(files,path) {
     return a===b || a.startsWith(b+'/') || b.startsWith(a+'/');
   });
 }
-function fileAction(action,folder='',targetPath) {
+function fileAction(action,folder='',targetPath,selection,nextFocus) {
+  if (action==='delete' && !selection && !targetPath && builderSelection.fileGroup) return builderSelection.deleteGroup();
   const files = publicSiteFiles(_projectData);
   const activePath = currentFile?.path || propertyPath || selectedPagePath();
   const file = files.get(targetPath || activePath);
-  if (!file || (action==='reset' && !canRestoreFile(file)) || (action==='delete' && file.pageIndex!=null && _projectData.pages.length===1)) return;
+  if (!file || (action==='reset' && !canRestoreFile(file))) return;
+  const removing=action==='delete' ? [...(selection || [file.path])].map(path=>files.get(path)) : [];
+  if (removing.some(f=>!f)) return;
+  if (removing.filter(f=>f.pageIndex!=null).length>=_projectData.pages.length) {
+    toast('Keep at least one HTML page. Deselect a page and try again.','info');
+    return;
+  }
   const form = fileDialog.querySelector('form');
   const input = form.elements.path;
   const naming = ['new','rename','folder'].includes(action);
@@ -443,6 +454,10 @@ function fileAction(action,folder='',targetPath) {
     delete:'Remove ' + file.path + ' from the site? Check links that still point to this file. You can undo this change.',
     reset:file.pageIndex != null ? 'Replace the custom HTML in '+file.path+' with its saved visual layout?' : 'Remove your edits to ' + file.path + '?'
   };
+  if (removing.length>1) {
+    titles.delete='Delete '+removing.length+' files';
+    messages.delete='Remove '+removing.map(f=>f.path).join(', ')+'? Check links to these files. One undo restores them all.';
+  }
   fileDialog.querySelector('h2').textContent = titles[action];
   document.getElementById('file-message').textContent = messages[action];
   input.parentElement.hidden = input.disabled = !naming;
@@ -509,33 +524,37 @@ function fileAction(action,folder='',targetPath) {
     } else if (action === 'rename') {
       renameSiteFile(file,path,files);
     } else if (action === 'delete') {
+      const deleted=new Set(removing.map(f=>f.path));
+      const activePage=layerPage();
       for (const page of _projectData.pages) {
-        if (page.linkedFiles) page.linkedFiles=page.linkedFiles.filter(path=>path!==file.path);
+        if (page.linkedFiles) page.linkedFiles=page.linkedFiles.filter(path=>!deleted.has(path));
       }
-      if (file.pageIndex != null) {
-        _projectData.pages.splice(file.pageIndex,1);
-        if (file.pageIndex < STATE.currentPageIndex) STATE.currentPageIndex--;
-        else if (file.pageIndex === STATE.currentPageIndex) {
-          clearBuilderSelection();
-          STATE.currentPageIndex = Math.min(file.pageIndex,_projectData.pages.length-1);
+      for (const entry of removing.sort((a,b)=>(b.pageIndex??-1)-(a.pageIndex??-1))) {
+        if (entry.pageIndex!=null) _projectData.pages.splice(entry.pageIndex,1);
+        else if (entry.added) delete sourceState().added[entry.path];
+        else {
+          sourceState().paths[entry.key]=null;
+          delete sourceState().edits[entry.key];
         }
-      } else if (file.added) delete sourceState().added[file.path];
-      else {
-        sourceState().paths[file.key] = null;
-        delete sourceState().edits[file.key];
       }
+      const index=_projectData.pages.indexOf(activePage);
+      if (index<0) clearBuilderSelection();
+      STATE.currentPageIndex=index<0 ? Math.min(STATE.currentPageIndex,_projectData.pages.length-1) : index;
+      next=deleted.has(activePath) ? nextFocus || selectedPagePath() : activePath;
     } else {
       if (file.pageIndex != null) delete _projectData.pages[file.pageIndex].codeHTML;
       else delete sourceState().edits[file.key];
       next = file.path;
     }
-    if (targetPath && targetPath!==activePath) next = activePath;
+    if (action!=='delete' && targetPath && targetPath!==activePath) next = activePath;
     fileDialog.close();
     if (STATE.currentMode==='code') {
       openSiteFile(next);
       sourceEditor.focus();
     } else openFileProperties(next || selectedPagePath());
-    if (action==='delete' || action==='rename') filePositions.delete(file.path);
+    if (action==='rename') filePositions.delete(file.path);
+    for (const removed of removing) filePositions.delete(removed.path);
+    if (selection && nextFocus && !isMobile()) builderSelection.focusFile(nextFocus);
   };
   showBuilderScreen(fileDialog);
   if (naming) {
@@ -575,11 +594,12 @@ visualSource.querySelector('iframe').addEventListener('click',event=>{
   if (!event.detail || frame.inert || !frame.getClientRects().length) return;
   const rect=frame.getBoundingClientRect();
   frame.contentWindow.postMessage({
-    pickPreview:Number(frame.dataset.preview), x:event.clientX-rect.left, y:event.clientY-rect.top
+    pickPreview:Number(frame.dataset.preview), shiftKey:event.shiftKey,metaKey:event.metaKey,ctrlKey:event.ctrlKey,
+    x:event.clientX-rect.left, y:event.clientY-rect.top
   },'*');
 });
 // This function is serialized into the sandbox. It has no access to the builder DOM.
-function previewBridge(id, top, visual, bindContext, install, applyPatch) {
+function previewBridge(id, top, visual, bindContext, install, applyPatch, draw) {
   const send = data => parent.postMessage({preview:id,...data},'*');
   if (top) window.addEventListener('load', () => window.scrollTo({top,behavior:'instant'}));
   window.addEventListener('scroll', () => send({scroll:window.scrollY}), {passive:true});
@@ -587,14 +607,24 @@ function previewBridge(id, top, visual, bindContext, install, applyPatch) {
   bindContext?.(document,'data-editor-layer',send);
   if (visual) {
     const start=install?.(document,'data-editor-layer',(layer,text)=>send({canvasText:Number(layer),text}));
-    const pick=element=>{
+    const configure=draw?.(document,'data-editor-layer',drawing=>send({drawing}));
+    if (applyPatch) window.addEventListener('keydown',e=>{
+      if (e.defaultPrevented || e.isComposing || e.target.isContentEditable ||
+          e.target.closest('input,textarea,select,[role=textbox]') || e.altKey) return;
+      const command=e.metaKey || e.ctrlKey;
+      if (command ? !/^[zy]$/i.test(e.key) : !['Backspace','Delete','Escape'].includes(e.key)) return;
+      e.preventDefault();
+      if (!e.repeat) send({canvasKey:command ? (e.shiftKey || e.key.toLowerCase()==='y' ? 'redo' : 'undo') : e.key});
+    });
+    const pick=(element,event={})=>{
       const target=element?.closest('[data-editor-layer]');
-      send({layer:target ? Number(target.dataset.editorLayer) : -1});
+      send({layer:target ? Number(target.dataset.editorLayer) : -1,shiftKey:event.shiftKey,metaKey:event.metaKey,ctrlKey:event.ctrlKey});
     };
     window.addEventListener('message',event=>{
       if (event.source!==parent) return;
+      if (event.data?.svgTools) return configure?.(event.data.svgTools);
       if (event.data?.pickPreview===id) {
-        pick(document.elementFromPoint(event.data.x,event.data.y));
+        pick(document.elementFromPoint(event.data.x,event.data.y),event.data);
         return;
       }
       if (applyPatch && Number.isInteger(event.data?.patchLayer)) {
@@ -605,13 +635,18 @@ function previewBridge(id, top, visual, bindContext, install, applyPatch) {
       if (!Number.isInteger(event.data?.selectLayer)) return;
       document.querySelectorAll('[data-layer-active]').forEach(el=>el.removeAttribute('data-layer-active'));
       const target = document.querySelector('[data-editor-layer="'+event.data.selectLayer+'"]');
-      target?.setAttribute('data-layer-active','');
+      if (Array.isArray(event.data.selected)) {
+        const selected=new Set(event.data.selected);
+        for (const el of document.querySelectorAll('[data-editor-layer]')) {
+          if (selected.has(Number(el.dataset.editorLayer))) el.setAttribute('data-layer-active','');
+        }
+      } else target?.setAttribute('data-layer-active','');
       if (event.data.scroll) target?.scrollIntoView({block:'nearest'});
     });
     document.addEventListener('click',event=>{
       event.preventDefault();
       event.stopImmediatePropagation();
-      pick(event.target);
+      pick(event.target,event);
     },true);
     return;
   }
@@ -645,6 +680,7 @@ function displaySite(frame, files, path, run = false, edit = false) {
   if (!file) return;
   const doc = document.implementation.createHTMLDocument('');
   const visual = frame === visualSource.querySelector('iframe');
+  if (visual || frame===liveFrame) previewTabs.render(files);
   const inspect = frame===liveFrame && STATE.currentMode==='code' && !run && !edit;
   const menuOnly = frame===liveFrame && STATE.currentMode==='visual' && !run && !edit;
   const nodes = visual || inspect || menuOnly || edit ? htmlTree(file.content,true).nodes : null;
@@ -705,7 +741,7 @@ function displaySite(frame, files, path, run = false, edit = false) {
   frame.dataset.preview = String(++previewId);
   if (frame.dataset.path !== path) frame.dataset.scroll = '0';
   frame.dataset.path = path;
-  bridge.textContent = '(' + previewBridge.toString() + ')(' + previewId + ',' + (frame === liveFrame ? previewScroll : Number(frame.dataset.scroll || 0)) + ',' + (visual || inspect) + (visual || inspect || menuOnly ? ','+bindPreviewContext.toString() : '') + (visual ? ','+installTextEditing.toString()+','+applyCanvasPatch.toString() : '') + ');';
+  bridge.textContent = '(' + previewBridge.toString() + ')(' + previewId + ',' + (frame === liveFrame ? previewScroll : Number(frame.dataset.scroll || 0)) + ',' + (visual || inspect) + (visual || inspect || menuOnly ? ','+bindPreviewContext.toString() : '') + (visual ? ','+installTextEditing.toString()+','+applyCanvasPatch.toString()+','+installSVGDrawing.toString() : '') + ');';
   if (!run) doc.querySelectorAll('script').forEach(el=>el.remove());
   doc.head.prepend(tag,bridge);
   frame.srcdoc = '<!doctype html>' + doc.documentElement.outerHTML;
@@ -737,11 +773,15 @@ document.getElementById('preview-text').onclick = () => {
   showFilePane('preview');
 };
 function navigatePreview(path) {
-  const file = siteFiles.get(path);
-  if (file?.pageIndex == null) { previewStatus.textContent = 'Only pages in this project open here.'; return; }
-  if (STATE.currentMode==='visual' && propertyPath) {
-    setPreviewPage(file.pageIndex);
-    renderCanvas();
+  const index = _projectData.pages.findIndex((page,i)=>pageFile(page,i)===path);
+  if (index<0) { previewStatus.textContent = 'Only pages in this project open here.'; return; }
+  if (STATE.currentMode==='visual') {
+    clearBuilderSelection();
+    lastFile=null;
+    _undoPending=false;
+    if (propertyPath===selectedPagePath()) propertyPath=path;
+    setPreviewPage(index);
+    renderCanvas(0);
     renderLayoutList();
     renderProps();
   } else if (currentFile?.pageIndex != null) {
@@ -749,13 +789,12 @@ function navigatePreview(path) {
     showFilePane('preview');
   } else {
     clearBuilderSelection();
-    setPreviewPage(file.pageIndex);
+    setPreviewPage(index);
     refreshBrowserPanel();
     updateSourceInfo();
     refreshSitePreview();
   }
 }
-previewSelect.onchange = () => navigatePreview(previewSelect.value);
 window.addEventListener('message',event => {
   const frame = [liveFrame,fullPreview.querySelector('iframe'),visualSource.querySelector('iframe')].find(el => el.contentWindow === event.source);
   const data = event.data;
@@ -768,13 +807,21 @@ window.addEventListener('message',event => {
     return;
   }
   if (frame === visualSource.querySelector('iframe')) {
+    if (data.drawing) return svgDrawing.receive(data.drawing);
+    if (data.canvasKey && STATE.currentMode==='visual' && document.activeElement===frame &&
+        !document.querySelector('dialog[open]') && !builderSelection.fileGroup) {
+      if (data.canvasKey==='undo') undo();
+      else if (data.canvasKey==='redo') redo();
+      else if (['Escape','Delete','Backspace'].includes(data.canvasKey)) window.handleBuilderShortcut({key:data.canvasKey});
+      return;
+    }
     if (Number.isFinite(data.scroll)) frame.dataset.scroll = String(data.scroll);
     if (Number.isInteger(data.canvasText) && typeof data.text==='string' && STATE.currentMode==='visual' && layerPage().codeHTML!=null) {
       changeLayerText(layerNodes.find(n=>n.id==='page:'+data.canvasText),data.text,true);
     }
     if (Number.isInteger(data.layer) && STATE.currentMode==='visual' && layerPage().codeHTML != null) {
       if (data.layer<0) deselectBlock();
-      else selectLayer(layerNodes.find(n=>n.id==='page:'+data.layer));
+      else selectCanvasLayer(layerNodes.find(n=>n.id==='page:'+data.layer),data);
     }
     return;
   }
@@ -792,7 +839,11 @@ window.addEventListener('message',event => {
   if (frame !== liveFrame) return;
   if (Number.isInteger(data.layer) && frame.pickSource!=null && STATE.currentMode==='code' &&
       siteFiles?.get(frame.dataset.path)?.content===frame.pickSource) {
-    pickPreviewCode(data.layer);
+    if (data.ctrlKey || data.metaKey || data.shiftKey) {
+      if (currentFile.path!==selectedPagePath()) openSiteFile(selectedPagePath());
+      const nodes=htmlTree(pageSource(),true).nodes;
+      if (nodes[data.layer]) builderSelection.pickLayer(previewCodeLayer(nodes,nodes[data.layer]),data);
+    } else pickPreviewCode(data.layer);
     return;
   }
   if (Number.isFinite(data.scroll)) previewScroll = Math.max(0,data.scroll);

@@ -10,9 +10,10 @@ const ProjectStorage = {
       const tx = this.db.transaction(stores, "readwrite");
       action(tx);
       tx.oncomplete = resolve;
-      tx.onerror = () => reject(tx.error);
+      // A version check calls abort() directly. WebKit can fire an error
+      // before the transaction has populated its own error property.
       tx.onabort = () =>
-        reject(tx.error || new Error("Storage transaction aborted"));
+        reject(tx.error || new DOMException("Storage transaction aborted", "AbortError"));
     });
   },
   openDatabase() {

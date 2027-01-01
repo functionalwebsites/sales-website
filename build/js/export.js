@@ -68,7 +68,7 @@ const starterCopy = new Set([
   'Welcome to the documentation. Use the navigation to explore topics.',
   'Join thousands of happy users today.','Description of this project.','Building the web.',
   'Lightning fast performance.','Stunning designs out of the box.','Built with security in mind.',
-  'Describe this image','Describe your featured image','Click to set image URL',
+  'Describe this image','Describe this drawing','Describe your featured image','Click to set image URL',
 ]);
 function isPlaceholderCopy(text) {
   return starterCopy.has(text) ||
@@ -105,6 +105,7 @@ function placeholderIssues(data,onlyPage,inspections) {
     for (const node of nodes) {
       check(layerText(node),node);
       if (node.tag==='img') check(node.attrs.alt,node);
+      if (node.tag==='svg') check(node.attrs['aria-label'],node);
     }
     for (const text of bodyText) check(text);
     check(title);
@@ -326,6 +327,7 @@ function createProjectArchive(id, data) {
   folder.file(BUILDER_MANIFEST_FILE, JSON.stringify({
     format: 'functional-websites-project',
     version: 2,
+    transfer: meta && projectVersions.snapshot(meta,data),
     exportedAt: new Date().toISOString(),
     siteName: data.name || meta?.name || 'website',
     projectDataFile: BUILDER_PROJECT_FILE,

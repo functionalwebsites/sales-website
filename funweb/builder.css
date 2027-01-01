@@ -130,7 +130,7 @@ body.builder-light { --ink: inherit; --paper: inherit; --display: inherit; }
   }
   .setup-group, .setup-preview { border: 0 !important; padding-inline: 0; }
   @media (forced-colors:none) {
-    #setup-preview-stage:has(iframe:not([hidden])) { background:white var(--desktop-dots) !important; }
+    #setup-preview-stage:has(iframe:not([hidden])) { background:white !important; }
   }
   .setup-group legend { padding: 0; }
   .setup-header, .setup-footer { border: none !important; }
@@ -291,7 +291,7 @@ body.builder-light { --ink: inherit; --paper: inherit; --display: inherit; }
   font: 400 clamp(1.9rem, 5vw, 6rem)/1.15 'JetBrains Mono', monospace;
   margin-bottom: .55em;
 }
-.project-row .project-name { font-size: 1.2em; text-transform: none; letter-spacing: normal; }
+.project-row .project-name { display:flex; align-items:center; font-size: 1.2em; text-transform: none; letter-spacing: normal; }
 .project-actions button, .dashboard-actions button { text-transform: lowercase; }
 .dashboard-actions {
   padding: .5em var(--dash-edge) max(1rem, 2vw, env(safe-area-inset-bottom));
@@ -424,6 +424,7 @@ button[data-hint]:enabled::after {
     display:none !important;
   }
   #view-editor :is(.panel-switch,.file-pane) button[aria-pressed=true]:focus-visible,
+  #preview-tabs button:focus-visible,
   #view-editor .editor-mode-tab.active:focus-visible, #section-code [data-lang]:focus-visible,
   #file-tree [aria-current=true]:focus-visible, #learn-lab [data-lang]:focus-visible,
   #live-source .live-toolbar button:focus-visible, #lab-run:focus-visible, #section-code [data-run]:focus-visible {
@@ -431,9 +432,40 @@ button[data-hint]:enabled::after {
   }
 }
 @media (max-width:767px) {
-  #view-editor .editor-header button { min-height:36px; min-width:26px; }
-  #view-editor .editor-header-right { gap:3px; }
-  #view-editor .edit-history button { min-width:28px; }
+  #view-dashboard:has(#header-placeholder[data-dashboard]) [aria-label="Builder account"],
+  #canvas-width, #full-width { display:none !important; }
+  #view-dashboard .dash-body { padding-top:1.25rem; }
+  .project-row { grid-template-columns:minmax(0,1fr); }
+  .project-actions { gap:0 .35em; justify-content:space-between; max-width:27rem; font-size:clamp(.8125rem,3.8vw,1rem); }
+  .project-actions .delete-project { min-width:2rem; }
+  #view-editor .editor-header {
+    height:auto; min-height:44px; padding:env(safe-area-inset-top,0) 0 0;
+    gap:0; justify-content:space-evenly;
+  }
+  #view-editor .editor-header-left { flex:none; }
+  #view-editor .editor-header-right { flex:1; gap:0; justify-content:space-evenly; }
+  #view-editor .edit-history { gap:0; }
+  #view-editor .editor-header button {
+    min-height:44px; min-width:44px; justify-content:center;
+    font-size:clamp(.875rem,4vw,1rem) !important; padding:4px .34em !important;
+  }
+  #view-editor .editor-header :is(#editor-back-btn,#btn-redo,#btn-undo,.builder-menu-toggle) {
+    font-size:1.3rem !important; text-decoration:none !important;
+  }
+  #view-editor .mob-tab { font-size:clamp(.875rem,4.1vw,1.125rem); }
+  #view-editor :is(.mob-tab,.editor-header button):focus-visible { outline-offset:-4px !important; }
+  #view-editor .mob-tab.active:focus-visible { outline-color:var(--paper) !important; }
+  #view-editor .editor-toolbar .btn { font-size:.875rem; min-height:44px; }
+  #view-editor .editor-toolbar { padding-block:0; }
+  #phone-test { margin-left:auto; }
+  #mode-visual:is([data-editor=code],.file-preview) #phone-test, .component-mode #phone-test { display:none !important; }
+  #preview-title { max-width:calc(100% - 7em); }
+
+}
+@media (max-width:350px) {
+  #view-editor .editor-header button { min-width:40px; padding-inline:3px !important; }
+  #view-editor .editor-mode-tabs { gap:0; }
+  .project-actions { gap:0 .25em; }
 }
 
 .plain-html :is(#left-add-panel .components-label,.classic-blocks,.section-presets,#templates-section,
@@ -479,3 +511,36 @@ button[data-hint]:enabled::after {
   #section-code [data-split] { margin-left:0; }
 }
 
+
+.component-mode .send-site { display:none !important; }
+.transfer-content { max-width:72rem; }
+.transfer-content p { max-width:58ch; margin-bottom:1em; }
+.transfer-status { margin:1rem 0; font-weight:bold; }
+.transfer-status:empty { margin:0; }
+.transfer-options { display:flex; flex-wrap:wrap; gap:0 1.4em; margin:0 0 .85em; }
+.transfer-options button { min-height:44px; font-size:inherit; }
+.transfer-files { list-style:none; }
+.transfer-files li {
+  display:grid; grid-template-columns:minmax(0,1fr) 20em 14em;
+  align-items:center; gap:.45em 1em; margin:1.4em 0;
+}
+.transfer-files label strong { display:block; }
+.transfer-files summary { text-decoration:underline; text-underline-offset:.15em; cursor:pointer; padding:.4em 0; }
+.transfer-files pre { margin:.3rem 0 1rem; white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; }
+.transfer-files li:has(details[open]) { align-items:start; }
+.transfer-files mark { background:var(--ink); color:var(--paper); }
+.transfer-files select { width:100%; min-height:44px; font:inherit; }
+.send-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(16rem,42%); gap:2rem; }
+.transfer-scan svg { display:block; width:min(100%,55dvh); height:auto; shape-rendering:crispEdges; forced-color-adjust:none; }
+.transfer-scan small { display:block; }
+@media(max-width:920px) {
+  .transfer-files li { grid-template-columns:minmax(0,1fr) 14em; }
+  .transfer-files select { grid-row:1 / 3; grid-column:2; }
+}
+@media(max-width:700px) {
+  .send-layout,.transfer-files li { grid-template-columns:minmax(0,1fr); }
+  .send-layout { gap:0; }
+  .transfer-files select { grid-column:auto; grid-row:auto; }
+  .transfer-options { gap:0 .8em; }
+  .transfer-dialog .modal-actions [data-hint]::after { display:none; }
+}

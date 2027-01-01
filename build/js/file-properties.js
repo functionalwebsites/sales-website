@@ -81,8 +81,6 @@ function renderFileProperties(panel) {
     return true;
   }
   if (preview) {
-    previewSelect.replaceChildren(..._projectData.pages.map((p,i)=>new Option(pageFile(p,i),pageFile(p,i))));
-    previewSelect.value=selectedPagePath();
     refreshSitePreview();
     const ext=file.path.toLowerCase().endsWith('.css')?'css':'js';
     const linked=fileLinked(file);

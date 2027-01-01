@@ -13,7 +13,7 @@ function htmlTree(source, documentMode = false) {
     if (loc?.startTag && !['html','body'].includes(raw.tagName)) {
       const item = {
         raw, loc, tag:raw.tagName, index:nodes.length, parent, children:[],
-        attrs:Object.fromEntries(raw.attrs.map(a=>[a.name,a.value])),
+        attrs:Object.fromEntries(raw.attrs.map(a=>[a.prefix ? a.prefix+':'+a.name : a.name,a.value])),
         texts:raw.childNodes.filter(n=>n.nodeName === '#text' && n.sourceCodeLocation)
       };
       parent?.children.push(item);
@@ -32,7 +32,8 @@ function patchSource(html, changes) {
   return html;
 }
 function attributeChange(source,node,key,value) {
-  const attr = node.loc.attrs?.[key];
+  // HTML token offsets are lowercase even when SVG adjusts the DOM name to viewBox.
+  const attr = node.loc.attrs?.[key.toLowerCase()];
   if (attr) return {from:attr.startOffset,to:attr.endOffset,value:value == null ? '' : key + '="' + escAttr(value) + '"'};
   const end = node.loc.startTag.endOffset;
   const pos = end - (source[end-2] === '/' ? 2 : 1);
@@ -71,5 +72,5 @@ function applyVisualAttributes(block,html) {
   return patchSource(html,changes);
 }
 function allowedLayerAttribute(key) {
-  return /^[a-z][a-z0-9._:-]*$/.test(key) && !/^(on|data-(?:fw-|editor-|inline-|block-)|srcdoc$|is$|xmlns)/i.test(key);
+  return /^[a-z][a-z0-9._:-]*$/i.test(key) && !/^(on|data-(?:fw-|editor-|inline-|block-)|srcdoc$|is$|xmlns)/i.test(key);
 }
