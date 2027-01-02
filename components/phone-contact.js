@@ -22,16 +22,33 @@
   dialog.innerHTML = `
     <button type="button" class="fw-phone-close" aria-label="Close contact options" autofocus>×</button>
     <p class="fw-phone-eyebrow">Functional Websites</p>
-    <h2 id="fw-phone-title">Call or Text <span class="fw-business-status" data-business-status></span></h2>
+    <h2 id="fw-phone-title"><span data-contact-title></span> <span class="fw-business-status" data-business-status></span></h2>
     <p class="fw-phone-number">714-988-3466</p>
     <p id="fw-phone-hours">Monday–Friday, 9 AM–5 PM Pacific</p>
     <p id="fw-phone-message"></p>
     <div class="fw-phone-actions"><a href="tel:+17149883466">Call</a><a href="sms:+17149883466">Text</a></div>`;
   document.body.append(dialog);
   const message = dialog.querySelector('#fw-phone-message');
+  const title = dialog.querySelector('[data-contact-title]');
+  const call = dialog.querySelector('a[href^="tel:"]');
+  const text = dialog.querySelector('a[href^="sms:"]');
   function updateStatus() {
     const open = isBusinessOpen(new Date());
     const roots = [document, ...Array.from(document.querySelectorAll('#footer-placeholder')).map(el => el.shadowRoot).filter(Boolean)];
+    const label = open ? 'Call or Text' : 'Text preferred';
+    if (title.textContent !== label) {
+      title.textContent = label;
+      for (const root of roots) {
+        for (const number of root.querySelectorAll('[data-phone-contact]')) {
+          number.setAttribute('aria-label', `${number.textContent.trim()}, ${label}`);
+        }
+      }
+      if (open) text.before(call);
+      else {
+        if (document.activeElement === call) text.focus({ preventScroll: true });
+        call.remove();
+      }
+    }
     roots.forEach(root => root.querySelectorAll('[data-business-status]').forEach(badge => {
       const label = open ? 'Open' : 'Closed';
       if (badge.textContent !== label) badge.textContent = label;
@@ -40,7 +57,7 @@
     }));
     const statusMessage = open
       ? 'We’re open. Give us a call or send us a text—we’d love to hear from you.'
-      : 'It’s currently outside of business hours, but feel free to text or leave a message and we’ll get back to you shortly.';
+      : 'We’re closed. Send a text and I’ll get back to you as soon as I can.';
     if (message.textContent !== statusMessage) message.textContent = statusMessage;
   }
   let trigger;

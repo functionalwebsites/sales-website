@@ -22,6 +22,31 @@ try {
     return route.fulfill({ json: { ok: true, checkoutUrl: baseURL + '/pay/?success=true' } });
   });
 
+  // Cross closing time with the contact view open, then check weekend and opening hours.
+  const phone = await browser.newPage({ baseURL, reducedMotion: 'reduce', timezoneId: 'UTC' });
+  await phone.clock.install({ time: new Date('2026-07-10T16:59:45-07:00') });
+  await phone.goto('/');
+  await phone.click('.utility [data-phone-contact]');
+  const call = phone.locator('#contact a[href="tel:+17149883466"]');
+  const text = phone.locator('#contact a[href="sms:+17149883466"]');
+  assert.ok(await call.isVisible() && await text.isVisible());
+  await call.focus();
+  await phone.clock.fastForward(30000);
+  assert.equal(await call.count(), 0);
+  assert.match(await phone.innerText('#contact'), /Text preferred/);
+  assert.ok(await text.evaluate(link => document.activeElement === link));
+  await phone.click('[data-close]');
+  await phone.clock.setFixedTime(new Date('2026-07-11T12:00:00-07:00'));
+  await phone.click('.footer-contact [data-phone-contact]');
+  assert.equal(await call.count(), 0);
+  assert.ok(await text.isVisible());
+  await phone.click('[data-close]');
+  await phone.clock.setFixedTime(new Date('2026-07-13T09:00:00-07:00'));
+  await phone.click('.utility [data-phone-contact]');
+  assert.ok(await call.isVisible() && await text.isVisible());
+  assert.doesNotMatch(await phone.innerText('#contact'), /Text preferred/);
+  await phone.close();
+
   await page.goto('/blog/');
   const notePaths = await page.locator('.blog-card').evaluateAll(cards => cards.map(card => card.pathname));
   assert.ok(notePaths.length > 1);

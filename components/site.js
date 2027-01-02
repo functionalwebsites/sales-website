@@ -35,7 +35,7 @@
           <button data-open="search">search</button>
           <button data-close aria-label="Close view" hidden>×</button>
         </div>
-        <button data-phone-contact aria-label="7149883466, call or text">7149883466</button>
+        <button data-phone-contact>7149883466</button>
       </div>
       <a class="wordmark" href="/" aria-label="Functional Websites home">functional <span>(websites)</span></a>
     </header>`;
@@ -80,7 +80,7 @@
           </nav>
         </details>
         <div class="footer-contact">
-          <button data-phone-contact aria-label="714-988-3466, call or text">714-988-3466</button>
+          <button data-phone-contact>714-988-3466</button>
           <a href="mailto:cooper@functionalwebsites.com">email</a>
           <a href="/pay/">pay</a>
         </div>
@@ -124,11 +124,11 @@
       </nav>
       <p class="small">© Functional Websites · ${license}</p>
     </section>
-    <section id="contact" aria-label="Call or text" hidden>
+    <section id="contact" aria-label="Contact options" hidden>
       <h1 aria-live="polite"></h1>
       <p class="number">714-988-3466</p>
       <p>Monday–Friday, 9 AM–5 PM Pacific<br>Local time <time></time></p>
-      <p><a href="tel:+17149883466">Call</a> or <a href="sms:+17149883466">text</a> and I’ll get back to you as soon as I can.</p>
+      <p data-contact-options></p>
     </section>
     <section id="colors" aria-label="Theme colors" hidden>
       <h1 class="sr-only">Theme colors</h1>
@@ -213,7 +213,7 @@
   }
 
   for (const el of document.querySelectorAll('[data-pixel]')) addPixel(el, el.dataset.pixel);
-  for (const a of panel.querySelectorAll('.directory a, #contact a')) markLink(a);
+  for (const a of panel.querySelectorAll('.directory a')) markLink(a);
   if ($('.blog-toc h2')) addPixel($('.blog-toc h2'), 'books');
 
   // On detail pages, highlight the parent only if the menu has no direct link.
@@ -253,6 +253,9 @@
   const sections = Array.from(panel.children);
   const dock = $('.dock');
   const mast = $('.mast');
+  for (const number of main.querySelectorAll('a[href="tel:+17149883466"]')) {
+    if (number.textContent.includes('714')) number.dataset.phoneContact = '';
+  }
   const contactTime = new Intl.DateTimeFormat('en-US', {
     timeZone: 'America/Los_Angeles', weekday: 'short', hour: 'numeric', minute: '2-digit', hourCycle: 'h23'
   });
@@ -266,14 +269,27 @@
     $('.site-footer time').textContent = `${hour}:${minute}`;
     $('.site-footer time').dateTime = now.toISOString();
     $('[data-hours]').textContent = open ? 'open' : 'closed';
-    if (view !== 'contact') return;
     const title = $('#contact h1');
     const label = open ? 'We’re open.' : 'We’re closed.';
-    if (title.textContent !== label) title.textContent = label;
+    if (title.textContent !== label) {
+      title.textContent = label;
+      for (const number of document.querySelectorAll('[data-phone-contact]')) {
+        number.setAttribute('aria-label', `${number.textContent.trim()}, ${open ? 'call or text' : 'text preferred'}`);
+      }
+      const options = $('[data-contact-options]');
+      const restoreFocus = options.contains(document.activeElement);
+      options.innerHTML = open
+        ? '<a href="tel:+17149883466">Call</a> or <a href="sms:+17149883466">text</a> and I’ll get back to you as soon as I can.'
+        : '<a href="sms:+17149883466">Text</a> preferred. I’ll get back to you as soon as I can.';
+      for (const link of options.querySelectorAll('a')) markLink(link);
+      if (restoreFocus) options.querySelector('a[href^="sms:"]').focus({ preventScroll: true });
+    }
+    if (view !== 'contact') return;
     $('#contact time').textContent = `${weekday} ${hour}:${minute}`;
     $('#contact time').dateTime = now.toISOString();
   }
   updateClock();
+  document.addEventListener('visibilitychange', updateClock);
   setInterval(updateClock, 30000);
 
   // Sections can reuse common links or a destination from their own HTML.
@@ -476,7 +492,7 @@
     skip.href = '#' + (view ? panel.id : main.id);
     close.hidden = !view || view === 'colors';
     palette.setAttribute('aria-label', view === 'colors' ? 'Close color picker' : paletteLabel);
-    close.setAttribute('aria-label', view === 'contact' ? 'Close call details' : 'Close view');
+    close.setAttribute('aria-label', view === 'contact' ? 'Close contact options' : 'Close view');
     for (const el of triggers) el.setAttribute('aria-expanded', el.getAttribute('aria-controls') === view);
     const y = view ? 0 : savedY;
     layout(y);
@@ -515,9 +531,6 @@
   addEventListener('pagehide', () => { if (view === 'search') window.FWSearch?.stop(); });
   layout();
   measure();
-  for (const number of main.querySelectorAll('a[href="tel:+17149883466"]')) {
-    if (number.textContent.includes('714')) number.dataset.phoneContact = '';
-  }
   const triggers = document.querySelectorAll('[data-open], [data-phone-contact]');
   for (const el of triggers) {
     el.setAttribute('aria-expanded', 'false');
