@@ -1,4 +1,4 @@
-const FW_BUILDER_CACHE = 'fw-builder-offline-2027-01-01-motion';
+const FW_BUILDER_CACHE = 'fw-builder-offline-2027-01-01-move-css';
 const FW_IS_ROOT_WORKER = new URL(self.location.href).pathname === '/sw.js';
 
 const FW_APP_ASSETS = [
@@ -23,6 +23,8 @@ const FW_APP_ASSETS = [
   '/build/js/code-editor.js',
   '/build/js/html-source.js',
   '/build/js/element-editor.js',
+  '/build/js/element-library.js',
+  '/build/js/css-browser.js',
   '/build/js/html-layers.js',
   '/build/js/file-properties.js',
   '/build/js/code-workspace.js',
@@ -30,12 +32,14 @@ const FW_APP_ASSETS = [
   '/build/js/components.js',
   '/build/js/preview-width.js',
   '/build/js/code-scope.js',
+  '/build/js/css-move.js',
   '/build/js/context-menu.js',
   '/build/js/learn.js',
   '/build/js/live-source.js',
   '/build/js/selection.js',
   '/build/js/svg-editor.js',
   '/build/js/animation-editor.js',
+  '/build/js/grid-editor.js',
   '/build/learn.css',
   '/qr/vendor/qrcode.js',
   '/build/js/project-versions.js',

@@ -160,6 +160,7 @@ function mountPropertyEditors(panel) {
   }
 }
 function renderProps() {
+  gridEditor.clear();
   animationEditor.reconcile();
   liveSource.schedule();
   svgDrawing.sync();

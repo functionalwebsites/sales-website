@@ -73,7 +73,7 @@ const starterCopy = new Set([
 function isPlaceholderCopy(text) {
   return starterCopy.has(text) ||
     /\b(?:lorem ipsum|dolor sit amet|placeholder text|replace (?:this|these|me)|click to edit|start writing your blog content here|use this page to explain|use this section to make|add your (?:section |text )?content here|your (?:tagline|headline|text|brand|company|business name) here|example\.com)\b/i.test(text) ||
-    /^(?:Untitled Site|Heading [1-6]|Section Title|Column \d+(?: content)?|List item|(?:Project|Result) (?:One|Two|Three)|Hi, I['’]m Your Name|Your Name|Placeholder|Paragraph|Link|Button|Span|Preformatted|Caption|Click Here|Your Company|Your Brand)[.!]?$/i.test(text);
+    /^(?:Untitled Site|Heading [1-6]|Section Title|Grid item [1-4]|Flex item [1-3]|One color, two jobs|Same color|Custom text|Read down the first column|Continue in the next column|Column \d+(?: content)?|List item|(?:Project|Result) (?:One|Two|Three)|Hi, I['’]m Your Name|Your Name|Placeholder|Paragraph|Link|Button|Span|Preformatted|Caption|Click Here|Your Company|Your Brand)[.!]?$/i.test(text);
 }
 function inspectPageHTML(data,index,imageMap) {
   const page=data.pages[index];

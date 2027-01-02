@@ -39,6 +39,8 @@
             <li><a href="#editor">Find your way around the editor</a></li>
             <li><a href="#pages">Add a page or change its name</a></li>
             <li><a href="#elements">Nest and style elements</a></li>
+            <li><a href="#variables">Reuse a CSS value</a></li>
+            <li><a href="#custom-elements">Build your own HTML tag</a></li>
             <li><a href="#presets">Edit a section preset</a></li>
             <li><a href="#files">Edit HTML, CSS and JavaScript</a></li>
             <li><a href="#backups">Save, download and restore</a></li>
@@ -143,6 +145,51 @@
         <p>Below the HTML elements, expand <strong>Layout and components</strong> to add columns or <strong>Section presets</strong> to insert a complete layout.</p>
       </article>
 
+      <article class="doc-card" id="explore-css">
+        <h2>What can this element do?</h2>
+        <p>Try searching <strong>Elements</strong> for <em>autocomplete</em>. Add <strong>Input suggestions</strong> and open Preview. Type “H” in the City field. The browser can suggest Huntington Beach without a line of JavaScript. In Layers, expand <code>&lt;datalist&gt;</code> and change an option to your own town.</p>
+        <p>For a layout experiment, choose <strong>HTML + CSS</strong> in the group menu and add <strong>Flexbox</strong>. The HTML gives you a container with three children. CSS decides how they fit together.</p>
+        <ol>
+          <li>Select the container and open <strong>Explore CSS</strong> in Properties. Choose <strong>flex-direction</strong>. Click <strong>column</strong>, then <strong>row</strong>. What moves? What stays the same?</li>
+          <li>Use <strong>Both</strong> and choose <strong>CSS</strong> above the code. Type <code>row-reverse</code> in place of <code>row</code>. Notice how the items move while the order in Layers stays the same. Keep the HTML in a sensible reading order for keyboard and screen reader users.</li>
+          <li>Select a heading or an image. The suggestions change with the element. Search across properties or choose <strong>In this style</strong> to see the declarations in the current source. Values you try change the page immediately. Check the source first, since shared rules affect all matching elements. Use Undo to step back.</li>
+        </ol>
+      </article>
+
+      <article class="doc-card" id="variables">
+        <h2>One color, two jobs</h2>
+        <p>Open <strong>Playground</strong> and choose <strong>CSS variables</strong>. Change the color beside <code>--accent</code>. Watch the letters in the heading and the background of the highlight change together.</p>
+        <p><code>--accent</code> is a custom property. The example defines it on <code>:root</code>, the root element of the document. The heading and highlight inherit its value. In <code>var(--accent, purple)</code>, purple is the fallback. Choose <strong>Try the fallback</strong> to see what happens when you remove the definition.</p>
+        <ol>
+          <li>On your website, choose <strong>Elements</strong>, then <strong>HTML + CSS</strong> and <strong>CSS variables</strong>. This version defines the color on a single container.</li>
+          <li>Select the container. Open <strong>Explore CSS</strong> in Properties, choose <strong>CSS variables</strong> and pick <code>--accent</code>. Change the color. Choose <strong>Both</strong> to watch the code.</li>
+          <li>Try a new variable. Enter <code>--space</code>, choose <strong>Set value</strong>, enter <code>1rem</code> and choose <strong>Apply</strong>. Select a child. Search for <code>padding</code> in Explore CSS, select it, choose <code>--space</code> from <strong>Use a variable</strong> and apply it.</li>
+        </ol>
+        <p>The menu includes names from the page’s stylesheets. A name can appear there even when its rule doesn’t match. Check the selected style source and the spelling. <code>--space</code> and <code>--Space</code> are different names.</p>
+      </article>
+
+      <article class="doc-card" id="custom-elements">
+        <h2>Give a tag a job</h2>
+        <p>Choose <strong>Custom elements</strong> in Playground. Click Home twice and Away once. Each <code>&lt;tap-count&gt;</code> keeps its own score. Choose <strong>Skip JavaScript</strong>. The browser still shows the two labels. Choose <strong>Run</strong> and watch the buttons appear in Live DOM.</p>
+        <p><code>customElements.define()</code> connects the hyphenated tag name to a JavaScript class. When each instance joins the document, <code>connectedCallback()</code> creates a native button. Try operating it with Tab and Space.</p>
+        <ol>
+          <li>To use the example on a page, choose <strong>Copy JS</strong> and close Playground. Choose <strong>Elements</strong>, then <strong>Custom elements</strong>. Enter <code>tap-count</code> without angle brackets and choose <strong>Add custom tag</strong>. Change the text to your team name in Properties.</li>
+          <li>In <strong>Code</strong>, open <strong>Files</strong> and create <code>counter.js</code>. Paste the JavaScript and choose <strong>Link to page</strong>. Register the name once per page, even when you use the tag several times.</li>
+          <li>Open <strong>Preview</strong> to try it. The editing canvas keeps the original text so you can still change it. If you choose a different tag name, change the name in <code>customElements.define()</code> to match.</li>
+        </ol>
+      </article>
+
+      <article class="doc-card" id="css-grid">
+        <h2>Share the space with CSS Grid</h2>
+        <p>In <strong>Elements</strong>, open <strong>HTML + CSS</strong> and choose <strong>CSS Grid</strong>. You get a <code>&lt;div&gt;</code> with four children. To arrange elements you already have, select their container and choose <strong>Make grid</strong>.</p>
+        <ol>
+          <li>Choose <strong>Watch CSS</strong> in Properties. Drag a blue handle in Preview and watch <code>grid-template-columns</code> or <code>grid-template-rows</code> change. Press Escape to cancel a drag. You can also focus a divider with Tab and use the arrow keys. Hold Shift for larger steps.</li>
+          <li>Type <code>1fr 2fr</code> in <strong>Columns</strong>. The browser shares the free space between the two columns. The second gets two shares. Change the gap, then resize Preview. Which values stay fixed?</li>
+          <li>Click a child. Enter <code>1 / -1</code> in <strong>Column</strong> to stretch it from the first grid line to the last. Choose <strong>Parent grid</strong> to resize the tracks again. Adding or removing a track changes the layout and keeps your content.</li>
+        </ol>
+        <p>For a responsive layout, try <code>repeat(auto-fit, minmax(12rem, 1fr))</code> in Columns. Narrow the preview until the cells wrap. You can edit these formulas in Properties or Code. The handles work with simple <code>fr</code> and <code>px</code> sizes. Dragging a fixed repeat such as <code>repeat(3, 1fr)</code> writes the sizes out individually.</p>
+      </article>
+
       <article class="doc-card" id="keyframes">
         <h2>Make a button hop</h2>
         <p>Add a button, select it in Preview and choose <strong>Add CSS animation</strong> in Properties. The builder opens <strong>Both</strong>. Look for <code>@keyframes</code> in the CSS.</p>
@@ -153,6 +200,8 @@
           <li>Click inside a keyframe in Code. Add <code>rotate: 12deg;</code> there and try the Rotate slider. Change the duration to <code>2s</code> and compare the easing options.</li>
         </ol>
         <p><strong>Done</strong> returns to the element. Choose <strong>Edit animation</strong> to come back. To detach it from just this element, remove the animation class at the bottom of the controls. The CSS stays available for reuse. New animations respect visitors’ reduced-motion settings. In the editor, you decide when to play a pass.</p>
+        <p>To try an animation without opening the timeline, select the element and click the play icon beside <strong>Edit animation</strong>. It plays once immediately, even if the original has a delay or loops. Click the square to stop. On a phone, Play takes you to Preview.</p>
+        <p>Use <strong>Reload preview</strong> beside the page title to see the whole page start again with its original timing and motion preferences. This closes the keyframe timeline and keeps your unsaved edits. In Code, scripts stay off until you choose <strong>Run JS</strong>.</p>
         <p>Keyframes can be shared. Edits affect every element that uses that name. A block such as <code>0%, 100% { opacity: 1; }</code> sets two stops together. Split it in Code to edit the stops independently.</p>
       </article>
 
@@ -217,8 +266,13 @@
         </ol>
         <p>Choose <strong>New folder</strong> in Files. Enter a name or a path like <code>assets/photos</code> to create nested folders. Use <strong>+ File</strong> or <strong>+ Folder</strong> inside a folder to add to it. You can remove an empty folder and undo the removal. Project saves and ZIP downloads keep empty folders. Static hosting publishes files, so an empty folder has no public URL.</p>
         <p>Choose <strong>New file</strong> to create a page or a file such as <code>css/menu.css</code>. Choose <strong>Link to page</strong> to load a new stylesheet or script on the page in the preview. When you rename a file, check paths in scripts and any links from other sites. Keep <code>index.html</code> as the homepage for hosting.</p>
+        <h3>Move inline styles into a stylesheet</h3>
+        <p>On a plain HTML page, choose <strong>Move CSS</strong> in Code to move style attributes and <code>&lt;style&gt;</code> blocks. To move the styles of just one element, select it in Preview and choose <strong>Move CSS</strong> in Properties. Pick a linked stylesheet or create one. Review the proposed HTML and CSS before you apply the changes.</p>
+        <p>For example, a paragraph with <code>class="intro"</code> and <code>style="color: teal"</code> can use a <code>.intro</code> rule. If that class also belongs to an unstyled paragraph, the builder gives the styled paragraph its own class. It combines matching selectors when the order permits and keeps conditional rules separate.</p>
+        <p>Stylesheet rules can have different priority from inline styles. Check Preview at a few widths and check other pages that use the file. The builder’s <strong>Undo</strong> button restores both files in one step.</p>
         <h3>Edit part of a page</h3>
-        <p>In Code, click an element in Preview or select it in Layers. Choose <strong>Element</strong> above the editor to work on just that HTML. You can also choose an enclosing section, container or design copy when available. The preview still shows the whole page. Choose <strong>Page code</strong> to return to the full file.</p>
+        <p>In Code, choose <strong>HTML</strong> for the full page. The <strong>CSS</strong> and <strong>JS</strong> buttons appear when the page uses stylesheets or scripts you can edit. If there’s more than one, use the list beside the buttons. A linked file can affect several pages. An inline block belongs to the current page.</p>
+        <p>Click an element in Preview or select it in Layers. Choose <strong>Element</strong> above the editor to work on just that HTML. You can also choose an enclosing section, container or design copy when available. The preview still shows the whole page. Choose <strong>HTML</strong> to return to the full file.</p>
         <p>Editing a copy here changes that page only. For a linked design, turn on <strong>Developer mode</strong> on the dashboard and choose <strong>Edit original</strong> to open its HTML, CSS and JavaScript. Saving a preset or layout updates copies within this project. Saving a component updates linked copies across websites in this browser.</p>
         <p>Choose <strong>Find</strong> to search and replace within the code currently open. Use Ctrl or Command with F to search, G to jump to a line and S to save. Tab moves focus out of the editor. Use Ctrl or Command with ] or [ to change indentation.</p>
         <p>When you return to Visual, the builder checks whether the preset can reproduce your edits. If the structure has changed, use <strong>Layers</strong> to edit the new HTML. The original layout stays saved separately. <strong>Restore visual</strong> replaces the custom page with that layout. Download a ZIP first if you want both versions.</p>

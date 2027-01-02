@@ -1155,8 +1155,15 @@ body:not(.component-mode) #component-view,
 #file-tree button[aria-current=true] { background:var(--ink); color:var(--paper); font-weight:700; }
 #file-asset { flex:1; min-height:0; overflow:auto; padding:1em; }
 #file-asset img { display:block; margin:1em auto; max-width:100%; max-height:70%; object-fit:contain; }
-#code-scope { display:flex; flex-wrap:wrap; gap:0 1em; padding:0 1rem .4rem; font-size:13px; }
+#code-scope { display:flex; flex-wrap:wrap; align-items:center; gap:.3em .65em; padding:0 1rem .4rem; font-size:13px; }
 #code-scope button { white-space:normal; overflow-wrap:anywhere; }
+#code-scope [data-lang] { color:var(--language-color); }
+#mode-visual #code-scope [data-lang][aria-pressed=true] { color:var(--paper); background:var(--language-color); }
+#code-source { flex:1 1 14ch; min-width:0; height:max(32px,2.4em); max-width:min(25ch,100%); font:inherit; }
+@media (max-width:767px) {
+  #code-scope button { min-height:44px; min-width:44px; }
+  #code-source { height:max(44px,2.4em); }
+}
 #source-input { flex:1; display:flex; min-height:0; }
 #code-editor { flex:1; min-width:0; overflow:hidden; font-size:14px; }
 /* Inherit the page background. Keep syntax independent of the user's
@@ -1248,7 +1255,7 @@ body:not(.component-mode) #component-view,
 }
 
 #element-list { padding:0 10px; }
-#left-add-panel { scroll-padding-top:96px; }
+#left-add-panel { scroll-padding-top:138px; }
 #element-position { width:100%; font:inherit; padding:.6em 0; margin:.55em 0; }
 #element-list summary,.classic-blocks summary,.section-presets summary,.element-inspector summary { cursor:pointer; font-weight:bold; padding:8px 0; }
 .classic-blocks summary, .section-presets summary { padding-inline:10px; }
@@ -1619,6 +1626,7 @@ body:not(.component-mode) #component-view,
       <section class="left-tab-panel" id="left-add-panel" aria-label="Elements">
         <div class="insertion-tools">
             <input id="element-search" class="input" type="search" aria-label="Find elements and components" placeholder="Find an element">
+            <select id="element-category" class="input" aria-label="Browse element groups"><option value="">All element groups</option></select>
             <select id="element-position" aria-label="Insert position">
               <option value="after">After selection</option>
               <option value="inside">Inside selection</option>
@@ -1693,7 +1701,11 @@ body:not(.component-mode) #component-view,
             <button id="delete-file">Delete</button>
           </div>
           <div id="code-scope" role="group" aria-label="Code view">
-            <button id="scope-page" data-scope="page">Page code</button>
+            <button id="scope-page" data-scope="page" data-lang="html" aria-controls="code-editor">HTML</button>
+            <button id="scope-css" data-lang="css" aria-controls="code-editor" hidden>CSS</button>
+            <button id="scope-js" data-lang="js" aria-controls="code-editor" hidden>JS</button>
+            <select id="code-source" aria-controls="code-editor" hidden></select>
+            <button id="move-css" type="button" aria-controls="css-move" title="Move this page’s inline styles to a stylesheet" hidden>Move CSS</button>
             <button id="scope-element" data-scope="element" hidden>Element</button>
             <button id="scope-section" data-scope="section" hidden>Section</button>
             <button id="scope-design" data-scope="design" hidden>Preset copy</button>
@@ -1716,6 +1728,11 @@ body:not(.component-mode) #component-view,
 
     <div class="editor-preview" role="region" aria-label="Website preview">
       <div class="editor-toolbar">
+        <button type="button" class="btn btn-sm" id="preview-reload" aria-label="Reload preview" title="Reload preview and restart page animations">
+          <svg aria-hidden="true" viewBox="0 0 18 18" width="18" height="18" fill="currentColor">
+            <path d="M6 1h6v2h2v2h1V2h2v7h-7V7h3V5h-2V3H7v2H5v2H3v4h2v2h2v2h4v-2h2v-2h3v2h-2v2h-2v2H6v-2H4v-2H2v-2H1V7h1V5h2V3h2z"/>
+          </svg>
+        </button>
         <strong class="d-only preview-label">Preview</strong>
         <strong class="preview-label preview-title" id="preview-title" hidden></strong>
         <div id="canvas-width" class="width-tools"></div>
@@ -1775,6 +1792,7 @@ body:not(.component-mode) #component-view,
         </div>
       </div>
       <div class="file-foot" id="canvas-help">
+        <span id="grid-help" hidden></span>
         <span>Select an element<span class="d-only"> here or in Layers</span>.</span>
         <button class="btn btn-sm" onclick="setWorkspacePanels(workspace.dataset.browser,'code',{path:selectedPagePath()})">Edit in Code</button>
       </div>
@@ -1806,6 +1824,37 @@ body:not(.component-mode) #component-view,
     </form>
   </dialog>
 
+  <dialog id="css-move" class="modal-overlay" aria-labelledby="css-move-title">
+    <form class="modal">
+      <h2 id="css-move-title" class="modal-title">Move CSS</h2>
+      <p data-description></p>
+      <div class="move-options">
+        <label>Stylesheet <select name="sheet" data-view-only></select></label>
+        <label><input type="checkbox" name="includeAttributes" data-view-only> Move style attributes</label>
+        <label><input type="checkbox" name="blocks" data-view-only> Move &lt;style&gt; blocks</label>
+      </div>
+      <div aria-live="polite" aria-atomic="true">
+        <p data-result></p>
+        <p data-warning></p>
+      </div>
+      <div class="move-preview">
+        <section>
+          <h3 id="move-html-path" data-subject="html"></h3>
+          <pre tabindex="0" aria-labelledby="move-html-path"></pre>
+        </section>
+        <section>
+          <h3 id="move-css-path" data-subject="css"></h3>
+          <pre tabindex="0" aria-labelledby="move-css-path"></pre>
+        </section>
+      </div>
+      <p>Style attributes normally win over stylesheet rules. Check the result in Preview. Undo restores both files together.</p>
+      <div class="modal-actions">
+        <button type="button" autofocus>Cancel</button>
+        <button type="submit">Move CSS</button>
+      </div>
+    </form>
+  </dialog>
+
   <!-- Mobile bottom navigation -->
   <nav class="mobile-bottom-nav" id="mobile-bottom-nav">
     <button class="mob-tab" data-mob="add" data-pane="files" onclick="switchMobileTab('add')">Elements</button>
@@ -1817,7 +1866,14 @@ body:not(.component-mode) #component-view,
 <!-- ==================== MODALS ==================== -->
 <dialog id="learn-lab" class="modal-overlay" aria-labelledby="lab-title">
   <div class="modal">
-    <h2 class="modal-title" id="lab-title" tabindex="-1" autofocus>playground.</h2>
+    <div class="lab-heading">
+      <h2 class="modal-title" id="lab-title" tabindex="-1" autofocus>playground.</h2>
+      <select id="lab-lesson" aria-label="Playground lesson">
+        <option value="dom">What is the DOM?</option>
+        <option value="variables">CSS variables</option>
+        <option value="custom">Custom elements</option>
+      </select>
+    </div>
     <p id="lab-intro">Try “Show Answer” in Preview.<span> Compare the live DOM with the original HTML.</span></p>
     <div class="lab-columns">
       <section aria-label="Practice code">
@@ -1827,6 +1883,10 @@ body:not(.component-mode) #component-view,
           <button data-lang="js" aria-pressed="false">JavaScript</button>
         </nav>
         <p id="lab-tip"></p>
+        <div id="lab-accent" hidden>
+          <label><input type="color" aria-label="Practice accent color"> --accent</label>
+          <button type="button">Try the fallback</button>
+        </div>
         <div id="lab-interaction" hidden>
           <label>Listen for
             <select id="lab-event">
@@ -1839,7 +1899,11 @@ body:not(.component-mode) #component-view,
         <p id="lab-status" role="status"></p>
       </section>
       <section aria-label="Practice result">
-        <h3>Preview</h3>
+        <div class="lab-result-heading">
+          <h3>Preview</h3>
+          <button type="button" id="lab-plain" hidden>Skip JavaScript</button>
+          <button type="button" id="lab-copy" hidden>Copy JS</button>
+        </div>
         <iframe title="DOM question and answer" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
         <h3>Live DOM <span id="lab-trace" role="status"></span></h3>
         <pre id="lab-dom" tabindex="0" aria-label="Current HTML inside the body"></pre>
@@ -2231,7 +2295,9 @@ body:not(.component-mode) #component-view,
       <div class="help-card">
         <h3>Pages, styles and scripts</h3>
         <p>Choose <strong>New folder</strong> to create an empty folder. Use <strong>+ File</strong> inside it to add a file later. Your ZIP keeps empty folders.</p>
-        <p>In Code, select an element in Preview or Layers. Choose <strong>Element</strong> to edit just its HTML. Choose <strong>Page code</strong> to return to the full file. With Developer mode on, <strong>Edit original</strong> opens the linked design for changes across copies.</p>
+        <p>In Code, choose <strong>HTML</strong> for the full page. <strong>CSS</strong> and <strong>JS</strong> open styles and scripts the page uses. If there’s more than one, choose a source from the list.</p>
+        <p>On a hand-written page, choose <strong>Move CSS</strong> to collect inline styles in a stylesheet. Use it in Properties for one element or in Code for the whole page. Review both files before applying. Use Undo to restore them together.</p>
+        <p>Select an element in Preview or Layers. Choose <strong>Element</strong> to edit just its HTML. With Developer mode on, <strong>Edit original</strong> opens the linked design for changes across copies.</p>
         <p>In Files, select a page such as <code>about.html</code> and open Properties. <strong>Page name</strong> changes its label. <strong>Rename</strong> changes the filename. <strong>Page title</strong> sets the browser tab title.</p>
         <p>Try adding <code>filter: invert(1);</code> to an element’s style in Code. Choose the element in Layers to change the filter value in Properties.</p>
         <p>Select a CSS file to edit a style rule. Select a JavaScript file to change simple values or add a click action. Use <strong>Run JS</strong> to test trusted scripts in Preview.</p>
@@ -2330,6 +2396,8 @@ body:not(.component-mode) #component-view,
 <script src="/build/js/html-source.js"></script>
 <script src="/build/js/code-editor.js"></script>
 <script src="/build/js/element-editor.js"></script>
+<script src="/build/js/element-library.js"></script>
+<script src="/build/js/css-browser.js"></script>
 <script src="/build/js/html-layers.js"></script>
 <script src="/build/js/file-properties.js"></script>
 <script src="/build/js/code-workspace.js"></script>
@@ -2337,12 +2405,14 @@ body:not(.component-mode) #component-view,
 <script src="/build/js/components.js"></script>
 <script src="/build/js/preview-width.js"></script>
 <script src="/build/js/code-scope.js"></script>
+<script src="/build/js/css-move.js"></script>
 <script src="/build/js/context-menu.js"></script>
 <script src="/build/js/learn.js"></script>
 <script src="/build/js/live-source.js"></script>
 <script src="/build/js/selection.js"></script>
 <script src="/build/js/svg-editor.js"></script>
 <script src="/build/js/animation-editor.js"></script>
+<script src="/build/js/grid-editor.js"></script>
 <script src="/qr/vendor/qrcode.js"></script>
 <script src="/build/js/project-versions.js"></script>
 <script src="/build/js/site-transfer.js"></script>

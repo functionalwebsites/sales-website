@@ -38,6 +38,59 @@ function installMotionCanvas(doc,attribute,send) {
     style?.remove();
     style=target=drag=null;
   }
+  // Replay a copy. The page's own animations (including other uses of the
+  // same name) keep their clocks, direction and play state.
+  let replay;
+  function playOnce({id,name,index,token,css,duration,direction,easing}) {
+    replay?.cancel();
+    const element=[...doc.querySelectorAll('['+attribute+']')].find(el=>el.getAttribute(attribute)===id);
+    const finish=failed=>send({kind:'replayEnd',token,failed});
+    if (!element) return finish(true);
+    const running=element.getAnimations().find(a=>a.animationName===name && a.effect.target===element);
+    let probe;
+    try {
+      let effect=running?.effect;
+      if (!effect) {
+        // Finished animations without fill, and rules disabled by reduced
+        // motion, have no active effect. Ask the browser to resolve the
+        // keyframes in a temporary shadow tree without restyling the page.
+        const computed=win.getComputedStyle(element);
+        const i=computed.animationName.split(/,\s*/).indexOf(name);
+        if (i!==-1) {
+          duration=computed.animationDuration;
+          direction=computed.animationDirection;
+          easing=computed.animationTimingFunction;
+        }
+        // CSS repeats shorter timing lists. Keep commas in easing functions.
+        const pick=value=>{
+          const list=value.split(/,\s*(?![^()]*\))/);
+          return list[(i===-1 ? index : i)%list.length];
+        };
+        probe=doc.createElement('div');
+        probe.style.cssText='position:fixed;visibility:hidden;pointer-events:none';
+        const shadow=probe.attachShadow({mode:'closed'});
+        const rules=doc.createElement('style');
+        rules.textContent=css;
+        const sample=doc.createElement('div');
+        Object.assign(sample.style,{animationName:name,animationDuration:pick(duration) || '1s',
+          animationDirection:pick(direction),animationTimingFunction:pick(easing),animationPlayState:'paused',animationFillMode:'both'});
+        shadow.append(rules,sample);
+        doc.documentElement.appendChild(probe);
+        effect=sample.getAnimations()[0]?.effect;
+      }
+      const frames=effect?.getKeyframes();
+      if (!frames?.length) return finish(true);
+      const timing=effect.getTiming();
+      element.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+      replay=element.animate(frames,{duration:Number(timing.duration)||1000,
+        direction:timing.direction,easing:timing.easing,iterations:1});
+      replay.onfinish=replay.oncancel=()=>finish(false);
+    } catch {
+      finish(true);
+    } finally {
+      probe?.remove();
+    }
+  }
   const suppress=e=>{ e.preventDefault(); e.stopImmediatePropagation(); };
   function position() {
     const translate=win.getComputedStyle(target).translate;
@@ -90,6 +143,8 @@ function installMotionCanvas(doc,attribute,send) {
     send({kind:'nudge',x:pos[0]+step*delta[0],y:pos[1]+step*delta[1]});
   },true);
   return next=>{
+    if (next.replay) return playOnce(next);
+    if (next.stopReplay) return replay?.cancel();
     if (next.id==null) return close();
     if (target?.getAttribute(attribute)!==next.id) {
       close();
@@ -132,11 +187,49 @@ const animationEditor=(()=>{
       if (doc===fw.contentDocument) receive(edit);
     }));
   }
-  function send(motionTools) {
-    if (session.block) controllers.get(fw.contentDocument)?.(motionTools);
+  function send(motionTools,owner=session) {
+    if (owner.block) controllers.get(fw.contentDocument)?.(motionTools);
     else plain.contentWindow?.postMessage({motionTools},'*');
   }
+  let preview;
+  function stopPreview() {
+    if (!preview) return;
+    const {button,label}=preview;
+    send({stopReplay:true},preview);
+    preview=null;
+    button.classList.remove('playing');
+    button.setAttribute('aria-label',button.title=label);
+  }
+  function previewOnce(button,name) {
+    const same=preview?.button===button;
+    stopPreview();
+    const entry=currentLayer();
+    if (same || !entry || session || STATE.currentMode!=='visual') return;
+    const list=sheets(entry);
+    const binding=bindings(entry,list).findLast(item=>item.name===name);
+    if (!binding) return renderProps();
+    const {style,index}=binding;
+    let css='';
+    for (const sheet of list) {
+      const source=sheet.read();
+      const rule=animationRanges(source).findLast(rule=>rule.name===name);
+      if (rule) css=source.slice(rule.from,rule.to);
+    }
+    const token=uid();
+    const block=!!entry.block;
+    preview={block,button,token,label:button.title,request:{replay:true,token,name,css,
+      id:block ? entry.id : String(entry.node.index),index,duration:style.animationDuration,
+      direction:style.animationDirection,easing:style.animationTimingFunction}};
+    button.classList.add('playing');
+    button.setAttribute('aria-label',button.title='Stop preview · '+name);
+    if (isMobile()) switchMobileTab('canvas');
+    if (!(block?fw:plain).pendingLayerPatches) sync();
+  }
   function sync(scroll=false) {
+    if (preview?.request) {
+      send(preview.request,preview);
+      preview.request=null;
+    }
     if (!session) return;
     const {animation,at,css,style}=session;
     if (!animation) return send({});
@@ -155,9 +248,9 @@ const animationEditor=(()=>{
       if (!/animation/i.test(text)) return;
       const style=document.createElement('div').style;
       style.cssText=text;
-      for (const name of style.animationName.split(',').map(s=>s.trim())) {
+      for (const [index,name] of style.animationName.split(',').map(s=>s.trim()).entries()) {
         if (!name || name==='none') continue;
-        found.push({name,style,sheet,rule});
+        found.push({name,index,style,sheet,rule});
       }
     }
     for (const sheet of list) {
@@ -168,6 +261,7 @@ const animationEditor=(()=>{
     return found;
   }
   function offer(row,entry,list=sheets(entry)) {
+    if (preview && row.contains(preview.button)) stopPreview();
     row.replaceChildren();
     const attached=bindings(entry,list);
     const options=new Map();
@@ -176,17 +270,24 @@ const animationEditor=(()=>{
         if (attached.some(b=>b.name===name)) options.set(name,sheet.name);
       }
     }
-    if (attached.length && !options.size) {
-      inspectorControl(row,'small','This animation uses a separate or dynamic definition. Edit it in Code.');
-      return;
-    }
-    function button(title,fn) {
-      const button=inspectorControl(row,'button',title);
+    function button(parent,title,fn) {
+      const button=inspectorControl(parent,'button',title);
       button.type='button';
       button.onclick=fn;
+      return button;
     }
-    for (const [name,sheet] of options) button('Edit animation · '+name,()=>open(sheet,name));
-    if (!options.size) button('Add CSS animation',create);
+    if (!attached.length) return button(row,'Add CSS animation',create);
+    for (const name of new Set(attached.map(b=>b.name))) {
+      const line=inspectorControl(row,'div',null,'motion-action');
+      const sheet=options.get(name);
+      if (sheet) button(line,'Edit animation · '+name,()=>open(sheet,name));
+      else inspectorControl(line,'span',name+' · Edit in Code');
+      const quick=button(line,'',()=>previewOnce(quick,name));
+      quick.className='motion-quick';
+      quick.setAttribute('aria-label',quick.title='Play once · '+name);
+      quick.innerHTML='<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">'+
+        '<path d="M3 1h2v2h3v2h3v2h3v2h-3v2H8v2H5v2H3z"/><path d="M2 2h12v12H2z"/></svg>';
+    }
   }
   function create() {
     const entry=currentLayer();
@@ -248,7 +349,8 @@ const animationEditor=(()=>{
     tick=null;
     play.textContent='Play once';
   }
-  function stop() {
+  function stop(reloading=false) {
+    stopPreview();
     if (!session) return;
     pause();
     cancelDraft();
@@ -256,7 +358,7 @@ const animationEditor=(()=>{
     bar.hidden=true;
     const dirty=session.deferred;
     session=ui=null;
-    if (dirty && STATE.currentMode==='visual') renderCanvas();
+    if (dirty && !reloading && STATE.currentMode==='visual') renderCanvas();
   }
   function done() {
     stop();
@@ -275,6 +377,7 @@ const animationEditor=(()=>{
     document.querySelector('.motion-open button')?.focus({preventScroll:true});
   }
   function reconcile() {
+    stopPreview();
     if (!session) return;
     const entry=currentLayer();
     if (STATE.currentMode!=='visual' || entry?.id!==session.id || layerPage().id!==session.page ||
@@ -356,6 +459,11 @@ const animationEditor=(()=>{
     liveSource.previewMotion(null);
   }
   function receive(edit) {
+    if (edit.kind==='replayEnd' && preview?.token===edit.token) {
+      stopPreview();
+      if (edit.failed) toast('Couldn’t play this animation. Check its keyframes in Code.','info');
+      return;
+    }
     if (!session || STATE.currentMode!=='visual' || session.id!==activeLayer) return;
     if (edit.kind==='done') return done();
     if (edit.kind==='sample' && session.at===edit.at && Number.isFinite(edit.x) && Number.isFinite(edit.y)) {
@@ -645,7 +753,7 @@ const animationEditor=(()=>{
     }
     tick=requestAnimationFrame(step);
   };
-  return {offer,mount,bind,sync,receive,reconcile,stop,range,write,follow,
+  return {offer,mount,bind,sync,receive,reconcile,stop,stopPreview,range,write,follow,
     get active(){return !!session;},
     get source(){return session && {key:'animation:'+session.sheetName,label:session.sheetName,value:session.css};}};
 })();

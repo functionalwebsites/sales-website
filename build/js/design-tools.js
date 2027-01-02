@@ -73,7 +73,7 @@ function filterDesignRows() {
     for (const row of group.querySelectorAll('.preset-row')) {
       row.hidden = !row.firstChild.textContent.toLowerCase().includes(term);
     }
-    group.hidden = !group.querySelector('.preset-row:not([hidden])');
+    group.hidden = !!document.getElementById('element-category').value || !group.querySelector('.preset-row:not([hidden])');
     if (term && !group.hidden) {
       if (!group.open) group.dataset.searchOpened = '';
       group.open = true;

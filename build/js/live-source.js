@@ -45,7 +45,7 @@ const liveSource=(()=>{
     const style=inspector();
     const id=entry?.id;
     const moved=selection!==id;
-    if (moved) styleMode=!!style?.key && !svgDrawing.root(entry);
+    if (moved) styleMode=gridEditor.active || !!style?.key && !svgDrawing.root(entry);
     selection=id;
     const file=propertyPath && siteFiles?.get(propertyPath);
     const page=layerPage();
@@ -149,7 +149,8 @@ const liveSource=(()=>{
     clearMatch();
     const input=event.target;
     if (animationEditor.active) return;
-    const property=input.closest('[data-css-property]')?.dataset.cssProperty;
+    const property=input.closest('[data-css-property]')?.dataset.cssProperty ||
+      input.closest('.css-browser')?.currentProperty;
     if (property && inspector()?.key) showStyle(true);
     else if (input.matches('[data-text-index],[data-attribute]')) showStyle(false);
     // If we switched sources, wait for sync before selecting the value.
@@ -226,12 +227,14 @@ const liveSource=(()=>{
   }
   function rebuild(same) {
     const scroll=props.scrollTop;
+    const browse=same && props.querySelector('.css-browser')?.snapshot();
     const opened=new Set([...props.querySelectorAll('details[open] summary')].map(n=>n.textContent));
     const rule=inspector()?.key;
     const hadRules=props.querySelector('[aria-label="Style source"]')?.options.length>1;
     renderProps();
     if (same) {
       if (hadRules) chooseRule(rule);
+      if (browse) props.querySelector('.css-browser')?.restore(browse);
       for (const summary of props.querySelectorAll('details > summary')) {
         if (opened.has(summary.textContent)) summary.parentElement.open=true;
       }
@@ -267,6 +270,7 @@ const liveSource=(()=>{
     while (decl && decl.name!=='Declaration') decl=decl.parent;
     const key=decl && source.slice(decl.firstChild.from,decl.firstChild.to);
     const prop=key?.startsWith('--') ? key : key?.toLowerCase();
+    if (prop && props.querySelector('.css-browser[open]')?.currentProperty===prop) return clearMatch();
     mark([...props.querySelectorAll('[data-css-property]')].find(row=>row.dataset.cssProperty===prop));
   }
   function cursor(at,changed) {
@@ -353,6 +357,19 @@ const liveSource=(()=>{
     if (enabled && editor && range && !surface.contains(document.activeElement)) selectRange(range.from,range.to);
   }
   return {enable,schedule,restore,rebuild,resume,previewHTML,followFrame,showHTML:()=>showStyle(false),
+    showCSS:()=>showStyle(true),
+    previewStyle(value,entry,style) {
+      if (!enabled) return;
+      if (value==null) return previewHTML(null);
+      if (styleMode) return editor?.preview(value.replace(/\r\n?/g,'\n'));
+      if (!style.key) {
+        const edit=attributeChange(entry.source,entry.node,'style',value);
+        previewHTML(patchSource(entry.source,[edit]),entry);
+      } else {
+        const range=style.range;
+        if (range) previewHTML(patchSource(entry.source,[{...range,value}]),entry);
+      }
+    },
     previewMotion(value){ if (enabled && animationEditor.active) editor?.preview(value?.replace(/\r\n?/g,'\n')); },
     get enabled(){return enabled;},
     focused:()=>enabled && surface.contains(document.activeElement) && editor ?

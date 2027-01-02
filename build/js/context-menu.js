@@ -250,10 +250,10 @@ function treeMenu(target) {
 const inlineParents=new Set(['p','h1','h2','h3','h4','h5','h6','span','strong','em']);
 const elementNames=Object.assign({},...htmlPalette.map(([,names])=>names));
 function insertActions(entry,placement) {
-  const parent=placement==='inside' ? entry : entry?.parent;
+  const parent=placement==='inside' ? entry : siblingAnchor(entry)?.parent;
   const tag=parent?.node.tag;
   const common=['h2','p','button','a','img','section','div'];
-  const tags=['ul','ol'].includes(tag) ? ['li'] : tag==='select' ? ['option'] :
+  const tags=Object.hasOwn(limitedChildren,tag) ? limitedChildren[tag].split(' ') :
     inlineParents.has(tag) ? ['span','strong','em','a','br','img'] :
     tag==='form' ? ['label','input','textarea','button','fieldset'] : common;
   function prepare() {
@@ -266,7 +266,7 @@ function insertActions(entry,placement) {
   }
   const choices=tags.map(tag=>{
     const label=elementNames[tag];
-    return [label,()=>{prepare();insertMarkup(htmlSnippet(tag,label));}];
+    return [label,()=>{prepare();insertPaletteItem(tag,label);}];
   });
   choices.push(null,['Browse all elements',()=>{
     prepare();
@@ -427,7 +427,7 @@ function paletteMenu(button) {
     }]);
   }
   if (key && document.body.classList.contains('developer')) items.push(null,['Edit original',()=>openSectionCode(key)]);
-  if (!key) items.push(null,['Copy HTML',()=>copyBuilderText(htmlSnippet(add.dataset.tag,elementNames[add.dataset.tag]),'HTML')]);
+  if (!key) items.push(null,['Copy HTML',()=>copyBuilderText(paletteMarkup(add.dataset.tag,elementNames[add.dataset.tag]),'HTML')]);
   return [add.textContent,items];
 }
 
@@ -441,7 +441,7 @@ function workspaceContext(event) {
   if (!inTree && !target.closest('button,summary,[role=treeitem]') &&
       selection && !selection.isCollapsed && selection.containsNode(target,true)) return;
   const layer=target.closest('[data-layer][role=treeitem]');
-  const palette=target.closest('#element-list button,.preset-row button');
+  const palette=target.closest('#element-list button[data-tag],.preset-row button');
   let actions;
   if (inTree) actions=treeMenu(target);
   else if (layer) {

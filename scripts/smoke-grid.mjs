@@ -1,0 +1,168 @@
+// Disposable local projects. Repeat with WEBKIT=1 to test a second engine.
+import assert from 'node:assert/strict';
+import {codeInput} from './section-editor-test.mjs';
+const {chromium,webkit}=await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const browser=process.env.WEBKIT ? await webkit.launch() : await chromium.launch({channel:process.env.BROWSER_CHANNEL || 'chrome'});
+const errors=[];
+async function start(fw=false,phone=false) {
+  const p=await browser.newPage({viewport:phone ? {width:320,height:620} : {width:1440,height:880},
+    hasTouch:phone,isMobile:phone,reducedMotion:'reduce'});
+  p.on('pageerror',e=>{errors.push(e.message);console.error(e.stack);});
+  p.setDefaultTimeout(5000);
+  await p.goto('http://127.0.0.1:8873/build/');
+  await p.getByRole('button',{name:'Create New Website'}).click();
+  if (fw) {
+    await p.getByText('FW starter',{exact:true}).click();
+    await p.getByText('Start from scratch',{exact:true}).click();
+  } else await p.click('#setup-create-button');
+  if (phone) await p.click('[data-mob=add]');
+  await p.click('#element-list [data-tag=grid]');
+  const frame=p.frameLocator(fw?'#canvas-iframe':'#source-visual iframe');
+  const grip=axis=>frame.getByRole('separator',{name:'Resize '+axis+' 1 and 2'});
+  const cols=grip('columns'),rows=grip('rows');
+  await cols.waitFor();
+  const props=p.locator('#props-panel');
+  const field=name=>props.getByLabel(name,{exact:true});
+  const action=name=>props.getByRole('button',{name,exact:true}).click();
+  const code=codeInput(p,p.locator('#live-editor .cm-content'));
+  const source=()=>p.evaluate(()=>layerPage().codeHTML);
+  const html=()=>p.evaluate(()=>publicSiteFiles(_projectData).get('index.html').content);
+  async function drag(handle,x,y) {
+    const box=await handle.boundingBox();
+    const left=box.x+box.width/2,top=box.y+box.height/2;
+    await p.mouse.move(left,top);
+    await p.mouse.down();
+    await p.mouse.move(left+x,top+y,{steps:5});
+  }
+  return {p,frame,field,action,code,source,html,drag,cols,rows};
+}
+try {
+  const {p,frame,field,action,code,source,html,drag,cols,rows}=await start();
+  await action('Watch CSS');
+  assert.match(await code.inputValue(),/display: grid/);
+  const original=await source();
+  assert.match(original,/\n    <div>Grid item 1<\/div>/);
+  await drag(cols,70,0);
+  await p.waitForFunction(()=>/1\.\d+fr/.test(document.querySelector('#live-editor').textContent));
+  const tracks=await field('Columns').inputValue();
+  assert.ok((await code.inputValue()).includes(tracks));
+  assert.equal(await source(),original);
+  await p.mouse.up();
+  await p.waitForFunction(value=>layerPage().codeHTML.includes(value),tracks);
+  const changed=await source();
+  await p.click('#btn-undo');
+  assert.equal(await source(),original);
+  await p.click('#btn-redo');
+  assert.equal(await source(),changed);
+  await rows.waitFor();
+  await drag(rows,0,20);
+  await p.waitForFunction(()=>document.querySelector('#live-editor').textContent.includes('100px 60px'));
+  await p.keyboard.press('Escape');
+  await p.mouse.up();
+  await p.waitForFunction(()=>document.querySelector('#live-editor').textContent.includes('80px 80px'));
+  assert.equal(await source(),changed);
+  await rows.press('Shift+ArrowDown');
+  await p.waitForFunction(()=>layerPage().codeHTML.includes('90px 70px'));
+  assert.equal(await field('Rows').inputValue(),'90px 70px');
+  await p.keyboard.down('Shift');
+  await drag(rows,0,-13);
+  await p.mouse.up();
+  await p.keyboard.up('Shift');
+  await p.waitForFunction(()=>layerPage().codeHTML.includes('80px 80px'));
+  console.log('PASS live drag, single undo, redo, cancel, keyboard resize and snap');
+  await field('Columns').fill('1fr 2fr');
+  await field('Gap').fill('12px');
+  await action('Add column');
+  assert.equal(await field('Columns').inputValue(),'1fr 2fr 1fr');
+  await action('Remove last column');
+  await action('Add row');
+  assert.equal(await field('Rows').inputValue(),'80px 80px 80px');
+  await action('Remove last row');
+  assert.match(await code.inputValue(),/1fr 2fr; grid-template-rows: 80px 80px; gap: 12px/);
+  const item=frame.getByText('Grid item 1',{exact:true});
+  const first=await item.boundingBox();
+  await code.fill('display: grid; grid-template-columns: 2fr 1fr; gap: 12px;');
+  assert.equal(await field('Columns').inputValue(),'2fr 1fr');
+  await rows.waitFor({state:'detached'});
+  assert.ok((await item.boundingBox()).width>first.width*1.9);
+  await item.click();
+  await field('Column').fill('1 / -1');
+  await field('Row').fill('span 2');
+  assert.match(await source(),/grid-column: 1 \/ -1;\s+grid-row: span 2;/);
+  await action('Parent grid');
+  await cols.waitFor();
+  assert.doesNotMatch(await html(),/data-editor-layer|Resize columns|grid-panel|data-layer-active/);
+  console.log('PASS property and code round trip, gap, placement and exported HTML');
+  await p.click('#live-html');
+  await code.fill('<style>section { display:grid; /* room */ grid-template-columns:repeat(2, 1fr) !important; height:160px; }</style><section><div>left</div><div>right</div></section>');
+  await frame.getByText('left').click();
+  await action('Parent grid');
+  await cols.waitFor();
+  await drag(cols,55,0);
+  await p.mouse.up();
+  await p.waitForFunction(()=>layerPage().codeHTML.includes('0.'));
+  assert.match(await source(),/\/\* room \*\/ grid-template-columns:1\.\d+fr 0\.\d+fr !important; height:160px;/);
+  assert.doesNotMatch(await source(),/style=/);
+  const beforeNudge=await source();
+  await cols.press('ArrowLeft');
+  await p.waitForFunction(previous=>layerPage().codeHTML!==previous,beforeNudge);
+  await cols.evaluate(el=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  assert.ok(await cols.evaluate(el=>el.matches(':focus')));
+  await field('Columns').fill('repeat(auto-fit, minmax(8rem, 1fr))');
+  await cols.waitFor({state:'detached'});
+  assert.ok(await field('Add column').isDisabled());
+  assert.match(await source(),/repeat\(auto-fit, minmax\(8rem, 1fr\)\) !important/);
+  await p.click('#live-html');
+  await p.evaluate(()=>{
+    sourceState().added['grid.css']='main {display:grid; grid-template-columns: 120px 1fr; height: 160px;}';
+  });
+  await code.fill('<link rel="stylesheet" href="grid.css"><main style="padding: 4px"><p>Shared</p><p>Two</p></main>');
+  await frame.getByText('Shared').click();
+  await action('Parent grid');
+  await action('Edit grid rule');
+  await cols.waitFor();
+  await drag(cols,35,0);
+  await p.mouse.up();
+  await p.waitForFunction(()=>sourceState().added['grid.css'].includes('155px'));
+  assert.doesNotMatch(await source(),/grid-template/);
+  await p.click('#live-html');
+  await code.fill('<section id="list"><p>A</p><p>B</p></section>');
+  await frame.getByText('A',{exact:true}).click();
+  await action('<section>');
+  await action('Make grid');
+  await cols.waitFor();
+  assert.match(await source(),/id="list" style="display: grid;\s+grid-template-columns: 1fr 1fr;"/);
+  console.log('PASS authored CSS, simple repeats, importance, responsive tracks and converting existing containers');
+  await p.close();
+
+  const fw=await start(true);
+  await fw.action('Watch CSS');
+  await fw.drag(fw.rows,0,25);
+  await fw.p.mouse.up();
+  assert.match(await fw.html(),/105px 55px/);
+  await fw.field('Columns').fill('140px 1fr');
+  await fw.cols.press('ArrowRight');
+  assert.match(await fw.html(),/141px 1fr/);
+  await fw.p.close();
+  console.log('PASS FW element grid, mixed track units and export');
+
+  const mobile=await start(false,true);
+  const q=mobile.p;
+  if (!process.env.WEBKIT) {
+    const box=await mobile.cols.boundingBox();
+    const session=await q.context().newCDPSession(q);
+    const touch=(type,d)=>session.send('Input.dispatchTouchEvent',{type,
+      touchPoints:d==null ? [] : [{x:box.x+18+d,y:box.y+18}]});
+    await touch('touchStart',0);
+    await touch('touchMove',16);
+    await touch('touchMove',30);
+    await touch('touchEnd');
+    await q.waitForFunction(()=>layerPage().codeHTML.includes('0.'));
+  }
+  await q.tap('[data-mob=props]');
+  await mobile.field('Columns').fill('1fr 2fr');
+  assert.match(await mobile.source(),/1fr 2fr/);
+  assert.ok(await q.evaluate(()=>[...document.querySelectorAll('#props-panel,.grid-panel,body')].every(el=>el.scrollWidth<=el.clientWidth+1)));
+  assert.deepEqual(errors,[]);
+  console.log('PASS narrow viewport and mobile controls');
+} finally { await browser.close(); }

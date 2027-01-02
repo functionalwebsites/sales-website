@@ -30,6 +30,7 @@ const learning = (() => {
     code:'Mark a piece of computer code. Pair it with <pre> to keep indentation.',
     br:'Start a new line in a poem or address. Use paragraphs for separate ideas.',
     hr:'Mark a change of topic. Browsers usually draw a horizontal line.',
+    grid:'A grid is a regular div with display: grid. Drag the lines in Preview to change the CSS.',
     div:'Group elements so you can style or arrange them together. Try Display → flex.',
     section:'Group related content under a heading. Put a heading and a paragraph inside.',
     article:'A story, review or post that makes sense on its own, even outside this page.',
@@ -70,10 +71,12 @@ const learning = (() => {
     fieldset:'Keep related form fields together. A <legend> names the group.'
   };
   for (let i=3;i<=6;i++) elements['h'+i]='A subheading inside an h'+(i-1)+' topic. Choose the level for the outline, then style it with CSS.';
+  for (const [key,[,,lesson]] of Object.entries(elementExamples)) elements[key]=lesson;
   const aliases={
+    dialog:'popup window modal',popover:'popup hint tooltip',math:'equation mathml',kbd:'key keystroke shortcut',datalist:'autocomplete suggestions',flex:'responsive layout flexbox',columns:'layout newspaper magazine',ruby:'language pronunciation',
     h1:'title main headline big text',h2:'subtitle subheading',p:'body copy writing',a:'url hyperlink visit',
     img:'photo picture logo',svg:'draw drawing vector pen pencil path circle ellipse rectangle line shape icon logo',
-    progress:'loading completion bar',meter:'gauge level battery',nav:'menu links',div:'box wrapper group layout',button:'click action',
+    grid:'columns rows tracks layout container',progress:'loading completion bar',meter:'gauge level battery',nav:'menu links',div:'box wrapper group layout',button:'click action',
     details:'accordion faq show hide',input:'field checkbox radio',textarea:'message long answer',
     select:'dropdown drop down choices',ul:'bullets',ol:'steps',hr:'line separator',pre:'ascii art',
     form:'contact signup',header:'top banner',footer:'bottom credits',strong:'bold',em:'italic'
@@ -113,6 +116,9 @@ const learning = (() => {
     'flex-direction':'Choose row for side by side or column for a vertical stack.',
     'justify-content':'In flex layouts this distributes extra space along the main axis.',
     'align-items':'In flex layouts this aligns the children across the main axis.',
+    'grid-template-rows':'Each value sizes one row. Try 80px 120px or let auto fit the contents.',
+    'grid-column':'Try 1 / -1 to stretch from the first column line to the last.',
+    'grid-row':'Try span 2 to take up two rows.',
     'grid-template-columns':'Try 1fr 2fr. The second column gets twice the share of free space.',
     'border-radius':'Round the corners. Try 50% on a square to make a circle.',
     translate:'First comes the horizontal distance, then the vertical. Positive numbers move right and down.',
@@ -136,7 +142,8 @@ const learning = (() => {
   };
   function matches(button,term) {
     const tag=button.dataset.tag;
-    return (button.textContent+' '+(aliases[tag] || '')).toLowerCase().includes(term);
+    const words=[button.textContent,button.parentElement.dataset.category,tag,aliases[tag],elements[tag]].join(' ').toLowerCase();
+    return term.split(/\s+/).every(word=>words.includes(word));
   }
   function show(subject,label,description,link,go) {
     term.dataset.subject=subject;
@@ -171,6 +178,14 @@ const learning = (() => {
     focusLayer(target.id);
   }
   function explainTag(tag,selected=false) {
+    if (tag==='grid' || tag==='flex') return show('css','display: '+tag,elements[tag]);
+    if (tag==='variables') return explainCSS('--accent');
+    if (tag==='columns') return show('css','columns',elements.columns);
+    if (tag==='popover') return show('html','popover',elements.popover);
+    if (tag.includes('-') && !Object.hasOwn(elementExamples,tag)) {
+      return show('html','<'+tag+'>','A custom tag can hold HTML and take styles. JavaScript registers its behavior with customElements.define().','Try a counter',()=>document.getElementById('learn-lab').openLesson('custom'));
+    }
+    if (tag.startsWith('input-') && Object.hasOwn(elementExamples,tag)) return show('html','<input type="'+tag.slice(6)+'">',elements[tag]);
     const tip=Object.hasOwn(elements,tag) ? elements[tag] : 'An HTML element. Its opening tag can hold attributes that describe it.';
     const label='<'+tag+'>';
     if (!selected) return show('html',label,tip);
@@ -189,9 +204,11 @@ const learning = (() => {
   }
   function explainCSS(key,value) {
     const label=value && value.length<=16 ? key+': '+value : key;
-    show('css',label || 'CSS',Object.hasOwn(css,key) ? css[key] : (key?.startsWith('--')
-      ? 'A custom property. Reuse its value with var('+key+') wherever it’s in scope.'
-      : 'A selector picks what to style. Inside the braces, each declaration pairs a property with a value.'));
+    if (key?.startsWith('--') || value?.includes('var(')) {
+      return show('css',label,'Define a value with --accent. Read it with var(--accent, navy). Navy is the fallback if the variable is missing.','Try variables',()=>document.getElementById('learn-lab').openLesson('variables'));
+    }
+    show('css',label || 'CSS',Object.hasOwn(css,key) ? css[key] : cssExamples.get(key)?.tip ||
+      'A selector picks what to style. Inside the braces, each declaration pairs a property with a value.');
   }
   // Parse only when the source changes. Use offsets, including embedded CSS
   // and JavaScript, so a word in a comment is never mistaken for a tag.
@@ -200,7 +217,7 @@ const learning = (() => {
   function codeTip(live) {
     const file=currentFile;
     if (!file && !live) return;
-    const ext=live?.language || file.path.split('.').pop().toLowerCase();
+    const ext=live?.language || codeSlice?.language || file.path.split('.').pop().toLowerCase();
     const state=live?.state || sourceEditor.state;
     if (!Object.hasOwn(languages,ext) || !state) return show('',file.path,'This file travels with your website. Its path is how your pages find it.');
     const {doc,selection}=state;
@@ -246,13 +263,23 @@ const learning = (() => {
     if (builderSelection.fileGroup) return show('','Files','Deleting a file can break links to it. Check your links in Preview after making a change.');
     const focused=document.activeElement;
     if (props.contains(focused)) {
+      const browsing=focused.dataset.property || focused.closest('.css-browser')?.currentProperty;
+      if (browsing) return explainCSS(browsing);
       const row=focused.closest('[data-css-property]');
       if (row) return explainCSS(row.dataset.cssProperty,row.dataset.cssProperty==='translate' ? '' : row.querySelector('.input')?.value);
       const attr=focused.closest('label')?.firstChild?.textContent.trim();
       if (attr && Object.hasOwn(attributes,attr)) return show('html',attr,attributes[attr]);
     }
     if (animationEditor.active) return explainFrames();
+    if (gridEditor.active) return show('css','display: grid','Each child gets a cell. One fr is one share of the free space. Try 1fr 2fr in Columns.','Find in Layers',layers);
+    if (props.querySelector('.grid-item')) return show('css','Grid item','Use Column and Row to place this item. Try span 2 to take up two columns.');
     const entry=currentLayer();
+    if (entry?.node.attrs.style?.includes('--')) {
+      for (const [key,decl] of authoredDeclarations(entry.node.attrs.style)) {
+        if (key.startsWith('--') || decl.value.includes('var(')) return explainCSS(key,decl.value);
+      }
+    }
+    if (entry?.node.tag==='input' && elements['input-'+entry.node.attrs.type]) return explainTag('input-'+entry.node.attrs.type);
     if (entry?.node.tag==='input' && entry.node.attrs.type==='range') return show('html','<input type="range">',elements.range);
     if (entry) return explainTag(entry.node.tag,true);
     const file=siteFiles?.get(propertyPath);
@@ -381,7 +408,93 @@ button.addEventListener("click", () => {
     css:'Change blue to purple, then choose Run.',
     js:'Edit the answer. Choose Run, then Show Answer.'
   };
-  const drafts={...example};
+  const lessons={
+    dom:{example,instructions,first:'html',title:frame.title},
+    variables:{
+      title:'One variable, two styles',first:'css',
+      intro:'Change one color. Watch the heading and highlight change together.',
+      instructions:{
+        html:'Two elements share a value in CSS. They can still use it in different ways.',
+        css:'Children inherit --accent. Remove it to see the fallback.',
+        js:'CSS handles this by itself. Try changing the fallback color in CSS.'
+      },
+      example:{
+        html:'<h2>One color, two jobs.</h2>\n<mark>Same color.</mark>',
+        css:`:root {
+  --accent: #184bc4;
+}
+
+h2 {
+  color: var(--accent, purple);
+  margin: 0 0 0.5rem;
+}
+
+mark {
+  background: var(--accent, purple);
+  color: white;
+  padding: 0.25rem;
+}`,
+        js:''
+      }
+    },
+    custom:{
+      title:'Independent tap counters',first:'html',
+      intro:'Try both counters. Each copy of <tap-count> keeps its own score.',
+      instructions:{
+        html:'A custom tag needs a hyphen. Compare Skip JavaScript with Run.',
+        css:'Style the buttons inside each <tap-count>. Change --ink, then Run.',
+        js:'define() connects the tag to a class. Try count += 5 and Run. Copy JS for a linked script file.'
+      },
+      example:{
+        html:'<tap-count>Home</tap-count>\n<tap-count>Away</tap-count>',
+        css:`tap-count {
+  --ink: navy;
+}
+
+tap-count button {
+  color: var(--ink);
+  font: bold 1rem monospace;
+  padding: 0.6rem;
+}`,
+        js:`class TapCount extends HTMLElement {
+  connectedCallback() {
+    if (this.querySelector("button")) return;
+
+    const label = this.textContent;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute("aria-live", "polite");
+    let count = 0;
+
+    function render() {
+      button.textContent = label + " " + count;
+    }
+
+    button.addEventListener("click", () => {
+      count += 1;
+      render();
+    });
+
+    render();
+    this.replaceChildren(button);
+  }
+}
+
+customElements.define("tap-count", TapCount);`
+      }
+    }
+  };
+  const picker=document.getElementById('lab-lesson');
+  const intro=document.getElementById('lab-intro');
+  const originalIntro=[...intro.childNodes];
+  const plain=document.getElementById('lab-plain');
+  const copy=document.getElementById('lab-copy');
+  copy.onclick=()=>copyBuilderText(drafts.js,'JavaScript');
+  const accent=document.getElementById('lab-accent');
+  const color=accent.querySelector('input');
+  const fallback=accent.querySelector('button');
+  let lesson=lessons.dom;
+  let drafts=lesson.drafts={...example};
   const editors=new Map();
   let active='html', run=0;
   const controls=document.getElementById('lab-interaction');
@@ -396,7 +509,29 @@ button.addEventListener("click", () => {
   };
   function interaction() {
     controls.hidden=true;
-    if (active!=='js') return;
+    accent.hidden=true;
+    if (active==='css' && lesson===lessons.variables) {
+      const rule=styleRuleRanges(drafts.css).find(r=>r.selector===':root');
+      if (!rule) return;
+      const body=drafts.css.slice(rule.from,rule.to);
+      const decl=authoredDeclarations(body).get('--accent');
+      const hex=swatchValue(decl?.value);
+      accent.hidden=false;
+      if (hex) color.value=hex;
+      color.disabled=!!decl && !hex;
+      fallback.textContent=decl?'Try the fallback':'Restore --accent';
+      const change=value=>{
+        drafts.css=patchSource(drafts.css,[{...rule,value:rewriteDeclaration(body,'--accent',value)}]);
+        editors.get('css').editor.reflect(drafts.css);
+        interaction();
+        preview(false);
+        if (drafts.js.trim()) status.textContent='CSS preview. Choose Run to include JavaScript.';
+      };
+      color.oninput=()=>change(color.value);
+      fallback.onclick=()=>change(decl?'':color.value);
+      return;
+    }
+    if (active!=='js' || lesson!==lessons.dom) return;
     const values=scriptValues(drafts.js);
     const events=values.filter(setting=>setting.event);
     const answers=values.filter(setting=>setting.label==='answer' && typeof setting.value==='string');
@@ -430,17 +565,17 @@ button.addEventListener("click", () => {
           'aria-label':'Practice '+tab.textContent,'aria-describedby':'lab-tip','data-view-only':''
         },value=>{
           drafts[name]=value;
-          if (name==='js') interaction();
+          if (name===active) interaction();
           status.textContent='Choose Run to preview your changes.';
         });
         editors.set(name,{pane,editor});
       }
       editors.get(name).pane.hidden=name!==key;
     }
-    document.getElementById('lab-tip').textContent=instructions[key];
+    document.getElementById('lab-tip').textContent=lesson.instructions[key];
     interaction();
   }
-  const edited=()=>tabs.some(tab=>drafts[tab.dataset.lang]!==example[tab.dataset.lang]);
+  const edited=()=>tabs.some(tab=>drafts[tab.dataset.lang]!==lesson.example[tab.dataset.lang]);
   let previous;
   function showDOM(html) {
     if (previous===html) return;
@@ -467,13 +602,13 @@ button.addEventListener("click", () => {
     }
     previous=html;
   }
-  function preview() {
+  function preview(withScript=true) {
     previous=undefined;
     trace.textContent='';
     status.textContent='';
     const nonce=crypto.getRandomValues(new Uint32Array(4)).join('');
     const policy="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'nonce-"+nonce+"'";
-    const data=JSON.stringify(drafts).replaceAll('<','\\u003c');
+    const data=JSON.stringify(withScript ? drafts : {...drafts,js:''}).replaceAll('<','\\u003c');
     frame.srcdoc='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="'+policy+'"></head>'+
       '<body><script nonce="'+nonce+'">('+runLearningExample.toString()+')('+data+','+(++run)+',"'+nonce+'")<\/script></body></html>';
     output.textContent='';
@@ -494,16 +629,42 @@ button.addEventListener("click", () => {
     }
     if (typeof event.data.error==='string') status.textContent='Check your JavaScript. '+event.data.error.slice(0,300);
   });
-  document.getElementById('learn-play').onclick=()=>{
-    document.querySelectorAll('#toasts .success').forEach(toast=>toast.remove());
-    openModal(lab.id);
-    choose(active);
+  function clearEditors() {
+    for (const {pane,editor} of editors.values()) { editor.destroy(); pane.remove(); }
+    editors.clear();
+  }
+  function switchLesson() {
+    lesson.active=active;
+    lab.dataset.lesson=picker.value;
+    lesson=lessons[picker.value];
+    drafts=lesson.drafts ??= {...lesson.example};
+    clearEditors();
+    frame.title=lesson.title;
+    copy.hidden=plain.hidden=lesson!==lessons.custom;
+    intro.replaceChildren(...(lesson===lessons.dom ? originalIntro : [lesson.intro]));
+    choose(lesson.active || lesson.first);
     if (edited()) {
-      output.textContent='';
+      // Switching lessons must never run a saved user script.
+      run++;
+      frame.removeAttribute('srcdoc');
+      output.textContent=trace.textContent='';
       status.textContent='Choose Run to preview your changes.';
     } else preview();
-    document.getElementById('lab-title').focus();
+  }
+  picker.onchange=switchLesson;
+  plain.onclick=()=>{
+    preview(false);
+    status.textContent='Original tags. Choose Run to register the element.';
   };
+  function openPlayground(name) {
+    document.querySelectorAll('#toasts .success').forEach(toast=>toast.remove());
+    if (name) picker.value=name;
+    openModal(lab.id);
+    switchLesson();
+    picker.focus();
+  }
+  document.getElementById('learn-play').onclick=()=>openPlayground();
+  lab.openLesson=openPlayground;
   for (const tab of tabs) tab.onclick=()=>choose(tab.dataset.lang);
   document.getElementById('lab-run').onclick=()=>{
     preview();
@@ -513,7 +674,7 @@ button.addEventListener("click", () => {
   document.getElementById('lab-reset').onclick=()=>{
     if (edited() &&
         !confirm('Reset HTML, CSS and JavaScript in the playground? Your website will stay as it is.')) return;
-    Object.assign(drafts,example);
+    Object.assign(drafts,lesson.example);
     interaction();
     for (const [name,{editor}] of editors) editor.value=drafts[name];
     preview();
@@ -522,7 +683,6 @@ button.addEventListener("click", () => {
     run++;
     trace.textContent='';
     frame.removeAttribute('srcdoc');
-    for (const {pane,editor} of editors.values()) { editor.destroy(); pane.remove(); }
-    editors.clear();
+    clearEditors();
   });
 })();

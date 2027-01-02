@@ -91,12 +91,12 @@ const sourceEditor = (() => {
   let view;
   let silent = false;
   const wrapping = () => wrapButton.getAttribute('aria-pressed') === 'true' ? kit.EditorView.lineWrapping : [];
-  function create(file, pos) {
+  function create(file, pos, language) {
     view?.destroy();
     view = null;
     wrapButton.hidden = document.getElementById('code-find').hidden = !!file.binary;
     if (file.binary) return;
-    const extension = file.path.split('.').pop().toLowerCase();
+    const extension = language || file.path.split('.').pop().toLowerCase();
     const doc = file.content.replace(/\r\n?/g,'\n');
     // Retain per-file undo and folds. Drop stale state after changes made by
     // project undo, file operations, or other editors.

@@ -1,7 +1,7 @@
 // Only bind a single literal text run. Replacing the textContent of a mixed
 // paragraph would remove links, comments and inline formatting.
 function canvasTextNode(node) {
-  return !!node?.loc.endTag && /^(h[1-6]|p|span|a|button|label|li|strong|em|small|blockquote|code|pre|figcaption|summary|td|th|div)$/.test(node.tag)
+  return !!node?.loc.endTag && (node.tag.includes('-') || /^(h[1-6]|p|span|a|button|label|li|strong|em|small|blockquote|code|pre|figcaption|summary|td|th|div|address|caption|legend|dt|dd|mark|time|abbr|data|q|cite|dfn|sub|sup|kbd|samp|var|ins|del|s|b|i|u|bdi|bdo|rt|rp|output)$/.test(node.tag))
     && (node.raw.childNodes.length===0 || (node.raw.childNodes.length===1 && node.texts.length===1));
 }
 function editableLayer(entry) {
@@ -354,12 +354,12 @@ function renderStyleInspector(form,entry) {
   form.append(group);
   const source=inspectorControl(group,'select');
   source.setAttribute('aria-label','Style source');
-  let rules;
+  let rules,sheets;
   function refreshSources(event) {
     const previous=source.value;
     const firstLoad=!source.options.length;
     const selected=currentLayer() || entry;
-    const sheets=[];
+    sheets=[];
     rules=ruleSources(selected,sheet=>sheets.push(sheet));
     const motion=form.querySelector('.motion-open');
     if (motion) animationEditor.offer(motion,selected,sheets);
@@ -382,27 +382,26 @@ function renderStyleInspector(form,entry) {
   reveal.onclick=()=>active?.reveal();
   const codeLabel=inspectorControl(group,'div','', 'css-label');
   const title=inspectorControl(codeLabel,'strong');
+  const move=inspectorControl(group,'button','Move CSS','move-element-css');
+  move.type='button';
+  move.setAttribute('aria-controls','css-move');
+  move.title='Move this element’s inline styles to a stylesheet';
+  move.onclick=()=>moveCSS.open(currentLayer().node);
+  function updateMove() {
+    move.hidden=!!active || !!entry.block || isComponentEditor() || !css.value.trim();
+  }
   title.id='css-label-'+uid();
   const field=inspectorControl(codeLabel,'div',null,'code-surface css-declarations');
   const css=compactCodeEditor(field,'css','',{
     'aria-labelledby':title.id,'aria-placeholder':'Add CSS declarations'
   },apply);
-  // Include extra declarations from matching selectors on first inspection.
-  // Keep shared edits in their own rule and recalculate shifted ranges.
-  const syncFields=styleControls(group,entry.node.tag,()=>css.value,value=>{ css.value=value; apply(); },
-    ()=>active ? [] : rules.filter(rule=>rule.selector!=='*').map(rule=>({
-      ...rule,write(value) {
-        rule.write(value);
-        rules=ruleSources(currentLayer() || entry);
-        syncFields();
-      }
-    })));
   let active;
   function selectSource() {
     active=rules.find(rule=>rule.key===source.value);
     title.textContent=active?'Rule CSS':'Inline CSS';
     shared.hidden=reveal.hidden=!active;
     css.value=active ? active.read() : currentLayer()?.node.attrs.style || '';
+    updateMove();
     syncFields();
   }
   function apply() {
@@ -419,6 +418,7 @@ function renderStyleInspector(form,entry) {
       const row=form.querySelector('.motion-open');
       if (row) animationEditor.offer(row,currentLayer());
     }
+    updateMove();
     syncFields();
   }
   // Editing a rule can move all subsequent ranges in the same stylesheet.
@@ -427,8 +427,10 @@ function renderStyleInspector(form,entry) {
   group.addEventListener('refresh-sources',refreshSources);
   group.liveStyle={
     get key(){ return source.value; },
+    get sheets(){ return sheets; },
     get label(){ return active?.label || 'Inline CSS'; },
     get value(){ return css.value; },
+    get range(){ return active?.embeddedRange?.(); },
     write(value){ css.value=value; apply(); },
     // Match an embedded declaration by source position, even when several
     // identical selectors apply to this element at different breakpoints.
@@ -439,6 +441,19 @@ function renderStyleInspector(form,entry) {
       }
     }
   };
+  group.explore=mountCSSBrowser(form,entry,group.liveStyle);
+  group.grid=gridEditor.mount(group,entry,css,()=>rules);
+  group.append(codeLabel);
+  // Include extra declarations from matching selectors on first inspection.
+  // Keep shared edits in their own rule and recalculate shifted ranges.
+  const syncFields=styleControls(group,entry.node.tag,()=>css.value,value=>{ css.value=value; apply(); },
+    ()=>active ? [] : rules.filter(rule=>rule.selector!=='*').map(rule=>({
+      ...rule,write(value) {
+        rule.write(value);
+        rules=ruleSources(currentLayer() || entry);
+        syncFields();
+      }
+    })));
   refreshSources();
 }
 
@@ -471,6 +486,8 @@ function styleControls(group,tag,read,write,related=()=>[],keyframe=false) {
       }
     }
     for (const [key,{value,rule}] of entries) {
+      if (group.grid && !rule && ((!group.grid.panel.hidden && key==='grid-template-rows') ||
+          (group.grid.gridItem && ['grid-column','grid-row'].includes(key)))) continue;
       if (standard.has(key) || (!tag && key.startsWith('--'))) continue;
       let field=fields.get(key);
       if (!field) {
@@ -511,6 +528,8 @@ function styleControls(group,tag,read,write,related=()=>[],keyframe=false) {
     const value=read();
     style.cssText=value;
     notice.textContent=value.trim() && !style.length ? 'Enter CSS declarations such as height: 160px.' : '';
+    group.grid?.sync(style);
+    group.explore?.sync(style);
     syncExtras(value);
     for (const control of controls) control(style);
   }
@@ -665,6 +684,13 @@ function styleControls(group,tag,read,write,related=()=>[],keyframe=false) {
   const layout=details('Layout');
   choice(layout,'Display','display',['block','inline','inline-block','flex','inline-flex','grid','inline-grid','none']);
   choice(layout,'Overflow','overflow',['visible','hidden','clip','scroll','auto']);
+  // Keep the same field mounted when switching display while Gap has focus.
+  if (group.grid) {
+    const spacing=inspectorControl(group,'div',null,'grid-spacing');
+    group.grid.panel.after(spacing);
+    control(spacing,'Gap','gap',160);
+    controls.push(style=>spacing.hidden=group.grid.panel.hidden && !style.display.includes('flex'));
+  }
   if (!media && !inline && !box) {
     const flex=inspectorControl(layout,'div');
     choice(flex,'Flex direction','flex-direction',['row','column','row-reverse','column-reverse']);
@@ -674,7 +700,7 @@ function styleControls(group,tag,read,write,related=()=>[],keyframe=false) {
     const flow=inspectorControl(layout,'div');
     choice(flow,'Justify content','justify-content',['start','center','end','space-between','space-around','space-evenly','stretch']);
     choice(flow,'Align items','align-items',['start','center','end','stretch','baseline']);
-    control(flow,'Gap','gap',160);
+    if (!group.grid) control(flow,'Gap','gap',160);
     controls.push(style=>{
       flex.hidden=!style.display.includes('flex');
       grid.hidden=!style.display.includes('grid');

@@ -11,7 +11,7 @@ function openEditor(id, options = {}) {
   document.body.classList.toggle('plain-html',plain);
   document.getElementById('source-empty').textContent = plain ? '+ add your first element' : '+ add your first section';
   const search = document.getElementById('element-search');
-  if (search.value) {
+  if (search.value || document.getElementById('element-category').value) {
     search.value='';
     search.dispatchEvent(new Event('input'));
   }
@@ -976,6 +976,7 @@ function addCanvasSectionControls(doc) {
 }
 
 function renderCanvas(restoreScroll) {
+  animationEditor.stopPreview();
   svgDrawing.clearPreview();
   if (STATE.currentMode === 'code') {
     // Page, Add and Layers commands can change the model beside an open file.

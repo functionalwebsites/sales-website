@@ -146,14 +146,26 @@ function mergeSectionEdits(block,html,project = _projectData) {
 
 const htmlPalette = [
   ['Text', {h1:'Heading 1',h2:'Heading 2',h3:'Heading 3',h4:'Heading 4',h5:'Heading 5',h6:'Heading 6',p:'Paragraph',a:'Link',button:'Button',span:'Span',strong:'Strong',em:'Emphasis',blockquote:'Quote',pre:'Preformatted',code:'Code',br:'Line break',hr:'Divider'}],
-  ['Structure', {div:'Container',section:'Section',article:'Article',header:'Header',nav:'Navigation',aside:'Aside',footer:'Footer',details:'Disclosure'}],
+  ['Structure', {div:'Container',section:'Section',article:'Article',header:'Header',nav:'Navigation',aside:'Aside',footer:'Footer'}],
+  ['Interactive',{details:'Disclosure'}],
+  ['HTML + CSS',{grid:'CSS Grid'}],
   ['Lists and tables', {ul:'Bulleted list',ol:'Numbered list',li:'List item',table:'Table'}],
   ['Media', {img:'Image',svg:'SVG',figure:'Figure',video:'Video',audio:'Audio'}],
   ['Forms', {form:'Form',label:'Label',input:'Input',range:'Range slider',textarea:'Text area',select:'Select',option:'Option',fieldset:'Fieldset',progress:'Progress bar',meter:'Meter'}]
 ];
+for (const [title,items] of Object.entries(elementLibrary)) {
+  let group=htmlPalette.find(([name])=>name===title);
+  if (!group) htmlPalette.push(group=[title,{}]);
+  for (const [key,[name]] of Object.entries(items)) group[1][key]=name;
+}
 function htmlSnippet(tag,label) {
+  if (Object.hasOwn(elementExamples,tag)) {
+    const template=elementExamples[tag][1];
+    return template.includes('@id') ? template.replaceAll('@id',exampleId(tag)) : template;
+  }
   if (['div','section','article','header','aside','footer'].includes(tag)) return '<'+tag+'></'+tag+'>';
   return ({
+    grid:'<div style="display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 80px 80px; gap: 16px;">\n  <div>Grid item 1</div>\n  <div>Grid item 2</div>\n  <div>Grid item 3</div>\n  <div>Grid item 4</div>\n</div>',
     a:'<a href="#">Link</a>',button:'<button type="button">Button</button>',
     ul:'<ul><li>List item</li></ul>',ol:'<ol><li>List item</li></ol>',
     table:'<table><thead><tr><th scope="col">Heading</th></tr></thead><tbody><tr><td>Cell</td></tr></tbody></table>',
@@ -177,6 +189,8 @@ function mountPalette() {
   for (const [label,items] of htmlPalette) {
     const group = document.createElement('details');
     group.open = true;
+    group.dataset.category=label;
+    document.getElementById('element-category').append(new Option(label,label));
     const summary = document.createElement('summary');
     summary.textContent = label;
     group.append(summary);
@@ -184,21 +198,81 @@ function mountPalette() {
       const button = document.createElement('button');
       button.type = 'button';
       button.dataset.tag = tag;
-      button.innerHTML = '<code>&lt;'+(tag==='range'?'input':tag)+'&gt;</code> '+name;
-      button.onclick = () => insertMarkup(htmlSnippet(tag,name));
+      button.innerHTML = '<code>&lt;'+paletteTag(tag)+'&gt;</code> '+name;
+      button.onclick = () => insertPaletteItem(tag,name);
       group.append(button);
     }
     holder.append(group);
   }
-  document.getElementById('element-search').oninput = event=>{
-    filterDesignRows();
-    const term = event.target.value.toLowerCase().trim();
-    for (const group of holder.children) {
-      for (const button of group.querySelectorAll('button')) button.hidden = !learning.matches(button,term);
-      group.hidden = !group.querySelector('button:not([hidden])');
-      if (term) group.open = true;
+  const category=document.getElementById('element-category');
+  const custom=document.createElement('details');
+  custom.open=true;
+  custom.dataset.category='Custom elements';
+  category.add(new Option(custom.dataset.category));
+  inspectorControl(custom,'summary',custom.dataset.category);
+  const tagName=inspectorControl(custom,'input',null,'input');
+  tagName.setAttribute('aria-label','Custom tag name');
+  tagName.placeholder='tap-count';
+  tagName.autocapitalize='none';
+  tagName.spellcheck=false;
+  const add=inspectorControl(custom,'button','Add custom tag');
+  const note=inspectorControl(custom,'small','Use a hyphen. JavaScript gives the tag behavior.');
+  note.setAttribute('role','status');
+  const tryIt=inspectorControl(custom,'button','Try in Playground');
+  tryIt.onclick=()=>document.getElementById('learn-lab').openLesson('custom');
+  function addTag() {
+    const name=tagName.value.trim();
+    // Use a detached document for name validation. Never register user
+    // elements or invoke a custom element constructor in the app.
+    if (!/^[a-z][a-z0-9._-]*-[a-z0-9._-]*$/.test(name) ||
+        document.implementation.createHTMLDocument('').createElement(name) instanceof HTMLUnknownElement) {
+      note.textContent='Use a name like tap-count. Start with a lowercase letter and include a hyphen.';
+      tagName.setAttribute('aria-invalid','true');
+      tagName.focus();
+      return;
     }
+    tagName.removeAttribute('aria-invalid');
+    note.textContent='Style the tag in Properties. Register behavior in your JavaScript file.';
+    insertPaletteItem(name,name==='tap-count' ? 'Score' : 'Custom text',true);
+  }
+  add.onclick=addTag;
+  tagName.onkeydown=event=>{
+    if (event.key==='Enter' && !event.isComposing) {event.preventDefault();addTag();}
   };
+  holder.append(custom);
+  const search=document.getElementById('element-search');
+  const notice=document.createElement('small');
+  notice.setAttribute('role','status');
+  holder.after(notice);
+  search.onkeydown=event=>{
+    if (event.key!=='ArrowDown' || event.altKey || event.metaKey || event.ctrlKey) return;
+    const first=holder.querySelector('details[open]:not([hidden]) :is(button,input):not([hidden])');
+    if (first) { event.preventDefault(); first.focus(); }
+  };
+  category.onchange=()=>{
+    search.value='';
+    filter();
+  };
+  search.oninput=()=>{category.value=''; filter();};
+  function filter() {
+    document.getElementById('left-add-panel').scrollTop=0;
+    for (const node of document.querySelectorAll('#left-add-panel > .components-label,#templates-section')) node.hidden=!!category.value;
+    filterDesignRows();
+    const term = search.value.toLowerCase().trim();
+    for (const group of holder.children) {
+      if (group===custom) {
+        const words='custom html elements tag web components javascript tap-count customelements define '+tagName.value;
+        custom.hidden=category.value ? category.value!==custom.dataset.category : !term.split(/\s+/).every(part=>words.includes(part));
+        if (term || category.value) custom.open=true;
+        continue;
+      }
+      for (const button of group.querySelectorAll('button')) button.hidden = !learning.matches(button,term);
+      group.hidden = category.value ? group.dataset.category!==category.value : !group.querySelector('button:not([hidden])');
+      if (term || category.value) group.open = true;
+    }
+    const found=holder.querySelector('details:not([hidden])');
+    notice.textContent=term && !found ? 'No HTML matches. Try a tag or a word like “image”.' : '';
+  }
 }
 mountPalette();
 
@@ -370,6 +444,7 @@ function selectCanvasLayer(entry,event) {
 function showLayerSelection(scroll = false) {
   svgDrawing.sync();
   animationEditor.sync();
+  gridEditor.sync();
   const entry = currentLayer();
   const ids=builderSelection.layerIds();
   if (layerPage().codeHTML != null) {
@@ -416,6 +491,7 @@ function bindCanvasLayers(doc) {
   },(id,value)=>{ if (doc===frame.contentDocument) changeCanvasRange(id,value); }));
   svgDrawing.bind(doc);
   animationEditor.bind(doc);
+  gridEditor.bind(doc);
   doc.defaultView.addEventListener('click',event=>{
     const el = event.target.closest('[data-visual-layer]');
     const entry = el && layerNodes.find(n=>n.id===el.dataset.visualLayer);
@@ -487,7 +563,7 @@ function commitLayer(entry,html,select = entry.node.index,continuous = false,pat
 // Keep layout components as builder blocks, including when nested in plain
 // containers. Existing hand-written HTML stays source-backed.
 const insertPosition = document.getElementById('element-position');
-const containerTags = new Set(['section','main','div','article','aside','header','footer','nav','form','fieldset','details','figure','blockquote','ul','ol','li','td','th']);
+const containerTags = new Set(['section','main','div','article','aside','header','footer','nav','form','fieldset','details','figure','blockquote','ul','ol','li','td','th','search','hgroup','address','dialog','menu','dl','select','optgroup','table','tbody','thead','tfoot','tr','colgroup','picture','audio','video','ruby','datalist','map']);
 function acceptsChildren(node) {
   return !!node?.loc.endTag && node.raw.namespaceURI!=='http://www.w3.org/2000/svg' &&
     !voidTags.has(node.tag) && !['textarea','option','iframe'].includes(node.tag);
@@ -513,10 +589,11 @@ function syncInsertPosition() {
   const container = childList(block,entry);
   const canNest = !!column || !!container || (raw && acceptsChildren(node));
   const [after,inside,before] = insertPosition.options;
+  const siblingLabel=siblingAnchor(entry)!==entry && !column ? '<label>' : label;
   before.disabled = !label || !!column;
-  before.textContent = label ? 'Before '+label : 'Before selection';
+  before.textContent = label ? 'Before '+siblingLabel : 'Before selection';
   after.disabled = !label || !!column;
-  after.textContent = label ? 'After '+label : 'After selection';
+  after.textContent = label ? 'After '+siblingLabel : 'After selection';
   inside.disabled = !canNest;
   inside.textContent = label ? 'Inside '+label : 'Inside selection';
   insertPosition.value = !label ? 'page' : canNest && (column || container || containerTags.has(node.tag)) ? 'inside' : 'after';
@@ -533,10 +610,10 @@ function browseElements(placement) {
   document.getElementById('left-add-panel').scrollTop = 0;
   input.focus();
 }
-function insertMarkup(markup) {
+function insertMarkup(markup,focusTag) {
   const node = htmlTree(markup).nodes[0];
   const plain = node && containerTags.has(node.tag) && !node.raw.childNodes.length;
-  insertPageSection([mkBlock('element',plain ? {code:markup,blocks:[]} : {code:markup})]);
+  insertPageSection([mkBlock('element',plain ? {code:markup,blocks:[]} : {code:markup})],undefined,focusTag);
 }
 // Format only the new boundary. Never reserialize the author's document or
 // introduce spaces between inline siblings (or in whitespace-sensitive text).
@@ -544,7 +621,7 @@ function insertionWhitespace(source,at,node,placement,markup) {
   if (_projectData.projectType!=='plain') return ['', ''];
   const child = !node || placement==='inside';
   const container = child ? node : node.parent;
-  const block = /^(?:main|section|article|div|header|footer|nav|aside|h[1-6]|p|ul|ol|li|figure|table|details|form|fieldset|blockquote|pre|hr)$/;
+  const block = /^(?:main|section|article|div|header|footer|nav|aside|h[1-6]|p|ul|ol|li|figure|table|thead|tbody|tfoot|tr|td|th|caption|details|form|fieldset|blockquote|pre|hr|dl|dt|dd|dialog|menu|hgroup|search|address)$/;
   for (let n=container;n;n=n.parent) if (!block.test(n.tag)) return ['', ''];
   if (!child && !block.test(node.tag) && !block.test(htmlTree(markup).nodes[0]?.tag)) return ['', ''];
   const before = source.slice(source.lastIndexOf('\n',at-1)+1,at);
@@ -557,10 +634,10 @@ function insertionWhitespace(source,at,node,placement,markup) {
   return placement==='before' ? ['',newline+indent] : [newline+indent,''];
 }
 
-function insertSourceMarkup(page,entry,placement,blocks) {
+function insertSourceMarkup(page,entry,placement,blocks,focusTag) {
   const inside=placement==='inside';
   const ctx = {..._projectData,_imageMap:buildImageAssetMap(_projectData)};
-  const markup = blocks.map(block=>block.componentId || block.recipeKey
+  let markup = blocks.map(block=>block.componentId || block.recipeKey
     ? designSource(_projectData,page,block) : renderBlock(block,false,ctx)).join('\n');
   const source = entry?.source ?? page.codeHTML;
   let at;
@@ -573,40 +650,50 @@ function insertSourceMarkup(page,entry,placement,blocks) {
     at = nodes.find(n=>n.tag==='main')?.loc.endTag?.startOffset ?? body?.sourceCodeLocation?.endTag?.startOffset ?? source.length;
   }
   const [prefix,suffix] = insertionWhitespace(source,at,entry?.node,placement,markup);
+  // Indent multiline palette examples without reformatting user HTML.
+  if (focusTag && markup.includes('\n')) {
+    const before=source.slice(0,at)+prefix;
+    const indent=before.slice(before.lastIndexOf('\n')+1);
+    if (!indent.trim()) markup=markup.replaceAll('\n',(source.includes('\r\n')?'\r\n':'\n')+indent);
+  }
   const html = source.slice(0,at)+prefix+markup+suffix+source.slice(at);
   at += prefix.length;
   // A layout can start with a responsive <style>. Select its first visible
   // element instead of requiring a tag at the exact start of the insertion.
-  const target = htmlTree(html,!entry?.block).nodes.find(n=>n.loc.startOffset>=at && n.loc.startOffset<at+markup.length);
+  const inserted = htmlTree(html,!entry?.block).nodes.filter(n=>n.loc.startOffset>=at && n.loc.startOffset<at+markup.length);
+  const target=inserted[0];
   if (!target || (inside && target.parent?.loc.startOffset!==entry.node.loc.startOffset)) {
     toast('This element cannot go here. Choose another container.','info');
     return;
   }
-  if (entry) commitLayer(entry,html,target.index);
+  // A labeled input or table cell may come with a wrapper. Inspect the
+  // requested element while validating placement against its outer wrapper.
+  const selected=inserted.find(n=>n.tag===focusTag) || target;
+  if (entry) commitLayer(entry,html,selected.index);
   else {
     pushUndo();
     page.codeHTML = html;
     clearBuilderSelection();
-    activeLayer = 'page:'+target.index;
+    activeLayer = 'page:'+selected.index;
     refreshDesignEditor();
   }
   finishInsertion();
 }
-function insertPageSection(blocks,index) {
+function insertPageSection(blocks,index,focusTag) {
   if (!blocks.length) return;
   const page = layerPage();
   const placement = index==null ? insertPosition.value : 'page';
   const inside = placement==='inside';
   let entry = placement==='page' ? null : currentLayer();
   // A selected drawing primitive is not an HTML insertion point.
-  if (entry && !inside) entry = svgDrawing.root(entry) || entry;
+  if (entry && !inside) entry = svgDrawing.root(entry) || siblingAnchor(entry);
   const ctx = placement==='page' ? null : findBlockContext(STATE.selectedBlockId);
   const column = placement==='page' ? null : STATE.selectedColumn;
   const container = column ? findBlockById(column.parentId)?.props.columns?.[column.index] : childList(ctx?.block,entry);
   if (page.codeHTML!=null || (entry && rawElementHTML(entry.block)!=null &&
       (entry.node.parent || (inside && !container) || entry.block.type!=='element' ||
        htmlTree(entry.source).nodes.some(n=>!n.parent && n.index)))) {
-    return insertSourceMarkup(page,entry,placement,blocks);
+    return insertSourceMarkup(page,entry,placement,blocks,focusTag);
   }
   if (inside && !container && ctx) return toast('Select a container first.','info');
   const target = inside && container ? container : ctx?.blocks || page.blocks;
@@ -616,7 +703,10 @@ function insertPageSection(blocks,index) {
   clearBuilderSelection();
   const first = blocks[0];
   STATE.selectedBlockId = STATE.pendingScrollBlockId = first.id;
-  if (first.type==='element') activeLayer = first.id+':0';
+  if (first.type==='element') {
+    const node=focusTag && htmlTree(first.props.code).nodes.find(n=>n.tag===focusTag);
+    activeLayer=first.id+':'+(node?.index ?? 0);
+  }
   setProjectIdInUrl(STATE.currentProjectId,STATE.currentPageIndex);
   refreshDesignEditor();
   finishInsertion();
@@ -722,7 +812,9 @@ function renderLayerProperties(panel,entry) {
     a:['href','target','rel'],button:['type','name','value'],img:['src','alt','width','height','loading'],
     input:range ? ['type','name','min','max','step','value'] : ['type','name','value','placeholder'],textarea:['name','placeholder'],label:['for'],
     form:['action','method'],select:['name'],option:['value'],video:['src','poster'],audio:['src'],
-    source:['src','type'],iframe:['src','title'],td:['colspan','rowspan'],th:['scope']
+    map:['name'],area:['shape','coords','href','alt'],abbr:['title'],time:['datetime'],data:['value'],q:['cite'],blockquote:['cite'],ins:['cite','datetime'],del:['cite','datetime'],
+    output:['for','name'],optgroup:['label'],ol:['start','type'],canvas:['width','height'],details:['name'],
+    track:['kind','src','srclang','label'],source:['src','type','srcset','media','sizes'],iframe:['src','title'],td:['colspan','rowspan'],th:['scope','colspan','rowspan']
   };
   function editAttribute(current,key,value,live) {
     if (!allowedLayerAttribute(key)) return;
@@ -735,12 +827,13 @@ function renderLayerProperties(panel,entry) {
     if (svg) svgDrawing.sync();
     if (live) form.querySelector('.css-inspector')?.dispatchEvent(new Event('refresh-sources'));
   }
+  const flags = {input:['disabled','required','checked'],button:['disabled'],textarea:['required','disabled'],select:['multiple','required'],option:['selected'],details:['open'],dialog:['open'],ol:['reversed'],track:['default'],audio:['controls'],video:['controls']};
   const names = new Set([...(fields[node.tag] || []),'id','class','aria-label','title',...Object.keys(node.attrs)]);
   names.delete('style');
   if (!fields[node.tag]) renderStyleInspector(form,entry);
   for (const key of names) {
     if (!allowedLayerAttribute(key)) continue;
-    const bool = ['disabled','required','checked','selected','multiple','hidden','controls','readonly','autofocus','open'].includes(key);
+    const bool = flags[node.tag]?.includes(key) || ['hidden','readonly','autofocus'].includes(key);
     if (bool) continue;
     if (key==='id' && fields[node.tag]) renderStyleInspector(form,entry);
     const input=field(key,node.attrs[key] ?? '',(current,value)=>editAttribute(current,key,value || (key==='alt' ? '' : null),raw),svg && ['d','points'].includes(key));
@@ -748,7 +841,6 @@ function renderLayerProperties(panel,entry) {
     if (node.tag==='input' && key==='type') input.onchange=()=>renderProps();
     if (raw && (svg || range || ['progress','meter'].includes(node.tag))) addVisualControl(input,node,form);
   }
-  const flags = {input:['disabled','required','checked'],button:['disabled'],textarea:['required','disabled'],select:['multiple','required'],option:['selected'],details:['open'],audio:['controls'],video:['controls']};
   for (const key of new Set([...(flags[node.tag] || []),...Object.keys(node.attrs).filter(k=>['hidden','readonly','autofocus'].includes(k))])) {
     const label = text('label','');
     const control = document.createElement('input');

@@ -124,7 +124,7 @@ function setWorkspacePanels(browser,mode,options={}) {
   const hadBoth=liveSource.enabled;
   if (coding || preset || both || options.editorTab) liveSource.enable(both);
   STATE.currentMode = mode;
-  if (coding) { svgDrawing.stop(); animationEditor.stop(); }
+  if (coding) { svgDrawing.stop(); animationEditor.stop(); gridEditor.clear(); }
   syncPanelControls(browser,mode);
   if (preset && workspace.dataset.ready && !isMobile() &&
       (workspace.classList.contains('panel-left-collapsed') || workspace.classList.contains('panel-right-collapsed'))) {
@@ -188,11 +188,14 @@ workspace.querySelectorAll('.panel-switch button').forEach(button=>{
       split ? 'both' : editorTab || STATE.currentMode,{editorTab});
   };
 });
+function cacheFilePosition(key,position) {
+  filePositions.set(key,position);
+  if (filePositions.size>20) filePositions.delete(filePositions.keys().next().value);
+}
 function rememberFilePosition() {
   if (!currentFile || currentFile.binary) return;
-  filePositions.set(currentFile.path,pagePosition());
+  cacheFilePosition(currentFile.path,pagePosition());
   resetCodeScope();
-  if (filePositions.size>20) filePositions.delete(filePositions.keys().next().value);
 }
 function closeWorkspace() {
   animationEditor.stop();
@@ -343,7 +346,7 @@ function openSiteFile(path) {
 }
 function updateSourceInfo() {
   const file = currentFile;
-  const ext = file.path.split('.').pop().toLowerCase();
+  const ext = codeSlice?.language || file.path.split('.').pop().toLowerCase();
   const lessons = {
     html: _projectData.projectType==='plain'
       ? 'Edit the HTML here or select an element in Preview and switch to Properties.'
@@ -356,13 +359,15 @@ function updateSourceInfo() {
     xml:'XML uses paired tags to describe data. A sitemap lists the pages of a site.',
     txt:'A plain text file. Search engines read robots.txt for crawling instructions.'
   };
-  const linked = !['css','js'].includes(ext) || fileLinked(file);
+  const linked = file.pageIndex!=null || !['css','js'].includes(ext) || fileLinked(file);
   document.getElementById('file-path').dataset.subject = ext;
   document.getElementById('code-language').textContent = ext === 'js' ? 'JavaScript' : ext.toUpperCase();
   const lesson = document.getElementById('code-lesson');
   lesson.classList.toggle('file-guidance', Boolean(codeSlice || file.binary));
-  lesson.textContent = codeSlice
-    ? 'Editing only this page. Choose Page code to see the whole file. Structural edits can change visual controls.'
+  lesson.textContent = codeSlice?.language
+    ? 'Editing this page’s '+(ext==='css' ? '<style>' : '<script>')+' block. Choose HTML to see the whole file.'
+    : codeSlice
+    ? 'Editing only this page. Choose HTML to see the whole file. Structural edits can change visual controls.'
     : !linked
     ? 'Use “Link to page” to load this file on ' + selectedPagePath() + '. This edits the page HTML.'
     : file.binary ? 'The image is stored in your project. Choose a file of the same type to replace it.' : lessons[ext] || 'This file is included in the website ZIP.';
@@ -399,11 +404,8 @@ function editSource(refresh = true) {
 }
 
 function fileLinked(file) {
-  const page=siteFiles.get(selectedPagePath());
-  const doc=document.createElement('template');
-  doc.innerHTML=page.content;
-  return [...doc.content.querySelectorAll('link[rel~="stylesheet"][href], script[src]')].some(el=>
-    localFilePath(el.getAttribute(el.localName==='link'?'href':'src'),page.path)===file.path);
+  const sources = pageCodeSources();
+  return sources.css.some(s=>s.path===file.path) || sources.js.some(s=>s.path===file.path);
 }
 function linkSelectedFile(ext,file=currentFile) {
   const page = siteFiles.get(selectedPagePath());
@@ -418,6 +420,7 @@ function linkSelectedFile(ext,file=currentFile) {
     siteFiles.set(file.path,file);
   } else writeSiteFile(page, end.test(page.content) ? page.content.replace(end,(_projectData.projectType==='plain' ? '  ' : '') + tag + '\n$&') : page.content + '\n' + tag);
   if (STATE.currentMode==='visual') return openFileProperties(file.path);
+  renderCodeScope();
   updateSourceInfo();
   refreshSitePreview();
 }
@@ -600,7 +603,7 @@ visualSource.querySelector('iframe').addEventListener('click',event=>{
   },'*');
 });
 // This function is serialized into the sandbox. It has no access to the builder DOM.
-function previewBridge(id, top, visual, bindContext, install, applyPatch, draw, animate) {
+function previewBridge(id, top, visual, bindContext, install, applyPatch, draw, animate, grid) {
   const send = data => parent.postMessage({preview:id,...data},'*');
   if (top) window.addEventListener('load', () => window.scrollTo({top,behavior:'instant'}));
   window.addEventListener('scroll', () => send({scroll:window.scrollY}), {passive:true});
@@ -609,6 +612,7 @@ function previewBridge(id, top, visual, bindContext, install, applyPatch, draw, 
   if (visual) {
     const start=install?.(document,'data-editor-layer',(layer,text)=>send({canvasText:Number(layer),text}),
       (layer,value)=>send({rangeLayer:Number(layer),value}));
+    const layout=grid?.(document,'data-editor-layer',gridEdit=>send({gridEdit}));
     const motion=animate?.(document,'data-editor-layer',motionEdit=>send({motionEdit}));
     const configure=draw?.(document,'data-editor-layer',drawing=>send({drawing}));
     if (applyPatch) window.addEventListener('keydown',e=>{
@@ -625,6 +629,7 @@ function previewBridge(id, top, visual, bindContext, install, applyPatch, draw, 
     };
     window.addEventListener('message',event=>{
       if (event.source!==parent) return;
+      if (event.data?.gridTools) return layout?.(event.data.gridTools);
       if (event.data?.motionTools) return motion?.(event.data.motionTools);
       if (event.data?.svgTools) return configure?.(event.data.svgTools);
       if (event.data?.pickPreview===id) {
@@ -745,11 +750,12 @@ function displaySite(frame, files, path, run = false, edit = false) {
   frame.dataset.preview = String(++previewId);
   if (frame.dataset.path !== path) frame.dataset.scroll = '0';
   frame.dataset.path = path;
-  bridge.textContent = '(' + previewBridge.toString() + ')(' + previewId + ',' + (frame === liveFrame ? previewScroll : Number(frame.dataset.scroll || 0)) + ',' + (visual || inspect) + (visual || inspect || menuOnly ? ','+bindPreviewContext.toString() : '') + (visual ? ','+installTextEditing.toString()+','+applyCanvasPatch.toString()+','+installSVGDrawing.toString()+','+installMotionCanvas.toString() : '') + ');';
+  bridge.textContent = '(' + previewBridge.toString() + ')(' + previewId + ',' + (frame === liveFrame ? previewScroll : Number(frame.dataset.scroll || 0)) + ',' + (visual || inspect) + (visual || inspect || menuOnly ? ','+bindPreviewContext.toString() : '') + (visual ? ','+installTextEditing.toString()+','+applyCanvasPatch.toString()+','+installSVGDrawing.toString()+','+installMotionCanvas.toString()+','+installGridCanvas.toString() : '') + ');';
   if (!run) doc.querySelectorAll('script').forEach(el=>el.remove());
   doc.head.prepend(tag,bridge);
   frame.srcdoc = '<!doctype html>' + doc.documentElement.outerHTML;
   if (frame === liveFrame) {
+    frame.dataset.running=String(run);
     const runButton = document.getElementById('preview-run');
     runButton.textContent = run && STATE.currentMode==='code' ? 'Stop JS' : 'Run JS';
     runButton.title = run ? 'Reload the preview to select elements' : 'Run scripts in an isolated preview';
@@ -760,10 +766,26 @@ function displaySite(frame, files, path, run = false, edit = false) {
 }
 function refreshSitePreview(run = false) {
   clearTimeout(previewTimer);
+  previewTimer=null;
   if (!siteFiles) return;
   document.getElementById('preview-text').setAttribute('aria-pressed',String(textEditing));
   displaySite(liveFrame,siteFiles,selectedPagePath(),run,textEditing);
 }
+// Rebuild only the preview from the current draft. Never navigate the
+// builder or enable a script which hasn't been explicitly run.
+document.getElementById('preview-reload').onclick=()=>{
+  if (STATE.currentMode==='code' || workspace.classList.contains('file-preview')) {
+    return refreshSitePreview(!previewTimer && liveFrame.dataset.running==='true');
+  }
+  const scroll=workspace.querySelector('.canvas-wrap').scrollTop;
+  // A selected keyframe forces the animation to pause. Leave that timeline
+  // so the whole page can run according to its actual stylesheet.
+  if (animationEditor.active) {
+    animationEditor.stop(true);
+    renderProps();
+  }
+  renderCanvas(scroll);
+};
 document.getElementById('preview-run').onclick = () => {
   const run = liveFrame.pickSource!=null || textEditing;
   textEditing = false;
@@ -795,6 +817,7 @@ function navigatePreview(path) {
     clearBuilderSelection();
     setPreviewPage(index);
     refreshBrowserPanel();
+    renderCodeScope();
     updateSourceInfo();
     refreshSitePreview();
   }
@@ -812,6 +835,7 @@ window.addEventListener('message',event => {
   }
   if (frame === visualSource.querySelector('iframe')) {
     if (Number.isInteger(data.rangeLayer) && STATE.currentMode==='visual') return changeCanvasRange('page:'+data.rangeLayer,data.value);
+    if (data.gridEdit) return gridEditor.receive(data.gridEdit);
     if (data.motionEdit) return animationEditor.receive(data.motionEdit);
     if (data.drawing) return svgDrawing.receive(data.drawing);
     if (data.canvasKey && STATE.currentMode==='visual' && document.activeElement===frame &&

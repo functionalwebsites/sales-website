@@ -2,6 +2,9 @@
 // switches to a fragment, with immutable boundaries until the next selection.
 const scopeBar = document.getElementById('code-scope');
 const originalButton = document.getElementById('code-original');
+const sourcePicker = document.getElementById('code-source');
+const sourceLists = new WeakMap();
+const lastSources = new WeakMap();
 let codeSlice = null;
 let codePick = null;
 function resetCodeScope() {
@@ -17,6 +20,7 @@ function editedSource() {
 }
 function pagePosition() {
   if (!codeSlice) return {...sourceEditor.position,state:sourceEditor.state};
+  if (codeSlice.sourceId) cacheFilePosition(currentFile.path+codeSlice.sourceId,sourceEditor.position);
   const {position,from,to} = codeSlice;
   const {state} = position;
   // Treat a visit to a fragment as one undoable change in page history.
@@ -31,6 +35,92 @@ function initializeCodeScope() {
     if (entry) codePick = layerCodeNode(entry,htmlTree(pageSource(),true).nodes);
   }
   renderCodeScope();
+}
+
+// Read the draft without running scripts or requesting URLs. Keep the same
+// LF offsets as CodeMirror and prefer linked project files over inline blocks.
+function pageCodeSources() {
+  const page = siteFiles.get(selectedPagePath());
+  const cached = sourceLists.get(page);
+  if (cached?.content===page.content) return cached.sources;
+  const sources = {css:[],js:[],hasStyle:false};
+  const inline = {css:[],js:[]};
+  const seen = new Set();
+  const html = page.content.replace(/\r\n?/g,'\n');
+  function visit(node) {
+    const tag = node.tagName;
+    if (tag==='template' || tag==='noscript') return;
+    if (node.attrs?.some(a=>a.name==='style' && a.value.trim())) sources.hasStyle=true;
+    if (tag==='link' || tag==='style' || tag==='script') {
+      const attrs = Object.fromEntries(node.attrs.map(a=>[a.name,a.value]));
+      const type = attrs.type?.trim().toLowerCase();
+      const language = tag==='script' ? 'js' : 'css';
+      if (tag==='link' && !attrs.rel?.toLowerCase().split(/\s+/).includes('stylesheet')) return;
+      if (type && (language==='css' ? type!=='text/css' :
+          !/^(module|(?:text|application)\/(?:java|ecma)script)$/.test(type))) return;
+      if (tag==='link' || (tag==='script' && attrs.src!=null)) {
+        const path = localFilePath((tag==='link' ? attrs.href : attrs.src)?.trim(),page.path);
+        const file = siteFiles.get(path);
+        if (file && !file.binary && path.toLowerCase().endsWith('.'+language) && !seen.has(path)) {
+          seen.add(path);
+          sources[language].push({path,id:path,label:path});
+        }
+      } else {
+        const loc = node.sourceCodeLocation;
+        if (!loc?.endTag) return;
+        if (tag==='style' && html.slice(loc.startTag.endOffset,loc.endTag.startOffset).trim()) sources.hasStyle=true;
+        const n = inline[language].length+1;
+        inline[language].push({language,id:'#'+tag+n,label:'Inline '+language.toUpperCase()+' '+n,
+          from:loc.startTag.endOffset,to:loc.endTag.startOffset});
+      }
+      return;
+    }
+    for (const child of node.childNodes || []) visit(child);
+  }
+  visit(EditorKit.parse(html,{sourceCodeLocationInfo:true}));
+  sources.css.push(...inline.css);
+  sources.js.push(...inline.js);
+  sourceLists.set(page,{content:page.content,sources});
+  return sources;
+}
+function renderSourceButtons() {
+  const sources = pageCodeSources();
+  const page = layerPage();
+  const last = lastSources.get(page) || {};
+  lastSources.set(page,last);
+  document.getElementById('scope-page').title = selectedPagePath();
+  document.getElementById('move-css').hidden = !sources.hasStyle || page.codeHTML==null ||
+    isComponentEditor() || codeSlice?.language==='js' ||
+    (currentFile.pageIndex==null && !sources.css.some(s=>s.path===currentFile.path));
+  sourcePicker.hidden = true;
+  for (const language of ['css','js']) {
+    const button = document.getElementById('scope-'+language);
+    const list = sources[language];
+    const active = list.find(s=>s.id===(codeSlice?.sourceId || currentFile.path));
+    button.hidden = !list.length;
+    button.setAttribute('aria-pressed',String(!!active));
+    if (!list.length) continue;
+    if (active) last[language] = active.id;
+    const target = list.find(s=>s.id===last[language]) || list[0];
+    button.title = target.label;
+    button.onclick = ()=>showLanguageSource(target);
+    if (active && list.length>1) {
+      sourcePicker.hidden = false;
+      sourcePicker.setAttribute('aria-label',language==='css' ? 'CSS source' : 'JavaScript source');
+      sourcePicker.replaceChildren(...list.map(s=>new Option(s.label,s.id)));
+      sourcePicker.value = active.id;
+      sourcePicker.onchange = ()=>showLanguageSource(list[sourcePicker.selectedIndex]);
+    }
+  }
+}
+function showLanguageSource(source) {
+  if (source.path) {
+    if (currentFile.path!==source.path) openSiteFile(source.path);
+    return sourceEditor.focus();
+  }
+  if (codeSlice?.sourceId===source.id) return sourceEditor.focus();
+  if (currentFile.pageIndex==null) openSiteFile(selectedPagePath());
+  openCodeFragment('inline',source);
 }
 
 // Authored pages use paired comments around linked copies. Look only at
@@ -85,6 +175,7 @@ function codeTargets() {
   return {element,section,design};
 }
 function renderCodeScope() {
+  renderSourceButtons();
   const targets = codeTargets();
   const key = targets.design?.key;
   const component = key?.startsWith('component-');
@@ -127,16 +218,17 @@ function highlightCodeNode(scroll) {
   liveFrame.contentWindow.postMessage({selectLayer:codePick?.index ?? -1,selected,scroll},'*');
 }
 function sourceSelectionChanged() {
-  if (!codePick && !codeSlice) return;
+  if (currentFile.pageIndex==null) return;
+  if (!codePick && !codeSlice) return renderSourceButtons();
   // Never reuse offsets after free-form page edits. While typing a fragment,
   // keep both sides fixed even if its tag is temporarily incomplete.
   codePick = null;
-  if (codeSlice && /\S/.test(sourceEditor.value)) {
+  if (codeSlice && !codeSlice.language && /\S/.test(sourceEditor.value)) {
     const start = codeSlice.from + sourceEditor.value.search(/\S/);
     codePick = htmlTree(pageSource(),true).nodes.find(n=>n.loc.startOffset===start &&
       n.loc.endOffset<=codeSlice.from+sourceEditor.value.length);
   }
-  if (currentFile.pageIndex!=null && layerPage().codeHTML!=null) {
+  if (layerPage().codeHTML!=null) {
     activeLayer = codePick ? 'page:'+codePick.index : null;
     STATE.selectedBlockId = null;
   }
@@ -159,14 +251,19 @@ function showPageCode() {
 function showCodeSlice(mode) {
   const target = codeTargets()[mode];
   if (!target || codeSlice?.mode===mode) return sourceEditor.focus();
-  const {from,to} = target;
+  openCodeFragment(mode,target);
+}
+function openCodeFragment(mode,target) {
+  const {from,to,language,id:sourceId} = target;
   const source = pageSource();
   if (textEditing) {
     textEditing=false;
     refreshSitePreview();
   }
-  codeSlice = {mode,from,to,position:pagePosition(),before:source.slice(0,from),after:source.slice(to)};
-  sourceEditor.create({...currentFile,content:source.slice(from,to)},{caret:0,x:0,y:0});
+  codeSlice = {mode,from,to,language,sourceId,
+    position:pagePosition(),before:source.slice(0,from),after:source.slice(to)};
+  const position = sourceId && filePositions.get(currentFile.path+sourceId);
+  sourceEditor.create({...currentFile,content:source.slice(from,to)},position || {caret:0,x:0,y:0},language);
   renderCodeScope();
   updateSourceInfo();
   sourceEditor.focus();
@@ -175,7 +272,7 @@ scopeBar.querySelectorAll('[data-scope]').forEach(button=>{
   button.onclick = ()=>button.dataset.scope==='page' ? showPageCode() : showCodeSlice(button.dataset.scope);
 });
 function selectCodeNode(node,wholeElement=false) {
-  const previousMode = codeSlice?.mode;
+  const previousMode = !codeSlice?.language && codeSlice?.mode;
   leaveCodeSlice();
   codePick = node;
   highlightCodeNode(true);
