@@ -2,8 +2,10 @@
 (() => {
   const pages = [
     ['Get a quote', '/get-a-quote/', 'estimate request project calculator cost budget'],
+    ['Check my renewal', '/services/300-website-clone/#renewal', 'calculator hosting bill savings cost compare monthly yearly break even payback'],
+    ['What does a $1,500 site include?', '/pricing/#new-site', 'new website design pages timeline revisions handoff'],
     ['Pricing', '/pricing/', 'prices how much cost rates budget new website 1500 pricing plans'],
-    ['Website services', '/services/', 'design development new build launch signature systems'],
+    ['Website services', '/services/', 'design development new build move custom work'],
     ['Hosting options', '/hosting/', 'free cloudflare pages domain setup custodian monthly fees'],
     ['Notes', '/blog/', 'blog articles guides branding projects'],
     ['Pay online', '/pay/', 'stripe payment card invoice deposit balance zelle'],
@@ -25,7 +27,7 @@
     ['Templates for freelancers', '/services/website-templates-for-freelancers/', 'portfolio'],
     ['WordPress to static rebuilds', '/services/wordpress-to-static-rebuilds/', 'migrate migration redesign'],
     ['Fast websites for local businesses', '/services/fast-websites-for-local-businesses/', 'speed small business'],
-    ['The RV Krew’s $300 website move', '/blog/the-rv-krew/', 'rvkrew thervkrew case study wordpress hosting savings static rentals wheelbase booking huntington beach'],
+    [document.body.classList.contains('home') ? 'Website move case study' : 'The RV Krew’s $300 website move', '/blog/the-rv-krew/', 'rvkrew thervkrew case study wordpress hosting savings static rentals wheelbase booking huntington beach'],
     ['You can vibe code your website', '/blog/you-can-vibe-code-your-website/', 'vibe coding ai chatgpt web design dryer taste'],
     ['Four circles and a pair of parentheses', '/blog/fw2027/', 'branding brand rebrand design colors themes fw2027'],
     ['A QR code you can keep', '/blog/qr-codes/', 'side projects printing links'],

@@ -7,7 +7,7 @@
   <meta name="description" content="Request a quote for a website move, a new site, or a rebuild. Find out what you can keep before your next renewal.">
   <link rel="canonical" href="https://functionalwebsites.com/get-a-quote/">
   <meta property="og:title" content="Get a Quote - Functional Websites">
-  <meta property="og:description" content="Generate a rough static website estimate and send a quote request to Functional Websites.">
+  <meta property="og:description" content="Check your renewal costs or see a rough price for a new site before you send a request.">
   <meta property="og:url" content="https://functionalwebsites.com/get-a-quote/">
   <meta property="og:type" content="website">
   <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon/fw2027/icon-16.png">
@@ -24,320 +24,151 @@
 <body>
   <div id="header-placeholder"><noscript><nav><a href="/">functional (websites)</a> · <a href="/services/">services</a> · <a href="/pricing/">pricing</a> · <a href="/hosting/">hosting</a> · <a href="/blog/">notes</a> · <a href="/get-a-quote/">get a quote</a> · <a href="tel:+17149883466">714-988-3466</a></nav></noscript></div>
   <main class="quote-page">
-    <div class="quote-shell">
-      <section class="quote-hero">
-
-        <h1>Get a Quote</h1>
-        <p>Thinking of switching? Share your site and what you pay now. Starting fresh? Tell me what you need. You’ll get a rough estimate by email, then I’ll review it.</p>
-      </section>
-
-      <div class="quote-grid">
-        <section class="quote-machine" aria-label="Project details">
-          <form class="quote-form" id="quote-form">
-            <input class="quote-honeypot" aria-hidden="true" name="company" autocomplete="off" tabindex="-1">
-
-            <section class="quote-section">
-              <h2>Contact</h2>
-              <div class="quote-fields">
-                <div class="quote-field">
-                  <label for="name">Name</label>
-                  <input id="name" name="name" autocomplete="name">
-                </div>
-                <div class="quote-field">
-                  <label for="business">Business / Project</label>
-                  <input id="business" name="business" autocomplete="organization">
-                </div>
-                <div class="quote-field">
-                  <label for="email">Email (required)</label>
-                  <input id="email" name="email" type="email" autocomplete="email" required>
-                </div>
-                <div class="quote-field">
-                  <label for="phone">Phone (required)</label>
-                  <input id="phone" name="phone" type="tel" autocomplete="tel" required>
-                </div>
-              </div>
-            </section>
-
-            <section class="quote-section">
-              <h2>Project Type</h2>
-              <div class="quote-fields">
-                <div class="quote-field">
-                  <label for="service">Service (required)</label>
-                  <select id="service" name="service" required>
-                    <option value="" selected disabled>Choose a service</option>
-                    <option value="simple-clone">Move my website — $300</option>
-                    <option value="new-static-site">New static website</option>
-                    <option value="rebuild-existing-site">Rebuild an existing site</option>
-                    <option value="custom-templates-blocks">Custom builder templates or blocks</option>
-                    <option value="custom-system">Larger custom system</option>
-                  </select>
-                </div>
-                <div class="quote-field">
-                  <label for="pages">Approx. pages</label>
-                  <select id="pages" name="pages">
-                    <option value="1">1 page</option>
-                    <option value="3">2-3 pages</option>
-                    <option value="6">4-7 pages</option>
-                    <option value="10">8-14 pages</option>
-                    <option value="15">15+ pages</option>
-                  </select>
-                </div>
-                <div class="quote-field full">
-                  <label for="existing-url">Current web address, if any</label>
-                  <input id="existing-url" name="existingUrl" type="url" placeholder="https://example.com">
-                </div>
-              </div>
-            </section>
-
-            <section class="quote-section quote-needs">
-              <h2>Needs</h2>
-              <fieldset class="quote-checks">
-                <legend>What should be included?</legend>
-                <div class="quote-check-grid">
-                  <label class="quote-check"><input type="checkbox" name="easyToEdit" value="yes"> Organize the website code for easier editing (extra work)</label>
-                  <label class="quote-check"><input type="checkbox" name="features" value="contact-form"> Contact form</label>
-                  <label class="quote-check"><input type="checkbox" name="features" value="blog"> Blog/articles</label>
-                  <label class="quote-check"><input type="checkbox" name="features" value="payments"> Payments or checkout</label>
-                  <label class="quote-check"><input type="checkbox" name="features" value="booking"> Booking/scheduling</label>
-                  <label class="quote-check"><input type="checkbox" name="features" value="deploy-hosting"> Hosting/deployment help</label>
-                  <label class="quote-check"><input type="checkbox" name="features" value="custom-code"> Custom code/workflows</label>
-                </div>
-              </fieldset>
-              <div class="quote-fields">
-                <div class="quote-field">
-                  <label for="content-status">Content</label>
-                  <select id="content-status" name="contentStatus">
-                    <option value="ready">I have most content ready</option>
-                    <option value="some-ready">Some content is ready</option>
-                    <option value="needs-writing">I need writing/content help</option>
-                  </select>
-                </div>
-                <div class="quote-field">
-                  <label for="design-status">Design / Brand</label>
-                  <select id="design-status" name="designStatus">
-                    <option value="has-brand">I have brand/design direction</option>
-                    <option value="some-direction">I have some examples</option>
-                    <option value="needs-design">I need design direction</option>
-                  </select>
-                </div>
-                <div class="quote-field">
-                  <label for="timeline">Timeline</label>
-                  <select id="timeline" name="timeline">
-                    <option value="flexible">Flexible</option>
-                    <option value="soon">Soon, but not urgent</option>
-                    <option value="rush">Rush / urgent</option>
-                  </select>
-                </div>
-                <div class="quote-field">
-                  <label for="budget">Budget range</label>
-                  <select id="budget" name="budget">
-                    <option value="">Not sure yet</option>
-                    <option value="1500-3000">$1,500-$3,000</option>
-                    <option value="3000-6000">$3,000-$6,000</option>
-                    <option value="6000-12000">$6,000-$12,000</option>
-                    <option value="12000-plus">$12,000+</option>
-                  </select>
-                </div>
-                <div class="quote-field full">
-                  <label for="notes">Notes</label>
-                  <textarea id="notes" name="notes" placeholder="What needs to work on your site? If you’re moving, what’s your next renewal price?"></textarea>
-                </div>
-              </div>
-            </section>
-
-            <div class="quote-submit-row">
-              <button class="btn btn-primary btn-large" type="submit">Send Quote Request</button>
-              <span class="quote-status" id="quote-status" role="status" aria-live="polite"></span>
+    <header class="quote-hero">
+      <h1>Get a quote</h1>
+      <p>See your estimate first. If you send a request, I’ll check the details and email you back.</p>
+    </header>
+    <noscript><p>For a personal review, <a href="mailto:cooper@functionalwebsites.com">email Cooper</a> with your website address, renewal price and billing period.</p></noscript>
+    <form class="quote-form" id="quote-form" method="post" hidden>
+      <input class="quote-honeypot" aria-hidden="true" name="company" autocomplete="off" tabindex="-1">
+      <div class="quote-field quote-choice">
+        <label for="service">What would you like to do?</label>
+        <select id="service" name="service" required>
+          <option value="" disabled selected>Choose a service</option>
+          <option value="simple-clone">Move my website — $300</option>
+          <option value="new-static-site">Build a new site — from $1,500</option>
+          <option value="rebuild-existing-site">Rebuild an existing site</option>
+          <option value="cleanup">Move and clean up my code</option>
+          <option value="custom-templates-blocks">Create builder templates or blocks</option>
+          <option value="custom-system">Build a custom system</option>
+        </select>
+      </div>
+      <nav class="quote-start" aria-label="Popular requests">
+        <div>
+          <a href="?service=simple-clone" data-pixel="move">Check my renewal</a>
+          <p>See if a $300 move would save you money. All you need is your current bill.</p>
+        </div>
+        <div>
+          <a href="?service=new-static-site" data-pixel="window">Plan a new site</a>
+          <p>Start at $1,500 and see how the pages and features you choose affect the estimate.</p>
+        </div>
+      </nav>
+      <fieldset id="renewal" disabled hidden>
+        <legend>Check my renewal</legend>
+        <div data-calculator></div>
+      </fieldset>
+      <fieldset id="project" disabled hidden>
+        <legend>Project details</legend>
+        <div class="quote-fields">
+          <div class="quote-field">
+            <label for="pages">Approx. pages</label>
+            <select id="pages" name="pages">
+              <option value="1">1 page</option>
+              <option value="3">2-3 pages</option>
+              <option value="6">4-7 pages</option>
+              <option value="10">8-14 pages</option>
+              <option value="15">15+ pages</option>
+            </select>
+          </div>
+          <div class="quote-field">
+            <label for="name">Name</label>
+            <input id="name" name="name" autocomplete="name">
+          </div>
+          <div class="quote-field">
+            <label for="business">Business / Project</label>
+            <input id="business" name="business" autocomplete="organization">
+          </div>
+        </div>
+        <section class="quote-section quote-needs">
+          <h2 data-pixel="check">Needs</h2>
+          <fieldset class="quote-checks">
+            <legend>What should be included?</legend>
+            <div class="quote-check-grid">
+              <label class="quote-check"><input type="checkbox" name="features" value="contact-form"> Contact form</label>
+              <label class="quote-check"><input type="checkbox" name="features" value="blog"> Blog/articles</label>
+              <label class="quote-check"><input type="checkbox" name="features" value="payments"> Payments or checkout</label>
+              <label class="quote-check"><input type="checkbox" name="features" value="booking"> Booking/scheduling</label>
+              <label class="quote-check"><input type="checkbox" name="features" value="deploy-hosting"> Hosting/deployment help</label>
+              <label class="quote-check"><input type="checkbox" name="features" value="custom-code"> Custom code/workflows</label>
             </div>
-          </form>
-        </section>
-
-        <aside class="quote-result locked" id="quote-result" aria-labelledby="estimate-heading">
-          <h2 id="estimate-heading">Rough Estimate</h2>
-          <div class="quote-meter">
-            <div>
-              <div class="quote-hours" id="quote-hours">Send your request to see an estimate.</div>
-              <div class="quote-price"><span id="quote-price" data-type-in></span></div>
+          </fieldset>
+          <div class="quote-fields">
+            <div class="quote-field">
+              <label for="content-status">Content</label>
+              <select id="content-status" name="contentStatus">
+                <option value="ready">I have most content ready</option>
+                <option value="some-ready">Some content is ready</option>
+                <option value="needs-writing">I need writing/content help</option>
+              </select>
+            </div>
+            <div class="quote-field">
+              <label for="design-status">Design / Brand</label>
+              <select id="design-status" name="designStatus">
+                <option value="has-brand">I have brand/design direction</option>
+                <option value="some-direction">I have some examples</option>
+                <option value="needs-design">I need design direction</option>
+              </select>
+            </div>
+            <div class="quote-field">
+              <label for="timeline">Timeline</label>
+              <select id="timeline" name="timeline">
+                <option value="flexible">Flexible</option>
+                <option value="soon">Soon, but not urgent</option>
+                <option value="rush">Rush / urgent</option>
+              </select>
+            </div>
+            <div class="quote-field">
+              <label for="budget">Budget range</label>
+              <select id="budget" name="budget">
+                <option value="">Not sure yet</option>
+                <option value="1500-3000">$1,500-$3,000</option>
+                <option value="3000-6000">$3,000-$6,000</option>
+                <option value="6000-12000">$6,000-$12,000</option>
+                <option value="12000-plus">$12,000+</option>
+              </select>
             </div>
           </div>
+        </section>
+        <section id="quote-result" class="quote-result" aria-labelledby="estimate-heading">
+          <h2 id="estimate-heading" data-pixel="receipt">Rough estimate</h2>
+          <div aria-live="polite" aria-atomic="true">
+            <strong class="quote-price" id="quote-price"></strong>
+            <span id="quote-hours"></span>
+          </div>
           <p id="quote-summary"></p>
-          <ul class="quote-work-list" id="quote-work-list"></ul>
-        </aside>
-      </div>
-    </div>
+          <details><summary>What goes into this estimate?</summary><ul id="quote-work-list"></ul></details>
+        </section>
+      </fieldset>
+      <section id="review" hidden aria-labelledby="review-title">
+        <h2 id="review-title" data-pixel="person">Ask Cooper</h2>
+        <p id="review-info">I’ll check what can move, what would still cost money and when I’d stay put.</p>
+        <div class="quote-fields contact-fields">
+          <div class="quote-field">
+            <label for="existing-url">Website address<span id="url-optional" hidden> (optional)</span></label>
+            <input id="existing-url" name="existingUrl" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="example.com" required>
+          </div>
+          <div class="quote-field">
+            <label for="email">Your email</label>
+            <input id="email" name="email" type="email" autocomplete="email" maxlength="220" required>
+          </div>
+          <div class="quote-field">
+            <label for="phone">Phone (optional)</label>
+            <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="80">
+          </div>
+          <div class="quote-field">
+            <label id="notes-label" for="notes">What needs to keep working? (optional)</label>
+            <textarea id="notes" name="notes" rows="2" maxlength="2400" placeholder="Bookings, a quote form, email…"></textarea>
+          </div>
+        </div>
+        <div class="quote-submit-row">
+          <button class="quote-send" type="submit">Send to Cooper</button>
+          <span class="quote-status" id="quote-status" role="status" aria-atomic="true"></span>
+        </div>
+      </section>
+    </form>
   </main>
   <div id="footer-placeholder"></div>
   <script src="/components/site.js" defer></script>
-  <script>
-    (() => {
-      const form = document.getElementById('quote-form');
-      const status = document.getElementById('quote-status');
-      const resultPanel = document.getElementById('quote-result');
-      const hours = document.getElementById('quote-hours');
-      const price = document.getElementById('quote-price');
-      const summary = document.getElementById('quote-summary');
-      const workList = document.getElementById('quote-work-list');
-      const hourlyRate = 150;
-      let estimateUnlocked = false;
-      const allowedServices = new Set([
-        'simple-clone',
-        'new-static-site',
-        'rebuild-existing-site',
-        'custom-templates-blocks',
-        'custom-system',
-      ]);
-
-      const money = value => `$${Number(value).toLocaleString('en-US')}`;
-      const getFeatures = () => Array.from(form.querySelectorAll('input[name="features"]:checked')).map(input => input.value);
-
-      const getData = () => ({
-        name: form.elements.name.value,
-        business: form.elements.business.value,
-        email: form.elements.email.value,
-        phone: form.elements.phone.value,
-        service: form.elements.service.value,
-        pages: form.elements.pages.value,
-        existingUrl: form.elements.existingUrl.value,
-        contentStatus: form.elements.contentStatus.value,
-        designStatus: form.elements.designStatus.value,
-        timeline: form.elements.timeline.value,
-        budget: form.elements.budget.value,
-        easyToEdit: form.elements.easyToEdit.checked,
-        notes: form.elements.notes.value,
-        company: form.elements.company.value,
-        features: getFeatures(),
-      });
-
-      const itemizedWork = estimate => {
-        if (estimate.tier === 'simple-clone') {
-          return [
-            'Move the agreed pages to free static hosting',
-            'Preserve the current look, content, and page structure as closely as practical',
-            'Collect and organize the copied assets',
-            'Basic mobile and desktop spot check',
-            'A copy of your site files to keep or move',
-          ];
-        }
-
-        const items = [
-          'Discovery and scope review',
-          'Page structure and content organization',
-          'Visual layout and responsive styling',
-          'Static HTML/CSS build or builder-ready setup',
-          'SEO basics, metadata, and social sharing checks',
-          'Testing, export, and deployment guidance',
-        ];
-        if (estimate.tier !== 'basic') items.splice(4, 0, 'Custom sections, integrations, or reusable templates');
-        if (estimate.tier === 'large') items.splice(1, 0, 'Technical planning for custom workflows or complex requirements');
-        return items;
-      };
-
-      const estimateQuote = data => {
-        const pages = Number(data.pages || 1);
-        const features = data.features || [];
-        if (data.service === 'simple-clone' && !data.easyToEdit) {
-          return { tier: 'simple-clone', label: 'Website move', hoursLow: null, hoursHigh: null, priceLow: 300 };
-        }
-
-        let score = 0;
-        if (data.service === 'new-static-site') score += 2;
-        if (data.service === 'rebuild-existing-site') score += 3;
-        if (data.service === 'simple-clone' && data.easyToEdit) score += 3;
-        if (data.service === 'custom-templates-blocks') score += 3;
-        if (data.service === 'custom-system') score += 8;
-        if (pages >= 4) score += 2;
-        if (pages >= 8) score += 3;
-        if (pages >= 15) score += 6;
-        if (features.includes('contact-form')) score += 1;
-        if (features.includes('blog')) score += 2;
-        if (features.includes('payments')) score += 4;
-        if (features.includes('booking')) score += 3;
-        if (features.includes('deploy-hosting')) score += 2;
-        if (features.includes('custom-code')) score += 6;
-        if (data.contentStatus === 'needs-writing') score += 3;
-        if (data.designStatus === 'needs-design') score += 3;
-        if (data.timeline === 'rush') score += 2;
-
-        if (score >= 11) return { tier: 'large', label: 'Large custom project', hoursLow: 100, hoursHigh: null };
-        if (score >= 6) return { tier: 'medium', label: 'Medium website project', hoursLow: 40, hoursHigh: 80 };
-        return { tier: 'basic', label: 'Basic website project', hoursLow: 10, hoursHigh: 25 };
-      };
-
-      const renderEstimate = () => {
-        if (!estimateUnlocked) {
-          resultPanel.classList.add('locked');
-          hours.textContent = 'Send your request to see an estimate.';
-          price.textContent = '';
-          summary.textContent = '';
-          workList.innerHTML = '';
-          return;
-        }
-
-        resultPanel.classList.remove('locked');
-        resultPanel.classList.add('unlocked');
-        const estimate = estimateQuote(getData());
-        if (estimate.tier === 'simple-clone') {
-          hours.textContent = 'Flat Rate';
-          price.textContent = money(estimate.priceLow);
-          summary.textContent = 'Move your existing pages to free static hosting for $300. Edits and feature setup are extra at $150/hour. Code cleanup changes this into a larger estimate.';
-          workList.innerHTML = itemizedWork(estimate).map(item => `<li>${item}</li>`).join('');
-          return;
-        }
-
-        const low = estimate.hoursLow * hourlyRate;
-        const high = estimate.hoursHigh ? estimate.hoursHigh * hourlyRate : null;
-        hours.textContent = estimate.hoursHigh ? `${estimate.hoursLow}-${estimate.hoursHigh} hrs` : `${estimate.hoursLow}+ hrs`;
-        price.textContent = high ? `${money(low)}-${money(high)}` : `${money(low)}+`;
-        summary.textContent = estimate.hoursHigh
-          ? `${estimate.label}. Rough planning range at $${hourlyRate}/hour.`
-          : `${estimate.label}. 100+ hours work; Cooper will review before giving a real quote.`;
-        workList.innerHTML = itemizedWork(estimate).map(item => `<li>${item}</li>`).join('');
-      };
-
-      form.addEventListener('input', renderEstimate);
-      form.addEventListener('change', renderEstimate);
-
-      const params = new URLSearchParams(window.location.search);
-      const requestedService = params.get('service');
-      if (requestedService === 'simple-clone' && params.get('easyToEdit') === 'yes') {
-        form.elements.easyToEdit.checked = true;
-      }
-      if (allowedServices.has(requestedService)) {
-        form.elements.service.value = requestedService;
-      }
-
-      form.addEventListener('submit', async event => {
-        event.preventDefault();
-        const submit = form.querySelector('[type=submit]');
-        if (submit.disabled) return;
-        submit.disabled = true;
-        status.textContent = 'Sending...';
-
-        try {
-          const response = await fetch('/api/quote', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(getData()),
-          });
-          const result = await response.json();
-          if (!response.ok || !result.ok) throw new Error(result.error || 'Quote request failed.');
-          status.textContent = 'Sent. Check your email for the recap.';
-          estimateUnlocked = true;
-          renderEstimate();
-          summary.textContent += ' Tweak the answers to see different estimates.';
-          if (!form.closest('[hidden]')) {
-            resultPanel.tabIndex = -1;
-            resultPanel.focus();
-          }
-        } catch (error) {
-          status.textContent = error.message || 'Quote request failed.';
-        } finally {
-          submit.disabled = false;
-        }
-      });
-
-      renderEstimate();
-    })();
-  </script>
+  <script type="module" src="/get-a-quote/quote.js"></script>
 </body>
 </html>

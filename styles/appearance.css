@@ -143,10 +143,19 @@ main, .blog-next { padding-inline: var(--edge); padding-block: calc(var(--mast) 
 #contact .number { font-size: 1.6em; margin: .4em 0; }
 #contact p { margin-block: .5em; }
 .directory button { min-height: auto; }
-.directory, .resources, .search-tools, #search form {
+.resources, .search-tools, #search form {
   display: flex; flex-wrap: wrap; align-items: baseline; gap: .5em 1.6em;
 }
-.directory { font-size: clamp(2rem, 4.7vw, 5rem); line-height: 1.3; gap: .45em 1em; }
+.directory {
+  display: grid;
+  grid-template-columns: repeat(4, max-content);
+  justify-content: space-between;
+  gap: .65em .5em;
+  font-size: clamp(1.5rem, 3.65vw, 5rem);
+  line-height: 1.3;
+}
+.directory :is(a, button), #contact a { display: inline-flex; align-items: center; justify-self: start; }
+
 .resources { font-size: 1.2em; margin: 2.6em 0 2em; }
 #search form { flex-wrap: nowrap; gap: .7em; font-size: clamp(1.3rem, 3.4vw, 4rem); }
 #search nav a { display: block; width: fit-content; margin-block: .6em; font-size: 1.3em; }
@@ -173,7 +182,7 @@ main:not(#view) > :is(section, aside, header) + :is(section, aside, header),
 .home-about, .home-static, .home-contact, .clone-explainer, .clone-note, .clone-inquiry, .services-overview, .blog-toc {
   margin-top: clamp(3.5rem, 7vw, 8rem);
 }
-.clone-hero, .clone-savings, .clone-detail-row, .clone-offer-summary,
+.clone-hero, .clone-detail-row, .clone-offer-summary,
 .landing-delivery, .hb-letter, .two-grid, .question-modules {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -181,8 +190,8 @@ main:not(#view) > :is(section, aside, header) + :is(section, aside, header),
   margin-block-start: 2.4em;
 }
 .clone-offer-amount, .price, .quote-price { display: block; font-size: 1.75em; font-weight: 400; }
-.clone-offer-amount span:not([data-type-in]), .clone-price span:not([data-type-in]), .clone-math span:not([data-type-in]) { display: block; font-size: 1rem; }
-.clone-price strong, .clone-math strong { font-size: 1.65em; }
+.clone-offer-amount span:not([data-type-in]), .clone-price span:not([data-type-in]) { display: block; font-size: 1rem; }
+.clone-price strong { font-size: 1.65em; }
 .home-small, .small, .newsletter-note, .clone-small, .hero-footnote, .blog-meta, .blog-pill, .comparison-footnote { font-size: max(.875rem, .84em); }
 .static-hero nav, .clone-actions, .hero-buttons, .hero-actions, .services-jump, .source-links, .cta-actions,
 .cta-buttons, .questions-actions, .blog-meta, .website-menu-list {
@@ -191,14 +200,41 @@ main:not(#view) > :is(section, aside, header) + :is(section, aside, header),
 .services-jump, .hero-actions, .hero-buttons, .website-menu-list { font-size: 1.15em; }
 .website-menu-list { padding: 0; list-style: none; }
 .website-menu-list li { margin: 0; }
-.website-menu-action, .feature-icon, .card-index, .landing-step-number, .hb-place-icon { display: none; }
+.website-menu-action { display: none; }
+
+/* Pixel drawings follow the text, including inverted menu and footer colors. */
+.pixel {
+  display: inline-block;
+  width: 1.1em;
+  height: 1.1em;
+  margin-inline-end: .45em;
+  vertical-align: -.18em;
+  flex: none;
+  pointer-events: none;
+}
+.directory .pixel, h1 .pixel { width: .93em; height: .93em; vertical-align: -.1em; }
+:is(.clone-price dl, .landing-facts) dt:has(.pixel) + dd { margin-inline-start: 1.55em; }
+:is(.home-offer, .pricing-card, .service-card, .benefit-card, .feature-card) .pixel {
+  width: 1.45em;
+  height: 1.45em;
+  vertical-align: -.31em;
+}
+@media (min-width: 701px) {
+  :is(.pricing-card, .service-card, .benefit-card) .pixel {
+    display: block;
+    margin-bottom: .48em;
+    width: 1.7em;
+    height: 1.7em;
+  }
+}
+
 .services-grid, .grid, .features-grid, .pricing-grid, .benefit-grid, .flow-steps, .process-grid, .landing-facts, .services-hit-list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 19em), 1fr));
   gap: 1.4em 3vw;
   margin-block: 1.6em;
 }
-.pricing-card h2 { font-size: 1.5em; }
+.pricing-card h3 { margin-top: 0; }
 .service-card :first-child, .flow-step h3, .card h3, .benefit-grid h3, .process-grid li { margin-top: 0; }
 .service-price, .price-note, .services-hit strong, dt { font-weight: bold; display: block; }
 .landing-demo, .prep-note { margin-top: 2em; }
@@ -210,7 +246,7 @@ main:not(#view) > :is(section, aside, header) + :is(section, aside, header),
 details > :last-child { margin-bottom: 1.5em; }
 .demo-tiles, .demo-bar, .hb-breadcrumb { display: flex; flex-wrap: wrap; gap: .5em 1.4em; }
 .hb-breadcrumb { margin-bottom: 2em; }
-.hb-page .process-grid { list-style: none; padding: 0; }
+.process-grid { list-style: none; padding: 0; }
 /* Each drawing uses its widest row and the font's .6em character advance. */
 .ascii-art { display: block; container-type: inline-size; min-width: 0; }
 .ascii-art > :is(pre, span) {
@@ -282,7 +318,7 @@ main:has([data-actions]) > :is(section, header):last-child { margin-bottom: var(
 }
 :where(main:has([data-actions])) h3 { font-size: clamp(1.3rem, min(2vw, 3.4svh), 2.5rem); }
 :where(main:has([data-actions])) p { text-wrap: pretty; line-height: 1.5; }
-:is(.home-kicker, .section-number, .website-menu-kicker, .static-kicker, .eyebrow) {
+:is(.home-kicker, .section-label, .website-menu-kicker, .static-kicker, .eyebrow) {
   font-size: max(.9rem, .9em);
 }
 .home .home-intro + #static { margin-top: 0; }
@@ -369,7 +405,7 @@ main:has([data-actions]) > :is(section, header):last-child { margin-bottom: var(
 }
 @media (min-width: 701px) {
   main:has([data-actions]) { font-size: clamp(1rem, min(1.45vw, 2.35svh), 1.5rem); }
-  main > :is(.landing-hero,.landing-delivery,.hb-letter,.clone-hero,.clone-savings) { display: grid; }
+  main > :is(.landing-hero,.landing-delivery,.hb-letter,.clone-hero) { display: grid; }
   .home-about-inner, main > :is(.home-work,.home-static,.landing-example,.clone-note,.move-pair) {
     display: grid;
     grid-template-columns: var(--split);
@@ -384,11 +420,11 @@ main:has([data-actions]) > :is(section, header):last-child { margin-bottom: var(
   .home-offers { grid-area: 1 / 2 / 3; }
   .home-offer + .home-offer { margin-top: 1.6em; }
   .home-work .home-small { margin-block: 0; align-self: end; }
-  .home-work h2, .home-static h2, .landing-delivery h2, .hb-letter h2, .clone-savings h2,
+  .home-work h2, .home-static h2, .landing-delivery h2, .hb-letter h2,
   .landing-example h2, .clone-note h2 { font-size: clamp(2rem, min(4.15vw, 7svh), 5.2rem); }
   .home-about-inner h2 { font-size: clamp(2rem, min(5.65vw, 9svh), 7rem); }
   .home-about .ascii-art { width: min(100%, 24em, 55svh); }
-  .home-kicker, .section-number, .landing-kicker, .hb-letter-copy p:first-child { margin-top: 0; }
+  .home-kicker, .section-label, .landing-kicker, .hb-letter-copy p:first-child { margin-top: 0; }
   .landing-hero h1 { font-size: clamp(2.1rem, min(4.35vw, 7.1svh), 6rem); }
   .landing-hero .hero-footnote { margin-bottom: 0; }
   .pricing-page .hero p { font-size: clamp(1.4rem, 2.9vw, 3.5rem); max-width: 34ch; }
@@ -415,8 +451,7 @@ main:has([data-actions]) > :is(section, header):last-child { margin-bottom: var(
   .move-pair h3, .clone-detail-row h3 { font-size: clamp(1.65rem, 2.8vw, 3rem); margin-top: 0; }
   .clone-details .clone-detail-row { align-items: start; margin-top: 1em; }
   .clone-detail-row p:first-child { margin-top: 0; }
-  .clone-savings .clone-small { grid-column: 1 / -1; max-width: 90ch; margin: 0; }
-  .clone-math > div + div, .clone-price dl > div + div { margin-top: .75em; }
+  .clone-price dl > div + div { margin-top: .75em; }
   .clone-hero h1 { font-size: clamp(2.2rem, min(4.5vw, 7.8svh), 6rem); }
   .clone-price strong, .clone-offer-amount { font-size: 2.8em; }
   .clone-offer-summary { margin-top: 1em; align-items: center; }
@@ -439,7 +474,9 @@ main:has([data-actions]) > :is(section, header):last-child { margin-bottom: var(
   .hb-hometown-mark { width: min(100%, 20em, 43svh); margin-bottom: 0; }
   .hb-breadcrumb { margin-bottom: 1em; }
   .landing-demo { padding: 1.2em; }
-  .pricing-grid .pricing-card h2 { font-size: 1.45em; }
+  .pricing-card { display: flex; flex-direction: column; align-items: start; }
+  .pricing-card a { margin-top: auto; }
+  .pricing-card .price-note { margin-block: 0; }
   .comparison-scroll-hint { display: none; }
   .comparison-wrap table, .comparison-table-wrap table { font-size: max(1rem, .88em); line-height: 1.4; }
   .comparison :is(td, th) { padding-block: .3em; }
@@ -603,13 +640,43 @@ legend { padding: 0; margin-bottom: .6em; }
 .pay-field, .quote-field { display: grid; gap: 4px; align-content: start; min-width: 0; }
 :is(.pay-field, .quote-field, .newsletter-form) label, #search label { font-weight: 700; }
 .pay-form button { justify-self: start; }
-.pay-success:not([data-visible=true]), .quote-result.locked { display: none; }
+.pay-success:not([data-visible=true]) { display: none; }
 .quote-fields, .quote-check-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .quote-field.full { grid-column: 1 / -1; }
 .quote-check { display: flex; gap: .65em; align-items: flex-start; cursor: pointer; }
 .quote-section, .quote-result { margin-top: 2.2em; }
 .quote-checks { margin-top: 1em; }
 .quote-status { display: block; }
+.quote-page { min-height: 100svh; }
+.quote-choice { max-width: 34em; margin-block: 1.5em; }
+.quote-start { display: grid; gap: 1.5em 5vw; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22em), 1fr)); margin-top: 5svh; }
+.quote-start a { font-size: clamp(1.45rem, 2.3vw, 2.6rem); }
+.quote-start p { max-width: 44ch; }
+.quote-page #renewal [data-calculator] { margin-top: .8em; }
+.quote-form > fieldset > legend { font-size: clamp(1.65rem, 3.25vw, 4rem); line-height: 1.15; }
+.quote-form #review { margin-top: 3em; }
+.quote-form #review p { max-width: 64ch; }
+.quote-form #review h2 { margin-bottom: .25em; }
+.quote-send { background: var(--ink); color: var(--paper); padding: .35em .6em; text-decoration: none; outline-color: var(--ink); }
+.quote-send:hover { text-decoration: underline; }
+.quote-status:not(:empty) { margin-top: .75em; }
+.quote-form .quote-price { font-weight: 700; margin: .45em 0; }
+.renewal-check .quote-form { max-width: 68em; }
+[data-calculator] { display: grid; gap: 1.2em 5vw; margin: 1.5em 0; }
+[data-calculator] p:first-child { margin-top: 0; }
+.bill-fields { display: grid; align-items: end; gap: .75em; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); }
+.renewal-inputs details .quote-field { margin-top: .65em; }
+.renewal-math output { display: grid; gap: .3em; }
+.renewal-math output strong { font-size: clamp(1.65rem, 2.6vw, 3.5rem); line-height: 1.15; max-width: 19ch; margin: .2em 0 .45em; text-wrap: balance; }
+.renewal-math output span:last-child { margin-top: .7em; }
+.renewal-math .small { max-width: 56ch; }
+@media (min-width: 801px) {
+  [data-calculator] { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .renewal-check #review { margin-top: var(--section-space); min-height: var(--frame); align-content: center; }
+}
+@media (max-width: 380px) {
+  .bill-fields { grid-template-columns: minmax(0,1fr); }
+}
 .newsletter-fields {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -650,14 +717,15 @@ form button[type=submit]:disabled::after {
 .type-switch input { width: auto; margin-right: .5em; accent-color: var(--ink); }
 .qr-preview svg { width: min(100%, 19rem); height: auto; }
 .qr-preview { margin-top: 1em; }
-.live-tag, .step, .empty-preview span { display: none; }
+.live-tag, .empty-preview span { display: none; }
 .download-actions button:disabled { text-decoration: none; cursor: default; }
 
 @media (min-width: 701px) {
   .pay-shell, .quote-page, .qr-app { font-size: clamp(1rem, min(1.4vw, 2.15svh), 1.375rem); }
   .pay-layout, .quote-hero { display: grid; column-gap: 4vw; grid-template-columns: 1fr 1.8fr; }
   .pay-note, .pay-form { margin-top: 0; }
-  .quote-hero { align-items: center; grid-template-columns: 1fr 1.3fr; }
+  .quote-hero { align-items: center; grid-template-columns: 1fr 1fr; }
+  .quote-hero h1 { font-size: min(4.5vw, 5rem); }
   .quote-hero p { margin-block: 0; }
   .quote-section { margin-block: clamp(2.5rem,7svh,5rem); }
   .qr-notes { grid-template-columns: repeat(3, minmax(0,1fr)); }
@@ -688,7 +756,10 @@ form button[type=submit]:disabled::after {
   .actions { width: 100%; line-height: 1.35; gap: 0 1.25em; justify-content: flex-start; }
   .actions a, .actions button, .home .actions:empty { min-height: 2.65em; }
   [data-view=colors] .actions { display: none; }
-  .directory { font-size: 1.8rem; }
+  .directory { grid-template-columns: repeat(2, minmax(0, 1fr)); font-size: clamp(1.1rem, 6.45vw, 1.85rem); }
+  .directory :is(a, button) { min-height: 1.65em; }
+  .home-offer h3 { display: flex; align-items: center; }
+  .clone-price dl > div + div { margin-top: .5em; }
   .commands:has([data-stop]:not([hidden])) { order: 1; width: 100%; justify-content: space-between; }
   .resources { font-size: 1rem; gap: .85em 1.4em; margin-block: 1.6em; }
   main:has([data-actions]) {
@@ -714,7 +785,7 @@ form button[type=submit]:disabled::after {
   .home-static p { margin-block: .7em; line-height: 1.36; }
   .home .home-contact { padding-block: .5rem; }
   .home-offer-action { margin-top: .3em; }
-  .clone-hero, .clone-savings, .clone-detail-row,
+  .clone-hero, .clone-detail-row,
   .clone-offer-summary, .landing-delivery, .hb-letter, .two-grid, .question-modules, .quote-check-grid { grid-template-columns: 1fr; gap: .6em; }
   .home-offer-action p, .home-offer h3 { margin-top: 0; }
   .home-offer-action strong { font-size: 1.25em; }
@@ -760,4 +831,30 @@ form button[type=submit]:disabled::after {
   main { padding: 0; }
   .home-intro { min-height: 0; }
   :root { --paper: white !important; --ink: black !important; --display: black !important; }
+}
+
+/* Proof and practical examples */
+.scope-list h3 { margin: 1.1em 0 .35em; }
+.scope-list h3:first-child { margin-top: 0; }
+.scope-list p { margin: 0 0 .6em; }
+.rv-example img, .contractor-sample img { display: block; width: 100%; height: auto; }
+.rv-example figcaption, .contractor-sample figcaption { font-size: max(.875rem, .8em); margin-top: .5em; }
+.contractor-sample img { max-height: 32svh; object-fit: cover; object-position: center 55%; }
+.sample-request .quote-field { margin-bottom: 1em; }
+.sample-request output:not(:empty) { display: block; margin-top: 1em; }
+@media (max-width: 700px) {
+  .rv-example figure, .scope-list { margin-top: 1.3em; }
+  .contractor-sample img { max-height: 17svh; }
+  .contractor-sample figure, .sample-request { margin-top: .75em; }
+  .contractor-sample p, .sample-request .quote-field { margin-block: .45em; }
+  .contractor-sample h3 { font-size: 1.16em; }
+  .pricing-grid, #web-design-services .services-grid { gap: .95em; margin: .8em 0 0; }
+  .pricing-card :is(h3,p), #web-design-services .service-card :is(h3,p,details), #website-cloning :is(h3,p,dl) { margin-block: .35em; line-height: 1.36; }
+  #website-cloning .clone-offer-summary { margin-top: .5em; }
+  #new-site p, #new-site h3, .builder-pricing p { line-height: 1.36; margin-block: .45em; }
+  [data-calculator] { gap: .65em; margin: 1em 0; }
+  [data-calculator] p { line-height: 1.36; margin-block: .6em; }
+  .renewal-math output { gap: .15em; }
+  .renewal-math output strong { margin-bottom: .2em; }
+  .renewal-math output span:last-child { margin-top: .4em; }
 }

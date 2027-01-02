@@ -32,6 +32,17 @@ try {
     await page.evaluate(() => document.fonts.ready);
     assert.equal(await page.locator('main:visible').count(), 1, route);
     assert.equal(await page.locator('.wordmark').count(), 1, route);
+    const numberedHeadings = await page.locator('main :is(h2, h3, .section-label, .section-heading p, .blog-toc a)')
+      .evaluateAll(nodes => nodes.map(el => el.textContent.trim()).filter(text => /^\d+\s*[./]\s+/.test(text)));
+    assert.deepEqual(numberedHeadings, [], route + ' should have unnumbered headings');
+    assert.ok(await page.locator('.process-grid > li').evaluateAll(items =>
+      items.every(item => getComputedStyle(item).listStyleType === 'none')),
+      route + ' should have no visible process markers');
+    assert.equal(await page.locator('[data-pixel]:not(:has(> svg.pixel))').count(), 0, route + ' has an unknown drawing');
+    assert.ok(await page.locator('svg.pixel').evaluateAll(icons => icons.length && icons.every(icon =>
+      icon.getAttribute('aria-hidden') === 'true' && icon.getAttribute('focusable') === 'false' &&
+      icon.getAttribute('fill') === 'currentColor' && icon.parentElement.textContent.trim()
+    )), route + ' icons should be decorative, with text labels');
     if (await page.locator('main [data-actions]').count()) {
       assert.ok(await page.isVisible('main.section-actions'), route + ' has unresolved section links');
     }
@@ -127,6 +138,8 @@ try {
       getComputedStyle(document.querySelector('.site-footer')).color,
     ]);
     assert.deepEqual([dockBg, footerBg, footerInk], [paper, ink, paper]);
+    assert.equal(await page.locator('.actions .pixel').first().evaluate(el => getComputedStyle(el).fill), ink);
+    assert.equal(await page.locator('#newsletter-heading .pixel').evaluate(el => getComputedStyle(el).fill), paper);
     await page.click('.palette');
     await page.click('[data-reset]');
     await page.click('[data-part="text"]');
@@ -146,9 +159,10 @@ try {
     assert.ok(await page.isVisible('.home-intro + #static'), 'explain ownership directly after the homepage headline');
     assert.equal(await page.locator('.home-intro a').count(), 0);
     assert.equal(await page.locator('#static').getAttribute('tabindex'), null);
-    await checkSection('#static', ['/services/300-website-clone/', '/static-websites/']);
+    await checkSection('#static', ['/services/300-website-clone/', '/services/300-website-clone/#renewal']);
     assert.equal(await page.textContent('#static [data-type-in]'), '$0/month');
-    await checkSection('#work', ['/services/300-website-clone/', '/get-a-quote/']);
+    assert.ok(await page.isVisible('#static a[href="/blog/the-rv-krew/"]'));
+    await checkSection('#work', ['/services/300-website-clone/', '/pricing/#new-site']);
     assert.equal(await page.locator('#work .type-detail').count(), 0);
     await checkSection('#about', [mail, tel]);
     const art = await page.locator('#about .ascii-art').boundingBox();
@@ -174,7 +188,7 @@ try {
     await page.keyboard.press('Tab');
     assert.equal(await page.locator(':focus').getAttribute('href'), tel);
     await page.keyboard.press('Tab');
-    await checkSection('#static', ['/services/300-website-clone/', '/static-websites/']);
+    await checkSection('#static', ['/services/300-website-clone/', '/services/300-website-clone/#renewal']);
     await checkSection('#get-in-touch', []);
     const renewal = page.locator('#get-in-touch nav a');
     assert.deepEqual((await renewal.allTextContents()).map(s => s.trim()), ['get a quote', 'text', 'call']);
@@ -185,7 +199,7 @@ try {
         style.color === getComputedStyle(document.documentElement).backgroundColor;
     }));
     assert.deepEqual(await renewal.evaluateAll(links => links.map(a => a.getAttribute('href'))),
-      ['/get-a-quote/', 'sms:+17149883466', tel]);
+      ['/get-a-quote/?service=simple-clone', 'sms:+17149883466', tel]);
     assert.ok(await renewal.evaluateAll(links => links.every((link, i) => {
       const r = link.getBoundingClientRect();
       return r.width <= innerWidth && r.height >= 40 && (!i || r.top >= links[i-1].getBoundingClientRect().bottom - 1);
@@ -225,6 +239,10 @@ try {
     await page.waitForSelector('#contact', { state: 'hidden' });
     assert.equal(await page.evaluate(() => scrollY), y);
     await page.click('[data-open="menu"]');
+    assert.ok(await page.locator('.directory').evaluate(nav =>
+      nav.scrollWidth <= nav.clientWidth + 1 &&
+      [...nav.children].every(el => el.querySelector('svg.pixel') && el.textContent.trim())
+    ), 'menu icons should fit next to their labels');
     const current = page.locator('#menu [aria-current]');
     assert.equal(await current.getAttribute('href'), '/');
     assert.ok(await current.evaluate(link => {
@@ -373,20 +391,69 @@ try {
     await page.getByRole('link', { name: 'Move your website for $300' }).waitFor();
   }
   await page.getByRole('link', { name: 'Move your website for $300' }).click();
-  await page.locator('.actions a[href="/get-a-quote/?service=simple-clone"]').click();
-  await page.waitForURL('**/get-a-quote/?service=simple-clone');
-  assert.equal(await page.inputValue('#service'), 'simple-clone');
-  assert.equal(await page.textContent('#service option:checked'), 'Move my website — $300');
+  await page.click('.actions a[href="#renewal"]');
+  await page.waitForURL('**/300-website-clone/#renewal');
+  const comparison = page.locator('[data-calculator] output');
+  assert.match(await comparison.textContent(), /Example at .*420 saved.*15 months/);
+  assert.equal(await page.inputValue('#bill'), '');
+  await page.fill('#bill', '200');
+  await page.selectOption('#period', 'yearly');
+  assert.match(await comparison.textContent(), /300 saved.*18 months/);
+  await page.click('[data-calculator] summary');
+  await page.fill('#ongoing', '50');
+  await page.fill('#extra', '150');
+  assert.match(await comparison.textContent(), /Even after three years/);
+  await page.fill('#ongoing', '250');
+  assert.match(await comparison.textContent(), /600 extra.*stay put/);
+  await page.click('[data-reset-costs]');
+  assert.equal(await page.inputValue('#bill'), '');
+  assert.equal(await page.inputValue('#extra'), '0');
+  assert.equal(await page.inputValue('#ongoing'), '0');
+  await page.fill('#bill', '20');
+  await page.locator('#bill').press('Enter');
+  assert.ok(!requests.has('/api/quote'));
+  await page.fill('#existing-url', 'example.com');
   await page.fill('#email', 'test@example.com');
-  await page.fill('#phone', '7145550100');
   await page.fill('#notes', 'Preserve this draft');
   await page.click('.utility [data-phone-contact]');
   await page.click('[data-close]');
   assert.equal(await page.inputValue('#notes'), 'Preserve this draft');
   await page.click('#quote-form [type=submit]');
-  await page.waitForSelector('.quote-result.unlocked');
-  assert.equal(requests.get('/api/quote').service, 'simple-clone');
-  assert.equal(await page.textContent('#quote-price'), '$300');
+  await page.getByText('Sent. Check your email', {exact: false}).waitFor();
+  assert.deepEqual(requests.get('/api/quote'), {
+    email: 'test@example.com', phone: '', notes: 'Preserve this draft', company: '',
+    existingUrl: 'https://example.com/', service: 'simple-clone',
+    renewal: { bill: '20', period: 'monthly', ongoing: '0', extra: '0' },
+  });
+
+  await page.goto('/get-a-quote/?service=simple-clone');
+  assert.equal(await page.inputValue('#service'), 'simple-clone');
+  assert.ok(await page.isHidden('#project') && await comparison.isVisible());
+  assert.ok(await page.locator('#bill').evaluate(el => el.validity.valueMissing));
+  await page.fill('#bill', '12.50');
+  await page.selectOption('#service', 'new-static-site');
+  assert.ok(await page.isVisible('#project') && await comparison.isHidden());
+  assert.equal(await page.textContent('#quote-price'), '$1,500–$3,750');
+  await page.selectOption('#pages', '10');
+  assert.equal(await page.textContent('#quote-price'), '$6,000–$12,000');
+  await page.fill('#email', 'test@example.com');
+  await page.click('#quote-form [type=submit]');
+  await page.getByText('Sent. Check your email', {exact: false}).waitFor();
+  assert.equal(requests.get('/api/quote').service, 'new-static-site');
+  assert.ok(!('renewal' in requests.get('/api/quote')));
+  await page.selectOption('#service', 'simple-clone');
+  assert.equal(await page.inputValue('#bill'), '12.50');
+  await page.goto('/get-a-quote/?service=simple-clone&easyToEdit=yes');
+  assert.equal(await page.inputValue('#service'), 'cleanup');
+  assert.ok(await page.isVisible('#project') && await comparison.isHidden());
+
+  await page.goto('/services/web-design-for-contractors/#demo');
+  await page.selectOption('#town', 'other');
+  assert.ok(await page.isDisabled('#repair'));
+  await page.selectOption('#town', 'Costa Mesa');
+  await page.selectOption('#repair', { index: 1 });
+  await page.click('#estimate-demo [type=submit]');
+  assert.match(await page.textContent('#estimate-demo output'), /Costa Mesa.*deck boards.*Nothing was sent/);
 
   await page.goto('/pay/?amount=25&for=Testing');
   await page.click('#pay-form [type=submit]');

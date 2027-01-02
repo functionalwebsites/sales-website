@@ -83,37 +83,37 @@
       <p>Your website might look fine while important updates, expired plugin licenses, and old accounts pile up behind the scenes. Eventually, those overlooked details can become expensive problems.</p>
       <p>You don’t need to become a cybersecurity expert to improve your WordPress security. Start with these practical steps—and make sure someone is responsible for keeping them done.</p>
 
-      <h2 id="update-wordpress-plugins-and-themes">1. Update WordPress, plugins, and themes</h2>
+      <h2 id="update-wordpress-plugins-and-themes">Update WordPress, plugins, and themes</h2>
       <p>WordPress updates aren’t just about new features. They can also fix security weaknesses.</p>
       <p>Keep all three parts of your website updated: WordPress itself, your plugins, and your themes. You can check available updates under <strong>Dashboard → Updates</strong>.</p>
       <p>Before updating, confirm you have a recent backup. Afterward, check your important pages and test anything customers rely on, such as booking, checkout, and contact forms. WordPress’s own <a href="https://wordpress.org/documentation/article/updating-wordpress/">update guidance</a> recommends backing up before making changes.</p>
       <p>Updates can occasionally cause compatibility problems. For a business-critical website, have your provider test significant changes on a private copy first. Avoiding updates indefinitely leaves the underlying security problem unresolved.</p>
 
-      <h2 id="remove-unused-plugins-and-themes">2. Remove plugins and themes you don’t need</h2>
+      <h2 id="remove-unused-plugins-and-themes">Remove plugins and themes you don’t need</h2>
       <p>Every plugin you keep is another piece of software to maintain.</p>
       <p>Review what’s installed. Remove plugins you no longer use, and replace tools that are no longer maintained. Download software from the official WordPress directory or the developer’s legitimate website—not a site offering “free” copies of paid products.</p>
       <p>Remove unnecessary themes, too, but keep any parent theme your active theme depends on. If you keep a default theme as a fallback, update it.</p>
       <p>Not sure what a plugin does? Check before deleting it. Something that looks unused may power your forms, backups, or page layouts. These steps fit WordPress’s broader <a href="https://developer.wordpress.org/advanced-administration/security/hardening/">security hardening guidance</a>.</p>
 
-      <h2 id="passwords-and-two-factor-authentication">3. Use unique passwords and turn on two-factor authentication</h2>
+      <h2 id="passwords-and-two-factor-authentication">Use unique passwords and turn on two-factor authentication</h2>
       <p>Use a long, unique password for every important account. A password manager makes that much easier.</p>
       <p>Then enable <strong>two-factor authentication</strong>, or 2FA. It adds another verification step when you sign in, so a stolen password alone is less useful to an attacker. WordPress recommends both strong passwords and 2FA in its <a href="https://wordpress.org/documentation/article/password-best-practices/">password security guidance</a>.</p>
       <p>Protect more than your WordPress login. Enable 2FA wherever available for your hosting account, domain registrar, and the email account used for password resets. Store recovery codes somewhere safe.</p>
       <p>Avoiding the username “admin” is a reasonable extra precaution, but don’t treat your username as a secret. Strong authentication matters much more.</p>
 
-      <h2 id="automatic-backups">4. Set up automatic backups—and make sure they work</h2>
+      <h2 id="automatic-backups">Set up automatic backups—and make sure they work</h2>
       <p>This is one of the biggest things missing from many website maintenance plans.</p>
       <p>A complete WordPress backup needs <strong>both your website files and your database</strong>. Keep multiple versions, including a copy stored separately from your website’s hosting environment. WordPress explains these requirements in its <a href="https://developer.wordpress.org/advanced-administration/security/backup/">backup guidance</a>.</p>
       <p>Choose a backup frequency based on how much work you could afford to lose. Daily backups are a practical starting point for many businesses; a busy online store may need more frequent protection.</p>
       <p>Ask your provider to test a restore. “Backups are enabled” and “we can successfully recover your website” are different promises.</p>
       <p>Backups don’t prevent hacking, but they can make recovery much less painful.</p>
 
-      <h2 id="review-user-access">5. Review who has access to your website</h2>
+      <h2 id="review-user-access">Review who has access to your website</h2>
       <p>Does a former employee still have a login? What about the contractor who finished a project two years ago?</p>
       <p>Remove access people no longer need. Before deleting a WordPress user, make sure their posts or pages are reassigned appropriately.</p>
       <p>Give each person their own account and only the permissions their work requires. Someone writing blog posts may need an Author or Editor account, rather than full Administrator access. WordPress provides <a href="https://wordpress.org/documentation/article/roles-and-capabilities/">different user roles</a> for exactly this reason.</p>
 
-      <h2 id="protect-contact-forms">6. Keep contact forms maintained and protected</h2>
+      <h2 id="protect-contact-forms">Keep contact forms maintained and protected</h2>
       <p>A contact form can be an important source of new business. You don’t need to remove it simply because visitors can type into it.</p>
       <p>The security concern is whether the software safely handles those submissions. WordPress’s <a href="https://developer.wordpress.org/apis/security/">developer security guidance</a> explains that incoming data needs appropriate checking and handling.</p>
       <p>For a small business owner, the practical steps are straightforward:</p>
@@ -127,13 +127,13 @@
       <p>CAPTCHA can help reduce automated abuse, but it doesn’t repair vulnerable software.</p>
       <p>If you don’t use a form at all, removing the unnecessary plugin is sensible. If it brings in customers, maintain it as part of your website. For more detail, read our guide to <a href="/blog/prevent-spam-on-website-forms/">preventing website form spam</a>.</p>
 
-      <h2 id="limit-login-attempts">7. Add protection against repeated login attempts</h2>
+      <h2 id="limit-login-attempts">Add protection against repeated login attempts</h2>
       <p>Automated tools can repeatedly try passwords against website login pages. Rate limiting restricts how quickly those attempts can happen.</p>
       <p>Ask your host or website provider whether login protection is already included. WordPress outlines several defenses in its <a href="https://developer.wordpress.org/advanced-administration/security/brute-force/">brute-force protection guidance</a>.</p>
       <p>A web application firewall can add another layer by filtering potentially malicious requests. Services such as Cloudflare offer these tools, but the protections depend on the features and configuration you use. <a href="https://www.cloudflare.com/learning/ddos/glossary/web-application-firewall-waf/">Cloudflare’s firewall explanation</a> describes how that filtering works.</p>
       <p>Changing your login address may reduce some automated noise. Treat it as an optional extra after the basics are covered.</p>
 
-      <h2 id="check-hosting-protection">8. Confirm what your hosting provider actually handles</h2>
+      <h2 id="check-hosting-protection">Confirm what your hosting provider actually handles</h2>
       <p>Paying for hosting doesn’t necessarily mean someone is maintaining your entire website.</p>
       <p>Ask your provider:</p>
       <ul>
@@ -144,7 +144,7 @@
       </ul>
       <p>Also confirm your site uses HTTPS. It encrypts information traveling between visitors and your website, but it doesn’t prevent every kind of attack or remove malware. Hosting, encrypted connections, and monitoring are all part of WordPress’s <a href="https://developer.wordpress.org/advanced-administration/security/hardening/">recommended security approach</a>.</p>
 
-      <h2 id="assign-maintenance-responsibility">9. Give website maintenance an owner</h2>
+      <h2 id="assign-maintenance-responsibility">Give website maintenance an owner</h2>
       <p>Security tasks are easy to postpone when everyone assumes someone else is handling them.</p>
       <p>Assign responsibility to yourself, an employee, or a website maintenance provider. Schedule regular reviews of updates, backups, user accounts, and important website functions.</p>
       <p>Make sure security alerts go to an inbox someone actually checks. A routine review is useful, but urgent security updates shouldn’t wait for next month’s appointment.</p>
@@ -159,7 +159,7 @@
         <strong>Three things to tackle today</strong>
         <p>Confirm your backups, enable 2FA, and check for outstanding security updates. Those are useful first steps toward keeping your business website dependable.</p>
       </div>
-      <p>If maintaining WordPress has become a chore, explore our <a href="/services/wordpress-to-static-rebuilds/">WordPress-to-static rebuild service</a>. We’ll help you work out whether a simpler website fits your business.</p>
+      <p>If maintaining WordPress has become a chore, explore my <a href="/services/wordpress-to-static-rebuilds/">WordPress-to-static rebuild service</a>. I’ll help you work out whether a simpler website fits your business.</p>
     </article>
     <aside id="contents" class="blog-toc" data-blog-toc aria-labelledby="toc-heading">
       <h2 id="toc-heading">Table of Contents</h2>

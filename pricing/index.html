@@ -5,6 +5,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Compare a one-time $300 website move with a new website from $1,500. Keep your files and choose where to host your site.">
+  <link rel="canonical" href="https://functionalwebsites.com/pricing/">
+  <meta property="og:url" content="https://functionalwebsites.com/pricing/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Website pricing for small businesses | Functional Websites">
+  <meta property="og:description" content="Compare a one-time $300 website move with a new website from $1,500. Keep your files and choose where to host your site.">
+  <meta property="og:image" content="https://functionalwebsites.com/pricing/share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Move it. $300. Build it. $1,500+. Keep the files. Choose your host.">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon/fw2027/icon-16.png">
   <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon/fw2027/icon-32.png">
   <link rel="icon" type="image/svg+xml" sizes="any" href="/img/favicon/fw2027/icon.svg">
@@ -13,7 +23,6 @@
   <meta name="theme-color" content="#ffffff">
   <title>Pricing — Functional Websites</title>
 
-  <script src="/stripe-checkout.js" defer></script>
 <link rel="stylesheet" href="/styles/appearance.css">
 <script src="/components/appearance.js"></script>
 </head>
@@ -22,27 +31,76 @@
 
   <!-- HERO -->
   <main id="main-content">
-  <section class="hero" data-actions="quote faq">
+  <section class="hero" data-actions="renewal build faq">
     <h1>Pricing</h1>
     <p>A <a href="/services/300-website-clone/">website move</a> costs <span data-type-in>$300</span> once. A new site starts at <span data-type-in>$1,500</span>. You keep the files either way. Edits are <span data-type-in>$150</span> an hour.</p>
-    <a class="btn btn-primary" data-dock-source href="/get-a-quote/">Get a website quote</a>
+    <nav data-dock-source aria-label="Pricing shortcuts"><a href="/services/300-website-clone/#renewal">Check my renewal</a> · <a href="#new-site" data-action="build" data-label="new site details">New site details</a> · <a href="#faq">Questions</a></nav>
 
   </section>
 
-  <section class="builder-pricing" data-actions="quote custom" aria-labelledby="services-pricing-title">
+  <section class="builder-pricing" data-actions="renewal newQuote custom" aria-labelledby="services-pricing-title">
     <div class="builder-pricing-intro">
-      <h2 id="services-pricing-title">What are you paying for?</h2>
-      <p>If your site works and the bill is the problem, start with a move. I’ll check your pages before quoting any extra work.</p>
+      <h2 id="services-pricing-title">Your options</h2>
+      <p>If the bill is the only problem, you probably don’t need a redesign.</p>
     </div>
     <div class="pricing-grid">
-      <article class="pricing-card"><h2>New website</h2><p class="price-note">From <span data-type-in>$1,500</span> · planning estimate</p><p>A fast, portable website built around your business and the people you want to reach.</p><details><summary>What’s included</summary><ul class="pricing-features"><li>Design and development scoped to your needs</li><li>Responsive layouts and accessibility at the core</li><li>Plain website files you can keep</li></ul></details><a class="pricing-cta primary" data-dock-source href="/get-a-quote/">Get a website quote</a></article>
-      <article class="pricing-card"><h2>Rebuild or cleanup</h2><p class="price-note">Quoted after reviewing your site</p><p>Keep what works. Resolve the structure, maintenance, or performance problems holding your current site back.</p><details><summary>What’s included</summary><ul class="pricing-features"><li>Existing-site review</li><li>Content and URL planning</li><li>Rebuild or focused improvements</li></ul></details><a class="pricing-cta secondary" data-dock-source href="/get-a-quote/">Discuss your current site</a></article>
-      <article class="pricing-card"><h2>Hosting and custom work</h2><p class="price-note">Scoped to your requirements</p><p>Hosting help, integrations, and custom systems when your project needs more than a set of pages.</p><details><summary>What’s included</summary><ul class="pricing-features"><li>Hosting options explained</li><li>Integration planning</li><li>Clear responsibilities and handoff</li></ul></details><a class="pricing-cta secondary" data-dock-source href="/get-a-quote/?service=custom-system" data-action="custom" data-label="custom quote">Discuss your project</a></article>
+      <article class="pricing-card">
+        <h3 data-pixel="move">Move my site</h3>
+        <p class="price-note"><span data-type-in>$300</span> once</p>
+        <p>Keep the same look and move eligible pages to free hosting.</p>
+        <a href="/services/300-website-clone/">What comes with me?</a>
+      </article>
+      <article class="pricing-card">
+        <h3 data-pixel="window">Build a new one</h3>
+        <p class="price-note">From <span data-type-in>$1,500</span></p>
+        <p>Show your work and give customers a way to get in touch.</p>
+        <a href="#new-site">See a starting example</a>
+      </article>
+      <article class="pricing-card">
+        <h3 data-pixel="wrench">Custom work</h3>
+        <p class="price-note"><span data-type-in>$150/hour</span> for edits</p>
+        <p>Ask about extra pages, payments or booking tools.</p>
+        <a href="/get-a-quote/?service=custom-system" data-action="custom" data-label="custom quote">Describe the project</a>
+      </article>
     </div>
   </section>
+
+  <section class="landing-example" id="new-site" data-actions="newQuote demo" aria-labelledby="example-title">
+    <div>
+      <p>From <span data-type-in>$1,500</span> · Example project</p>
+      <h2 id="example-title">What does that buy me?</h2>
+      <p>One page can show your work, name the towns you serve and invite an estimate request.</p>
+      <a href="/services/web-design-for-contractors/#demo" data-pixel="toolbox" data-action="demo" data-label="try the demo">Try the contractor example</a>
+    </div>
+    <div class="scope-list">
+      <h3 data-pixel="folder">You bring</h3>
+      <p>Your words, photos, contact details and design direction.</p>
+      <h3 data-pixel="pen">I build</h3>
+      <p>A mobile-friendly page with a gallery and a quote link. Try a working preview and send one round of changes.</p>
+      <h3 data-pixel="rocket">Before launch</h3>
+      <p>I set the page title and description, test links on phones and desktops, and help you publish. You keep the files.</p>
+    </div>
+  </section>
+
+  <section class="landing-example" data-actions="newQuote hosting" aria-labelledby="timing-title">
+    <div>
+      <h2 id="timing-title">How long? What’s extra?</h2>
+      <p>A small site usually takes <strong>10–25 working hours</strong>. I’ll put the price, pages, revisions and launch date in your proposal before work begins.</p>
+      <p>Extra pages, writing, custom design, additional revisions or connecting a booking system can change the price. Your domain and outside services are separate.</p>
+    </div>
+    <div class="scope-list">
+      <h3 data-pixel="disk">Handle updates yourself</h3>
+      <p>Keep a copy and use any compatible host. You can edit the code or hire someone else to do it.</p>
+      <h3 data-pixel="hosting">Hosting help · <span data-type-in>$60/year</span></h3>
+      <p>I publish the content updates you send, check they’re online and help coordinate hosting changes. <a href="/hosting/#setup">See hosting options</a>.</p>
+      <h3 data-pixel="wrench">Edits · <span data-type-in>$150/hour</span></h3>
+      <p>Ask me to change a layout, add a page or build a feature whenever you need it. No retainer required.</p>
+    </div>
+  </section>
+
   <section class="faq" data-actions="quote phone" id="faq" aria-labelledby="faq-heading">
     <h2 id="faq-heading">Before you request a quote</h2>
-    <details class="faq-item"><summary>Is $1,500 a fixed price?</summary><p>No. It is a starting planning estimate for a new build. We agree on the scope and final price before work begins.</p></details>
+    <details class="faq-item"><summary>Is $1,500 a fixed price?</summary><p>It’s the starting price. I’ll quote your actual project once I know what you need. <a href="#new-site">See an example</a>.</p></details>
     <details class="faq-item"><summary>Can you work with my existing website?</summary><p>Yes. Send me your web address and what you pay now. I’ll check whether a move makes sense and flag anything that needs rebuilding.</p></details>
     <details class="faq-item"><summary>What if my next host raises prices?</summary><p>You can take your files to another static host without buying a new design. Your web address, email, and any booking tools have their own costs.</p></details>
     <details class="faq-item"><summary>What should I include in my request?</summary><p>Your business, current website if you have one, the pages or features you need, and your preferred timing.</p></details>

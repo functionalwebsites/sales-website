@@ -22,45 +22,84 @@
   <div id="header-placeholder"><noscript><nav><a href="/">functional (websites)</a> · <a href="/services/">services</a> · <a href="/pricing/">pricing</a> · <a href="/hosting/">hosting</a> · <a href="/blog/">notes</a> · <a href="/get-a-quote/">get a quote</a> · <a href="tel:+17149883466">714-988-3466</a></nav></noscript></div>
 
   <main id="main" class="clone-page">
-    <header class="clone-hero" data-actions="moveQuote changes">
+    <header class="clone-hero" data-actions="renewal changes">
       <div>
         <p class="clone-kicker">The <span data-type-in>$300</span> website move</p>
         <h1>Keep the site.<br>Quit the builder.</h1>
-        <p class="clone-lead">I’ll move your pages to free hosting. You keep the design, words, photos, and files.</p>
-        <div class="clone-actions" data-dock-source><a class="btn btn-primary" href="/get-a-quote/?service=simple-clone" data-action="moveQuote" data-label="get a move quote">Get a quote for your move</a><a href="#what-changes" data-action="changes" data-label="what changes">See what changes</a></div>
+        <p class="clone-lead">I’ll check your site first. If it fits a free hosting plan, I can move your pages and give you the files to keep.</p>
+        <div class="clone-actions" data-dock-source><a class="btn btn-primary" href="#renewal" data-action="renewal" data-label="check my renewal">Check my renewal</a><a href="#what-changes" data-action="changes" data-label="what changes">See what changes</a></div>
         <p class="clone-small">For informational sites. Forms and bookings may cost extra. You still renew your web address.</p>
       </div>
       <aside class="clone-price" aria-label="Offer details">
         <p>WEBSITE MOVE</p><strong><span data-type-in>$300</span></strong><span>One-time price</span>
-        <dl><div><dt>New static hosting</dt><dd><span data-type-in>$0/month*</span></dd></div><div><dt>Optional edits</dt><dd><span data-type-in>$150/hour</span></dd></div><div><dt>The website files</dt><dd>Yours</dd></div></dl>
+        <dl><div><dt data-pixel="hosting">New static hosting</dt><dd><span data-type-in>$0/month</span></dd></div><div><dt data-pixel="pen">Optional edits</dt><dd><span data-type-in>$150/hour</span></dd></div><div><dt data-pixel="folder">The website files</dt><dd>Yours</dd></div></dl>
         <p class="clone-small">Before you cancel, send me your link. I’ll check what can move.</p>
       </aside>
     </header>
 
-    <section class="clone-savings" data-actions="moveQuote rvCase pricing" aria-labelledby="savings-title">
-      <div><p class="clone-kicker">A little renewal math</p><h2 id="savings-title">When does the move pay off?</h2><p>If you pay <span data-type-in>$20</span> a month, the <span data-type-in>$300</span> move pays for itself in <span data-type-in>15 months</span>. After that, you avoid <span data-type-in>$240</span> a year in hosting charges for as long as your site fits a free hosting plan.</p>
-        <a href="/blog/the-rv-krew/" data-dock-source data-action="rvCase" data-label="RV Krew case study">Read The RV Krew’s case study</a>
+    <section class="renewal-check" id="renewal" data-actions="review rvCase" aria-labelledby="savings-title">
+      <h2 id="savings-title">Check my renewal</h2>
+      <noscript><p>For a personal review, <a href="mailto:cooper@functionalwebsites.com">email Cooper</a> with your website address, renewal price and billing period.</p></noscript>
+      <form id="quote-form" class="quote-form" method="post" hidden>
+        <input class="quote-honeypot" aria-hidden="true" name="company" autocomplete="off" tabindex="-1">
+        <input type="hidden" name="service" value="simple-clone">
+        <div data-calculator></div>
+        <a href="#review" data-dock-source data-action="review" data-label="ask Cooper">Ask Cooper</a>
+        <section id="review" data-actions="text phone" aria-labelledby="review-title">
+          <h2 id="review-title" data-pixel="person">Ask Cooper</h2>
+          <p id="review-info">I’ll check what can move, what would still cost money and when I’d stay put.</p>
+          <div class="quote-fields contact-fields">
+            <div class="quote-field">
+              <label for="existing-url">Website address</label>
+              <input id="existing-url" name="existingUrl" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="example.com" required>
+            </div>
+            <div class="quote-field">
+              <label for="email">Your email</label>
+              <input id="email" name="email" type="email" autocomplete="email" maxlength="220" required>
+            </div>
+            <div class="quote-field">
+              <label for="phone">Phone (optional)</label>
+              <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="80">
+            </div>
+            <div class="quote-field">
+              <label id="notes-label" for="notes">What needs to keep working? (optional)</label>
+              <textarea id="notes" name="notes" rows="2" maxlength="2400" placeholder="Bookings, a quote form, email…"></textarea>
+            </div>
+          </div>
+          <div class="quote-submit-row">
+            <button class="quote-send" type="submit">Send to Cooper</button>
+            <span class="quote-status" id="quote-status" role="status" aria-atomic="true"></span>
+          </div>
+        </section>
+      </form>
+    </section>
+
+    <section class="move-pair" data-actions="rvCase renewal" aria-labelledby="bookings">
+      <div>
+        <h2 id="bookings">Will my booking button still work?</h2>
       </div>
-      <dl class="clone-math"><div><dt>Example current bill</dt><dd><span data-type-in>$20/month</span></dd></div><div><dt>Three years of that hosting</dt><dd><span data-type-in>$720</span></dd></div><div><dt>After the <span data-type-in>$300</span> move</dt><dd><span data-type-in>$420</span> saved</dd></div></dl>
-      <p class="clone-small">*This example covers hosting and the move only. Domain renewal, edits, and paid services are separate. Free plans have limits and can change.</p>
+      <div>
+        <p>That’s the first thing I checked for The RV Krew. Their button took customers to Wheelbase, which already handled reservations.</p>
+        <p>I moved their website for $300. They kept their web address, their bookings and the system they knew.</p>
+        <a href="/blog/the-rv-krew/" data-action="rvCase" data-label="RV Krew story" data-pixel="rv">See what moved and what stayed</a>
+      </div>
     </section>
 
-    <section class="clone-contact" data-actions="mailMove text phone" aria-labelledby="contact-title"><h2 id="contact-title">Worth moving? Let’s check.</h2><p>Send me your website address and the price on your next renewal. I’ll check what could change and what you’d actually save.</p><div class="clone-actions" data-dock-source><a class="btn btn-primary" href="sms:+17149883466">Text me</a><a class="btn btn-secondary" href="tel:+17149883466">Call 714-988-3466</a><a class="btn btn-secondary" href="mailto:cooper@functionalwebsites.com?subject=%24300%20website%20move" data-action="mailMove" data-label="send my site">Email me</a></div><p data-dock-source><a href="/get-a-quote/?service=simple-clone">Use the quote calculator</a></p></section>
-
-    <section class="clone-details" data-actions="moveQuote mailMove" id="what-changes" aria-labelledby="details-title">
+    <section class="clone-details" data-actions="renewal email" id="what-changes" aria-labelledby="details-title">
       <h2 id="details-title">What comes with you?</h2>
-      <div class="clone-detail-row"><h3>What you get for <span data-type-in>$300</span></h3><div><p>I’ll check your site and flag anything that can’t move before you commit. We’ll agree on which pages to bring over.</p><p>I’ll copy those pages as they look today, put them on free hosting, and give you the files. Redesigns and content changes cost extra.</p></div></div>
+      <div class="clone-detail-row"><h3 data-pixel="move">What you get for <span data-type-in>$300</span></h3><div><p>I’ll check your site and flag anything that can’t move before you commit. We’ll agree on which pages to bring over.</p><p>Before the switch, I’ll show you a preview. Try the most important thing a customer does, like booking a visit. I’ll check the links and flag any old addresses that need redirects.</p><p>Once you approve, I’ll connect your domain, check the live pages and give you the files and hosting access. Keep your old plan until everything works. Redesigns and edits cost extra.</p></div></div>
     </section>
-    <section class="move-pair" data-actions="moveQuote mailMove">
-      <div class="clone-detail-row"><h3>What happens to forms and other features?</h3><div><p>A form can look the same and still need a new connection to your inbox. Bookings, carts, logins, and search may need work too.</p><p>I’ll flag those up front and quote setup at <span data-type-in>$150/hour</span>. Outside services may charge their own fees. For simple inquiries, a phone or email link may do the trick.</p></div></div>
-      <div class="clone-detail-row"><h3>Can I edit it later?</h3><div><p>Yes. The drag-and-drop editor stays behind, so changes mean editing code. You can do it yourself or hire any web developer.</p><p>I charge <strong><span data-type-in>$150</span> per hour</strong> for edits or optional code cleanup to make future changes easier. We’ll agree on the work first.</p></div></div>
+    <section class="move-pair" data-actions="renewal email">
+      <div class="clone-detail-row"><h3 data-pixel="plug">What happens to forms and other features?</h3><div><p>A form can look the same and still need a new connection to your inbox. Bookings, carts, logins, and search may need work too.</p><p>I’ll flag those up front and quote setup at <span data-type-in>$150/hour</span>. Outside services may charge their own fees. For simple inquiries, a phone or email link may do the trick.</p></div></div>
+      <div class="clone-detail-row"><h3 data-pixel="pen">Can I edit it later?</h3><div><p>Yes. The drag-and-drop editor stays behind, so changes mean editing code. You can do it yourself or hire any web developer.</p><p>I charge <strong><span data-type-in>$150</span> per hour</strong> for edits or optional code cleanup to make future changes easier. We’ll agree on the work first.</p></div></div>
     </section>
-    <section class="move-pair" data-actions="moveQuote mailMove">
-      <div class="clone-detail-row"><h3>Do I really own the files?</h3><div><p>Yes. You get the page code and the images and other files you have rights to use. Keep a backup. If your new host raises prices, you or any web designer can move those files to another static host.</p></div></div>
-      <div class="clone-detail-row"><h3>What will I still pay for?</h3><div><p>You’ll still renew your web address and pay for services you keep, like business email or booking software. We’ll check what’s bundled into your bill before you cancel.</p><p>You need to own the site or have permission to copy it. Stores and member portals may need a different hosting plan.</p></div></div>
+    <section class="move-pair" data-actions="renewal email">
+      <div class="clone-detail-row"><h3 data-pixel="disk">Do I really own the files?</h3><div><p>Yes. You get the page code and the images and other files you have rights to use. Keep a backup. If your new host raises prices, you or any web designer can move those files to another static host.</p></div></div>
+      <div class="clone-detail-row"><h3 data-pixel="coins">What will I still pay for?</h3><div><p>You’ll still renew your web address and pay for services you keep, like business email or booking software. We’ll check what’s bundled into your bill before you cancel.</p><p>You need to own the site or have permission to copy it. Stores and member portals may need a different hosting plan.</p></div></div>
     </section>
-    <section class="clone-close" data-actions="moveQuote phone"><h2>Before you hit renew…</h2><p>Let’s see if a one-time <span data-type-in>$300</span> move beats another year on your current plan.</p><a class="btn btn-primary" href="/get-a-quote/?service=simple-clone" data-dock-source>Open the quote calculator</a></section>
+    <section class="clone-close" data-actions="renewal phone"><h2>Before you hit renew…</h2><p>If your team changes the menu every morning in the builder, keeping the editor might be worth the bill. If you last touched the site two years ago, I’d run the numbers on a <span data-type-in>$300</span> move.</p><a class="btn btn-primary" href="#renewal">Check my renewal</a></section>
   </main>
   <div id="footer-placeholder"></div><script src="/components/site.js" defer></script>
+  <script type="module" src="/get-a-quote/quote.js"></script>
 </body>
 </html>
