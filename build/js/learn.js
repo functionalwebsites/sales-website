@@ -62,6 +62,7 @@ const learning = (() => {
     audio:'Play a recording. Include a transcript for people who can’t hear it.',
     form:'Collect answers. Each field needs a name, and action says where to send the answers.',
     label:'Tell people what to enter. Match for to the input’s id so the label is clickable.',
+    range:'Drag the slider in Preview to set its starting value. Min and max set the bounds. Step sets the size of each jump.',
     input:'Ask for one value. Try type="email" to bring up an email keyboard on phones.',
     textarea:'Give people room to write a message across several lines.',
     select:'Offer a dropdown of choices. Put an <option> inside for each choice.',
@@ -114,6 +115,12 @@ const learning = (() => {
     'align-items':'In flex layouts this aligns the children across the main axis.',
     'grid-template-columns':'Try 1fr 2fr. The second column gets twice the share of free space.',
     'border-radius':'Round the corners. Try 50% on a square to make a circle.',
+    translate:'First comes the horizontal distance, then the vertical. Positive numbers move right and down.',
+    rotate:'A full turn is 360deg. Try a negative angle to turn the other way.',
+    scale:'1 is the original size. Try 0.5 to shrink it by half.',
+    'animation-name':'This connects an element to an @keyframes rule of the same name.',
+    'animation-duration':'How long one pass takes. Try 2s or 500ms.',
+    'animation-timing-function':'Choose how the speed changes between frames. Linear keeps it constant.',
     filter:'Change how the element looks. Try invert(1) to flip the colors.',
     opacity:'Fade the whole element, including its children. At 0 it can still receive clicks.'
   };
@@ -212,6 +219,7 @@ const learning = (() => {
     for (let n=syntax;n;n=n.parent) {
       if (/Comment/.test(n.name)) return show('','Comment','A note to yourself or another person reading this file. The browser skips it.');
       if (n.name==='Declaration') return explainCSS(read(n.firstChild));
+      if (n.name==='KeyframesStatement') return explainFrames();
       if (n.name==='StyleSheet') return explainCSS();
       if (n.name==='Script') {
         const word=syntax.to-syntax.from<32 ? read(syntax) : '';
@@ -230,17 +238,22 @@ const learning = (() => {
     if (ext==='js') return show('js','JavaScript','Respond to a click or change the page. Use Properties to set up a click action.');
     show('html','HTML','Give the page structure. Put a heading inside <body> or choose one in Elements.','Find a heading',findHeading);
   }
+  function explainFrames() {
+    show('css','@keyframes','From is 0% and to is 100%. Try adding a stop at 50% and dragging the element there.');
+  }
   function visualTip() {
     if (builderSelection.layerGroup) return show('html','Layers','Deleting a parent removes its children too. Undo restores the whole selection in one step.');
     if (builderSelection.fileGroup) return show('','Files','Deleting a file can break links to it. Check your links in Preview after making a change.');
     const focused=document.activeElement;
     if (props.contains(focused)) {
       const row=focused.closest('[data-css-property]');
-      if (row) return explainCSS(row.dataset.cssProperty,row.querySelector('.input')?.value);
+      if (row) return explainCSS(row.dataset.cssProperty,row.dataset.cssProperty==='translate' ? '' : row.querySelector('.input')?.value);
       const attr=focused.closest('label')?.firstChild?.textContent.trim();
       if (attr && Object.hasOwn(attributes,attr)) return show('html',attr,attributes[attr]);
     }
+    if (animationEditor.active) return explainFrames();
     const entry=currentLayer();
+    if (entry?.node.tag==='input' && entry.node.attrs.type==='range') return show('html','<input type="range">',elements.range);
     if (entry) return explainTag(entry.node.tag,true);
     const file=siteFiles?.get(propertyPath);
     if (file?.path.endsWith('.css')) return explainCSS();
@@ -301,13 +314,24 @@ function runLearningExample(source,run,nonce) {
   style.textContent=source.css;
   document.head.append(style);
   document.body.innerHTML=source.html;
-  let queued=false;
+  let queued=false,trigger,lastTrigger;
+  // Associate synchronous DOM changes with the event that preceded them.
+  // Don't evaluate a learner's script or read the iframe from the host.
+  for (const type of ['click','focus','pointerenter','keydown']) {
+    document.addEventListener(type,event=>{
+      if (!event.isTrusted || event.target.localName!=='button') return;
+      trigger=type;
+      setTimeout(()=>{ if (trigger===type) trigger=null; },0);
+    },true);
+  }
   function snapshot() {
+    if (trigger) lastTrigger=trigger;
     if (queued) return;
     queued=true;
     requestAnimationFrame(()=>{
       queued=false;
-      send({html:document.body.innerHTML.slice(0,16000)});
+      send({event:lastTrigger,html:document.body.innerHTML.slice(0,16000)});
+      lastTrigger=null;
     });
   }
   new MutationObserver(snapshot).observe(document.body,{subtree:true,attributes:true,childList:true,characterData:true});
@@ -360,6 +384,40 @@ button.addEventListener("click", () => {
   const drafts={...example};
   const editors=new Map();
   let active='html', run=0;
+  const controls=document.getElementById('lab-interaction');
+  const listen=document.getElementById('lab-event');
+  const answer=document.getElementById('lab-answer');
+  const trace=document.getElementById('lab-trace');
+  const tips={
+    click:'Run, then click the button or press Enter on it.',
+    focus:'Run, then Tab to the button to focus it.',
+    pointerenter:'Run, then move the pointer onto the button.',
+    keydown:'Run, then press a key while the button has focus.'
+  };
+  function interaction() {
+    controls.hidden=true;
+    if (active!=='js') return;
+    const values=scriptValues(drafts.js);
+    const events=values.filter(setting=>setting.event);
+    const answers=values.filter(setting=>setting.label==='answer' && typeof setting.value==='string');
+    const event=events.length===1 && Object.hasOwn(tips,events[0].value) && events[0];
+    const text=answers.length===1 && answers[0];
+    if (!event && !text) return;
+    controls.hidden=false;
+    document.getElementById('lab-tip').textContent=event ? tips[event.value] : instructions.js;
+    for (const [input,setting] of [[listen,event],[answer,text]]) {
+      input.parentElement.hidden=!setting;
+      if (!setting) continue;
+      if (input!==document.activeElement) input.value=setting.value;
+      input.oninput=()=>{
+        const value=JSON.stringify(input.value).replaceAll('<','\\u003c');
+        drafts.js=patchSource(drafts.js,[{...setting,value}]);
+        editors.get('js').editor.reflect(drafts.js);
+        status.textContent='Choose Run to preview your changes.';
+        interaction();
+      };
+    }
+  }
   function choose(key) {
     active=key;
     for (const tab of tabs) {
@@ -372,6 +430,7 @@ button.addEventListener("click", () => {
           'aria-label':'Practice '+tab.textContent,'aria-describedby':'lab-tip','data-view-only':''
         },value=>{
           drafts[name]=value;
+          if (name==='js') interaction();
           status.textContent='Choose Run to preview your changes.';
         });
         editors.set(name,{pane,editor});
@@ -379,6 +438,7 @@ button.addEventListener("click", () => {
       editors.get(name).pane.hidden=name!==key;
     }
     document.getElementById('lab-tip').textContent=instructions[key];
+    interaction();
   }
   const edited=()=>tabs.some(tab=>drafts[tab.dataset.lang]!==example[tab.dataset.lang]);
   let previous;
@@ -409,6 +469,7 @@ button.addEventListener("click", () => {
   }
   function preview() {
     previous=undefined;
+    trace.textContent='';
     status.textContent='';
     const nonce=crypto.getRandomValues(new Uint32Array(4)).join('');
     const policy="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'nonce-"+nonce+"'";
@@ -419,7 +480,18 @@ button.addEventListener("click", () => {
   }
   window.addEventListener('message',event=>{
     if (!lab.open || event.source!==frame.contentWindow || event.data?.run!==run) return;
-    if (typeof event.data.html==='string') showDOM(event.data.html.slice(0,16000));
+    if (typeof event.data.html==='string') {
+      const type=event.data.event;
+      if (typeof type==='string' && Object.hasOwn(tips,type)) {
+        trace.textContent='· button · '+type;
+        if (active==='js' && !controls.hidden && !listen.parentElement.hidden && listen.value===type &&
+            !status.textContent.startsWith('Choose Run')) {
+          const listener=scriptValues(drafts.js).find(setting=>setting.event);
+          if (listener) editors.get('js').editor.select(listener.from,listener.to);
+        }
+      }
+      showDOM(event.data.html.slice(0,16000));
+    }
     if (typeof event.data.error==='string') status.textContent='Check your JavaScript. '+event.data.error.slice(0,300);
   });
   document.getElementById('learn-play').onclick=()=>{
@@ -442,11 +514,13 @@ button.addEventListener("click", () => {
     if (edited() &&
         !confirm('Reset HTML, CSS and JavaScript in the playground? Your website will stay as it is.')) return;
     Object.assign(drafts,example);
+    interaction();
     for (const [name,{editor}] of editors) editor.value=drafts[name];
     preview();
   };
   lab.addEventListener('close',()=>{
     run++;
+    trace.textContent='';
     frame.removeAttribute('srcdoc');
     for (const {pane,editor} of editors.values()) { editor.destroy(); pane.remove(); }
     editors.clear();

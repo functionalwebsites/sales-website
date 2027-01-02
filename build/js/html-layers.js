@@ -149,7 +149,7 @@ const htmlPalette = [
   ['Structure', {div:'Container',section:'Section',article:'Article',header:'Header',nav:'Navigation',aside:'Aside',footer:'Footer',details:'Disclosure'}],
   ['Lists and tables', {ul:'Bulleted list',ol:'Numbered list',li:'List item',table:'Table'}],
   ['Media', {img:'Image',svg:'SVG',figure:'Figure',video:'Video',audio:'Audio'}],
-  ['Forms', {form:'Form',label:'Label',input:'Input',textarea:'Text area',select:'Select',option:'Option',fieldset:'Fieldset',progress:'Progress bar',meter:'Meter'}]
+  ['Forms', {form:'Form',label:'Label',input:'Input',range:'Range slider',textarea:'Text area',select:'Select',option:'Option',fieldset:'Fieldset',progress:'Progress bar',meter:'Meter'}]
 ];
 function htmlSnippet(tag,label) {
   if (['div','section','article','header','aside','footer'].includes(tag)) return '<'+tag+'></'+tag+'>';
@@ -165,6 +165,7 @@ function htmlSnippet(tag,label) {
     details:'<details><summary>Show details</summary><p>Details</p></details>',
     form:'<form><label>Email <input type="email" name="email"></label><button type="submit">Submit</button></form>',
     input:'<input type="text" aria-label="Your name" placeholder="Your name">',
+    range:'<input type="range" min="0" max="100" step="1" value="50" aria-label="Volume">',
     textarea:'<textarea aria-label="Message" placeholder="Message"></textarea>',
     select:'<select aria-label="Choose an option"><option>Option</option></select>',
     fieldset:'<fieldset><legend>Group</legend></fieldset>',
@@ -183,7 +184,7 @@ function mountPalette() {
       const button = document.createElement('button');
       button.type = 'button';
       button.dataset.tag = tag;
-      button.innerHTML = '<code>&lt;'+tag+'&gt;</code> '+name;
+      button.innerHTML = '<code>&lt;'+(tag==='range'?'input':tag)+'&gt;</code> '+name;
       button.onclick = () => insertMarkup(htmlSnippet(tag,name));
       group.append(button);
     }
@@ -368,6 +369,7 @@ function selectCanvasLayer(entry,event) {
 }
 function showLayerSelection(scroll = false) {
   svgDrawing.sync();
+  animationEditor.sync();
   const entry = currentLayer();
   const ids=builderSelection.layerIds();
   if (layerPage().codeHTML != null) {
@@ -411,8 +413,9 @@ function bindCanvasLayers(doc) {
   });
   canvasEditors.set(doc,installTextEditing(doc,'data-visual-layer',(id,value)=>{
     if (doc===document.getElementById('canvas-iframe').contentDocument) changeLayerText(layerNodes.find(n=>n.id===id),value,true);
-  }));
+  },(id,value)=>{ if (doc===frame.contentDocument) changeCanvasRange(id,value); }));
   svgDrawing.bind(doc);
+  animationEditor.bind(doc);
   doc.defaultView.addEventListener('click',event=>{
     const el = event.target.closest('[data-visual-layer]');
     const entry = el && layerNodes.find(n=>n.id===el.dataset.visualLayer);
@@ -650,6 +653,7 @@ function renderLayerProperties(panel,entry) {
     if (item === entry) text('strong','<'+item.node.tag+'>',crumbs);
     else action('<'+item.node.tag+'>',()=>selectLayer(item),crumbs);
   });
+  if (animationEditor.mount(form,entry)) return;
   const actions=liveSource.enabled ? text('details','') : form;
   if (actions!==form) text('summary','Element actions',actions);
   renderMovementControls(actions,entry);
@@ -665,6 +669,9 @@ function renderLayerProperties(panel,entry) {
   if (block && block.type !== 'element') {
     action('Block settings',()=>selectBlock(block.id),tools);
     action('Edit section code',()=>openSectionCode(),tools).className='edit-section-code';
+  }
+  if (!isComponentEditor() && !['br','option','source','script','style'].includes(node.tag)) {
+    text('div','').className='motion-open';
   }
   const svg = svgDrawing.root(entry);
   if (svg && raw) action('Edit SVG',()=>svgDrawing.start()).className='svg-start';
@@ -708,11 +715,12 @@ function renderLayerProperties(panel,entry) {
       }
     });
   }
+  const range=node.tag==='input' && node.attrs.type==='range';
   const fields = {
     ...svgDrawing.fields(node),
     progress:['value','max'],meter:['value','min','max','low','high','optimum'],
     a:['href','target','rel'],button:['type','name','value'],img:['src','alt','width','height','loading'],
-    input:['type','name','value','placeholder'],textarea:['name','placeholder'],label:['for'],
+    input:range ? ['type','name','min','max','step','value'] : ['type','name','value','placeholder'],textarea:['name','placeholder'],label:['for'],
     form:['action','method'],select:['name'],option:['value'],video:['src','poster'],audio:['src'],
     source:['src','type'],iframe:['src','title'],td:['colspan','rowspan'],th:['scope']
   };
@@ -722,7 +730,7 @@ function renderLayerProperties(panel,entry) {
       toast('Use a URL for this attribute.','error'); return;
     }
     const change = attributeChange(current.source,current.node,key,value);
-    const patch=live && (svg || ['progress','meter'].includes(node.tag)) && safeVisualAttribute(key) ? {attributes:{[key]:value}} : null;
+    const patch=live && (svg || range || ['progress','meter'].includes(node.tag)) && safeVisualAttribute(key) ? {attributes:{[key]:value}} : null;
     commitLayer(current,patchSource(current.source,[change]),current.node.index,live,patch);
     if (svg) svgDrawing.sync();
     if (live) form.querySelector('.css-inspector')?.dispatchEvent(new Event('refresh-sources'));
@@ -737,7 +745,8 @@ function renderLayerProperties(panel,entry) {
     if (key==='id' && fields[node.tag]) renderStyleInspector(form,entry);
     const input=field(key,node.attrs[key] ?? '',(current,value)=>editAttribute(current,key,value || (key==='alt' ? '' : null),raw),svg && ['d','points'].includes(key));
     input.dataset.attribute=key;
-    if (raw && (svg || ['progress','meter'].includes(node.tag))) addVisualControl(input,node,form);
+    if (node.tag==='input' && key==='type') input.onchange=()=>renderProps();
+    if (raw && (svg || range || ['progress','meter'].includes(node.tag))) addVisualControl(input,node,form);
   }
   const flags = {input:['disabled','required','checked'],button:['disabled'],textarea:['required','disabled'],select:['multiple','required'],option:['selected'],details:['open'],audio:['controls'],video:['controls']};
   for (const key of new Set([...(flags[node.tag] || []),...Object.keys(node.attrs).filter(k=>['hidden','readonly','autofocus'].includes(k))])) {

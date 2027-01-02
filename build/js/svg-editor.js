@@ -460,6 +460,7 @@ const svgDrawing=(()=>{
       toast('Close the SVG with </svg> before drawing.','info');
       return;
     }
+    if (animationEditor.active) { animationEditor.stop(); renderProps(); }
     active={id:svg.id,page:layerPage().id,block:svg.block};
     tool=initialTool || (svg.children.length ? 'move' : 'path');
     const width=Number(svg.node.attrs.viewBox?.trim().split(/[\s,]+/)[2]);
@@ -624,7 +625,7 @@ const svgDrawing=(()=>{
 })();
 
 function safeVisualAttribute(key) {
-  return /^(?:width|height|viewBox|preserveAspectRatio|role|aria-label|x[12]?|y[12]?|cx|cy|r[xy]?|points|d|fill|stroke|stroke-width|opacity|transform|value|min|max|low|high|optimum)$/.test(key);
+  return /^(?:width|height|viewBox|preserveAspectRatio|role|aria-label|x[12]?|y[12]?|cx|cy|r[xy]?|points|d|fill|stroke|stroke-width|opacity|transform|value|min|max|step|low|high|optimum)$/.test(key);
 }
 
 // The text field remains authoritative so CSS colors, percentages and other
@@ -632,7 +633,8 @@ function safeVisualAttribute(key) {
 function addVisualControl(input,node,form) {
   const key=input.dataset.attribute;
   const paint=['fill','stroke'].includes(key);
-  const gauge=key==='value' && ['progress','meter'].includes(node.tag);
+  const range=node.tag==='input' && node.attrs.type==='range';
+  const gauge=key==='value' && (range || ['progress','meter'].includes(node.tag));
   if (!paint && !gauge && !/^(?:x[12]?|y[12]?|cx|cy|r[xy]?|width|height|opacity|stroke-width)$/.test(key)) return;
   if (node.tag==='svg' && ['width','height'].includes(key)) return;
   const control=document.createElement('input');
@@ -657,7 +659,15 @@ function addVisualControl(input,node,form) {
     if (gauge) {
       const attrs=currentLayer().node.attrs;
       min=Number(attrs.min || 0);
-      max=Number(attrs.max || 1);
+      max=Number(attrs.max || (range?100:1));
+      if (range) control.step=attrs.step || '1';
+    }
+    if (range) {
+      control.min=min;
+      control.max=max;
+      control.value=input.value;
+      control.disabled=min>=max;
+      return;
     }
     const number=Number(input.value);
     control.disabled=!Number.isFinite(number) || !Number.isFinite(min+max) || min>=max;

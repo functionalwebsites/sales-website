@@ -262,12 +262,13 @@ function stylesheetFields(form,file,write) {
 }
 
 // Inspect syntax only. A literal is editable when it is the entire value of
-// a binding, object property or assignment. Never run a script to read it.
+// a binding, object property, assignment or a supported listener's event name. Never run a script to read it.
+const interactionEvents=['click','focus','pointerenter','keydown','input','change','submit'];
 function scriptValues(source) {
   const values=[];
   const tree=EditorKit.js().language.parser.parse(source);
   const text=node=>source.slice(node.from,node.to);
-  function collect(node,label) {
+  function collect(node,label,event=false) {
     if (!node || !label) return;
     const literal=text(node);
     if (node.name==='ObjectExpression') {
@@ -285,10 +286,18 @@ function scriptValues(source) {
         value=literal.startsWith("'") ? JSON.parse('"'+literal.slice(1,-1).replace(/\\'|\\.|"/g,s=>s==="\\'"?"'":s==='"'?'\\"':s)+'"') : JSON.parse(literal);
       } catch { return; }
     } else return;
-    values.push({from:node.from,to:node.to,label,value});
+    if (event && !interactionEvents.includes(value)) return;
+    values.push({from:node.from,to:node.to,label,value,event});
   }
   tree.iterate({enter({node}) {
-    if (node.name==='VariableDeclaration') {
+    if (node.name==='CallExpression') {
+      const member=node.getChild('MemberExpression');
+      const args=node.getChild('ArgList');
+      const event=args?.getChild('(')?.nextSibling;
+      // Leave callbacks, expressions and custom events to the source editor.
+      if (member && text(member.lastChild)==='addEventListener' && event?.name==='String' &&
+          event.nextSibling?.name===',') collect(event,'Listen for',true);
+    } else if (node.name==='VariableDeclaration') {
       for (const key of node.getChildren('VariableDefinition')) {
         const eq=key.nextSibling;
         if (eq?.name==='Equals') collect(eq.nextSibling,text(key));
@@ -313,7 +322,11 @@ function scriptFields(form,file,write,linked) {
     const name=setting.label==='buttonLabel'?'Button label':setting.label==='textAfterClick'?'Text after click':setting.label;
     const n=(occurrences.get(name)||0)+1;
     occurrences.set(name,n);
-    const input=fileField(form,n>1?name+' ('+n+')':name,type==='boolean'?'checkbox':type==='number'?'number':setting.value.includes('\n')?'textarea':'text',setting.value);
+    const input=fileField(form,n>1?name+' ('+n+')':name,setting.event?'select':type==='boolean'?'checkbox':type==='number'?'number':setting.value.includes('\n')?'textarea':'text',setting.value);
+    if (setting.event) {
+      for (const value of interactionEvents) input.append(new Option(value,value));
+      input.value=setting.value;
+    }
     input.dataset.scriptValue='';
     input.scriptRange=setting;
     if (type==='number') input.step='any';

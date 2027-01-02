@@ -73,7 +73,8 @@
         <p>Leave <strong>Learn as I go</strong> checked during setup or switch on <strong>Learn</strong> beside Properties and Code. Your browser remembers the setting. All the editing tools work either way.</p>
         <p>Search Elements for “photo” to find <code>&lt;img&gt;</code> or “menu” to find <code>&lt;nav&gt;</code>. Select an element, focus a style control or place the cursor in Code to see what it does.</p>
         <p>Open <strong>Playground</strong> and choose <strong>Show Answer</strong> in Preview. The question changes into a definition of the DOM. Compare the highlights in <strong>Live DOM</strong> with the original HTML. In JavaScript, rewrite the answer in your own words, choose <strong>Run</strong> and try the button again.</p>
-        <p>Playground edits stay separate from your website and disappear on reload.</p>
+        <p>In the <strong>JavaScript</strong> tab, set <strong>Listen for</strong> to <code>focus</code>. Watch the first argument of <code>addEventListener</code> change. Choose <strong>Run</strong>, then use Tab to reach the button. Why did the answer appear before you clicked? The browser fired a focus event. Live DOM shows the event and the words that changed.</p>
+        <p>Playground edits stay separate from your website and disappear on reload. In a real project, open a JavaScript file in <strong>Both</strong>. Simple event names in <code>addEventListener</code> calls also get a <strong>Listen for</strong> control. Keep keyboard access in mind. A native button’s <code>click</code> works with touch, a mouse and the keyboard.</p>
         <h3>Can you turn a square into a circle with one number?</h3>
         <p><a href="/docs/getting-started/round-me-out.zip" download>Download Round me out (6 KB ZIP)</a>. Choose <strong>Upload Existing Site</strong> on the dashboard and select the ZIP. It opens as a separate project you can keep.</p>
         <p>Choose <strong>Both</strong> and click the blue face in Preview. Expand <strong>Border and corners</strong>. Drag <strong>Corner radius</strong> and watch <code>border-radius</code> change. When the corners meet, try typing <code>50%</code> in the CSS. Now widen the face. Can you make an oval?</p>
@@ -142,6 +143,19 @@
         <p>Below the HTML elements, expand <strong>Layout and components</strong> to add columns or <strong>Section presets</strong> to insert a complete layout.</p>
       </article>
 
+      <article class="doc-card" id="keyframes">
+        <h2>Make a button hop</h2>
+        <p>Add a button, select it in Preview and choose <strong>Add CSS animation</strong> in Properties. The builder opens <strong>Both</strong>. Look for <code>@keyframes</code> in the CSS.</p>
+        <ol>
+          <li>Select <strong>from</strong> and set Move Y to 0. Select <strong>to</strong>. These are the start and end of one pass, also written as <code>0%</code> and <code>100%</code>.</li>
+          <li>Choose <strong>Add 50%</strong> above Preview. Drag the button up a little. Watch <code>translate</code> change. You can also use the Move X and Move Y fields or click the element and use the arrow keys. Shift moves ten pixels at a time.</li>
+          <li>Choose <strong>Play once</strong>. Drag the timeline slowly to see how the browser fills in the gaps. To put the high point earlier, select <strong>50%</strong>, enter 25 in <strong>Position (%)</strong> and choose <strong>Move here</strong>.</li>
+          <li>Click inside a keyframe in Code. Add <code>rotate: 12deg;</code> there and try the Rotate slider. Change the duration to <code>2s</code> and compare the easing options.</li>
+        </ol>
+        <p><strong>Done</strong> returns to the element. Choose <strong>Edit animation</strong> to come back. To detach it from just this element, remove the animation class at the bottom of the controls. The CSS stays available for reuse. New animations respect visitors’ reduced-motion settings. In the editor, you decide when to play a pass.</p>
+        <p>Keyframes can be shared. Edits affect every element that uses that name. A block such as <code>0%, 100% { opacity: 1; }</code> sets two stops together. Split it in Code to edit the stops independently.</p>
+      </article>
+
       <article class="doc-card" id="draw-svg">
         <h2>Draw an SVG and read the code</h2>
         <p>Open <strong>Elements</strong>, then <strong>Media</strong> and choose <strong>SVG</strong>. In Preview, draw inside the dashed frame with a mouse, trackpad, pen or finger. On a narrow screen, pick a tool from the dropdown. Choose <strong>Both</strong> to see the page code alongside Properties.</p>
@@ -155,6 +169,7 @@
         <p>The drawing lives directly in the HTML. To reuse it, choose <strong>Download SVG</strong> in the element actions. This saves the SVG itself. Styles from the surrounding page stay with the page.</p>
         <p>To work on an existing drawing, paste its inline <code>&lt;svg&gt;</code> into the page code. Direct select works with absolute coordinate pairs, including curve control points. For relative paths, arcs or horizontal and vertical commands, use Move or edit the path in Properties. A separate file linked with <code>&lt;img&gt;</code> has no shapes in the page’s Layers.</p>
         <p>Try another live experiment in <strong>Forms</strong>. Add a <strong>Progress bar</strong>, move the value slider and clear the value to show a task with no known finish time. Add a <strong>Meter</strong> and watch how <code>low</code>, <code>high</code> and <code>optimum</code> affect its display.</p>
+        <p>Now choose <strong>Range slider</strong>. Set <code>step</code> to 5. Drag the selected slider in Preview or use the arrow keys and watch <code>value</code> in the HTML. In the editor you’re setting the starting value. On your website, each visitor can move the slider without changing your file.</p>
       </article>
 
       <article class="doc-card">

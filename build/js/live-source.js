@@ -49,7 +49,8 @@ const liveSource=(()=>{
     selection=id;
     const file=propertyPath && siteFiles?.get(propertyPath);
     const page=layerPage();
-    const sheet=styleMode && style;
+    const motion=animationEditor.source;
+    const sheet=motion || (styleMode && style);
     const asset=file && file.pageIndex==null;
     const generated=!asset && !sheet && page.codeHTML==null;
     const name=asset ? file.path : selectedPagePath();
@@ -69,10 +70,10 @@ const liveSource=(()=>{
     const fresh=key!==next;
     path.textContent=path.title=sheet ? sheet.label : name;
     path.dataset.subject=language;
-    html.parentElement.hidden=!style;
+    html.parentElement.hidden=!style || !!motion;
     html.setAttribute('aria-pressed',String(!sheet));
     css.setAttribute('aria-pressed',String(!!sheet));
-    hint.textContent=generated ? 'Generated HTML. Choose Code to edit the page or select an element to edit its CSS.' :
+    hint.textContent=motion ? 'Select a keyframe in the CSS to edit it below.' : generated ? 'Generated HTML. Choose Code to edit the page or select an element to edit its CSS.' :
       sheet && sheet.key ? 'Shared rule · styles every match.' : '';
     const doc=source.replace(/\r\n?/g,'\n');
     original=!generated && source.includes('\r\n') ? source : null;
@@ -83,6 +84,10 @@ const liveSource=(()=>{
         'aria-labelledby':'live-path','aria-describedby':'live-hint',tabindex:'0',
         ...(generated?{'aria-readonly':'true'}:{})
       },write,{live:true,readOnly:generated,onCursor:cursor});
+    }
+    if (motion && fresh) {
+      const range=animationEditor.range();
+      if (range) selectRange(range.from,range.to);
     }
     if (doc!==editor.value) {
       editor.reflect(doc);
@@ -143,6 +148,7 @@ const liveSource=(()=>{
     if (!enabled) return;
     clearMatch();
     const input=event.target;
+    if (animationEditor.active) return;
     const property=input.closest('[data-css-property]')?.dataset.cssProperty;
     if (property && inspector()?.key) showStyle(true);
     else if (input.matches('[data-text-index],[data-attribute]')) showStyle(false);
@@ -191,6 +197,7 @@ const liveSource=(()=>{
   }
   function write(value) {
     original=null;
+    if (animationEditor.active) return animationEditor.write(value);
     const style=inspector();
     if (styleMode && style) return style.write(value);
     if (language==='html') {
@@ -269,6 +276,7 @@ const liveSource=(()=>{
     if (original) {
       for (let i=0;i<at;i++) if (source[i]==='\r' && source[i+1]==='\n') at++;
     }
+    if (animationEditor.active) return animationEditor.follow(at);
     if (styleMode && inspector()) return followCSS(source,at);
     if (language==='html') {
       if (layerPage().codeHTML==null) return;
@@ -340,7 +348,13 @@ const liveSource=(()=>{
     event.preventDefault();
     resize(Number(divider.getAttribute('aria-valuenow'))+delta);
   };
-  return {enable,schedule,restore,rebuild,resume,previewHTML,get enabled(){return enabled;},
+  function followFrame() {
+    const range=animationEditor.range();
+    if (enabled && editor && range && !surface.contains(document.activeElement)) selectRange(range.from,range.to);
+  }
+  return {enable,schedule,restore,rebuild,resume,previewHTML,followFrame,showHTML:()=>showStyle(false),
+    previewMotion(value){ if (enabled && animationEditor.active) editor?.preview(value?.replace(/\r\n?/g,'\n')); },
+    get enabled(){return enabled;},
     focused:()=>enabled && surface.contains(document.activeElement) && editor ?
       {state:editor.state,language,property:props.querySelector('[data-live-match]')?.dataset.cssProperty} : null};
 })();

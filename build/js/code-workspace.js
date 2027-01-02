@@ -124,7 +124,7 @@ function setWorkspacePanels(browser,mode,options={}) {
   const hadBoth=liveSource.enabled;
   if (coding || preset || both || options.editorTab) liveSource.enable(both);
   STATE.currentMode = mode;
-  if (coding) svgDrawing.stop();
+  if (coding) { svgDrawing.stop(); animationEditor.stop(); }
   syncPanelControls(browser,mode);
   if (preset && workspace.dataset.ready && !isMobile() &&
       (workspace.classList.contains('panel-left-collapsed') || workspace.classList.contains('panel-right-collapsed'))) {
@@ -195,6 +195,7 @@ function rememberFilePosition() {
   if (filePositions.size>20) filePositions.delete(filePositions.keys().next().value);
 }
 function closeWorkspace() {
+  animationEditor.stop();
   liveSource.enable(false);
   builderMenu.dismiss();
   clearPropertyEditors();
@@ -599,14 +600,16 @@ visualSource.querySelector('iframe').addEventListener('click',event=>{
   },'*');
 });
 // This function is serialized into the sandbox. It has no access to the builder DOM.
-function previewBridge(id, top, visual, bindContext, install, applyPatch, draw) {
+function previewBridge(id, top, visual, bindContext, install, applyPatch, draw, animate) {
   const send = data => parent.postMessage({preview:id,...data},'*');
   if (top) window.addEventListener('load', () => window.scrollTo({top,behavior:'instant'}));
   window.addEventListener('scroll', () => send({scroll:window.scrollY}), {passive:true});
   window.addEventListener('error',e => send({error:e.message || 'Script error'}));
   bindContext?.(document,'data-editor-layer',send);
   if (visual) {
-    const start=install?.(document,'data-editor-layer',(layer,text)=>send({canvasText:Number(layer),text}));
+    const start=install?.(document,'data-editor-layer',(layer,text)=>send({canvasText:Number(layer),text}),
+      (layer,value)=>send({rangeLayer:Number(layer),value}));
+    const motion=animate?.(document,'data-editor-layer',motionEdit=>send({motionEdit}));
     const configure=draw?.(document,'data-editor-layer',drawing=>send({drawing}));
     if (applyPatch) window.addEventListener('keydown',e=>{
       if (e.defaultPrevented || e.isComposing || e.target.isContentEditable ||
@@ -622,6 +625,7 @@ function previewBridge(id, top, visual, bindContext, install, applyPatch, draw) 
     };
     window.addEventListener('message',event=>{
       if (event.source!==parent) return;
+      if (event.data?.motionTools) return motion?.(event.data.motionTools);
       if (event.data?.svgTools) return configure?.(event.data.svgTools);
       if (event.data?.pickPreview===id) {
         pick(document.elementFromPoint(event.data.x,event.data.y),event.data);
@@ -741,7 +745,7 @@ function displaySite(frame, files, path, run = false, edit = false) {
   frame.dataset.preview = String(++previewId);
   if (frame.dataset.path !== path) frame.dataset.scroll = '0';
   frame.dataset.path = path;
-  bridge.textContent = '(' + previewBridge.toString() + ')(' + previewId + ',' + (frame === liveFrame ? previewScroll : Number(frame.dataset.scroll || 0)) + ',' + (visual || inspect) + (visual || inspect || menuOnly ? ','+bindPreviewContext.toString() : '') + (visual ? ','+installTextEditing.toString()+','+applyCanvasPatch.toString()+','+installSVGDrawing.toString() : '') + ');';
+  bridge.textContent = '(' + previewBridge.toString() + ')(' + previewId + ',' + (frame === liveFrame ? previewScroll : Number(frame.dataset.scroll || 0)) + ',' + (visual || inspect) + (visual || inspect || menuOnly ? ','+bindPreviewContext.toString() : '') + (visual ? ','+installTextEditing.toString()+','+applyCanvasPatch.toString()+','+installSVGDrawing.toString()+','+installMotionCanvas.toString() : '') + ');';
   if (!run) doc.querySelectorAll('script').forEach(el=>el.remove());
   doc.head.prepend(tag,bridge);
   frame.srcdoc = '<!doctype html>' + doc.documentElement.outerHTML;
@@ -807,6 +811,8 @@ window.addEventListener('message',event => {
     return;
   }
   if (frame === visualSource.querySelector('iframe')) {
+    if (Number.isInteger(data.rangeLayer) && STATE.currentMode==='visual') return changeCanvasRange('page:'+data.rangeLayer,data.value);
+    if (data.motionEdit) return animationEditor.receive(data.motionEdit);
     if (data.drawing) return svgDrawing.receive(data.drawing);
     if (data.canvasKey && STATE.currentMode==='visual' && document.activeElement===frame &&
         !document.querySelector('dialog[open]') && !builderSelection.fileGroup) {

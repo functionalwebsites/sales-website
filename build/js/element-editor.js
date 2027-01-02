@@ -10,7 +10,11 @@ function editableLayer(entry) {
 
 // Shared by the ordinary canvas and the opaque-origin HTML preview. This
 // function is also serialized into the preview and must not close over state.
-function installTextEditing(doc,attribute,notify) {
+function installTextEditing(doc,attribute,notify,range) {
+  doc.addEventListener('input',event=>{
+    const el=event.target;
+    if (el.matches('input[type=range][data-layer-active]')) range(el.getAttribute(attribute),el.value);
+  },true);
   const win = doc.defaultView;
   let editing, original, previousMode;
   function start(target) {
@@ -29,7 +33,7 @@ function installTextEditing(doc,attribute,notify) {
   }
   win.addEventListener('dblclick',event=>{
     const el = event.target.closest('[data-edit-text]');
-    if (!el) return;
+    if (!el || el.closest('[data-motion-editing]')) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     start(el);
@@ -62,11 +66,25 @@ function installTextEditing(doc,attribute,notify) {
   return start;
 }
 
+// A real input has both a current value and a default value. In the designer
+// an intentional drag changes the default. In Test site it only changes state.
+function changeCanvasRange(id,value) {
+  const entry=currentLayer();
+  if (!entry || entry.id!==id || entry.node.tag!=='input' || entry.node.attrs.type!=='range' ||
+      typeof value!=='string' || !Number.isFinite(Number(value)) || builderSelection.layerGroup) return;
+  const field=document.querySelector('#props-panel [data-attribute=value]');
+  if (!field) return;
+  field.value=value;
+  field.dispatchEvent(new Event('input',{bubbles:true}));
+  liveSource.showHTML();
+}
+
 function applyCanvasPatch(element,patch,start) {
   if (!element) return;
   for (const [key,value] of Object.entries(patch.attributes || {})) {
     if (value==null) element.removeAttribute(key);
     else element.setAttribute(key,value);
+    if (key==='value' && element.matches('input[type=range]')) element.value=value ?? '';
   }
   if (patch.edit) start?.(element);
   if (typeof patch.text==='string' && element.hasAttribute('data-edit-text') && !element.isContentEditable) element.textContent=patch.text;
@@ -200,7 +218,7 @@ function authoredDeclarations(css) {
 
 // Rules are offered individually, so editing a class is a deliberate choice.
 // The default declaration list always belongs to the selected HTML element.
-function ruleSources(entry) {
+function ruleSources(entry,visitSheet) {
   if (isComponentEditor()) return [];
   const page=layerPage();
   const sources=[];
@@ -220,10 +238,12 @@ function ruleSources(entry) {
   if (!target) return sources;
   function scan(name,get,set,embeddedOffset) {
     const sheet=get();
+    const matched=[];
     const occurrences=new Map();
     for (const rule of styleRuleRanges(sheet)) {
       const {selector,conditions,from}=rule;
       try { if (!target.matches(selector)) continue; } catch { continue; }
+      matched.push(rule);
       let to=rule.to;
       const label=[selector,...conditions].join(' · ');
       const index=occurrences.get(label) || 0;
@@ -247,13 +267,15 @@ function ruleSources(entry) {
           to+=get().length-current.length;
         }});
     }
+    visitSheet?.({name,read:get,set,matched});
   }
   const globalPath=sourcePath(_projectData,'css/pages.css');
   const pagePath=selectedPagePath();
   const links=new Set([...template.content.querySelectorAll('link[rel~="stylesheet"][href]')].map(el=>localFilePath(el.getAttribute('href'),pagePath)));
   if (_projectData.projectType!=='plain' && globalPath && (entry.block || links.has(globalPath))) {
-    scan(globalPath,()=>_projectData.globalCSS || '',css=>{
+    scan(globalPath,()=>_projectData.globalCSS || '',(css,defer)=>{
       _projectData.globalCSS=css;
+      if (defer) return;
       const style=document.getElementById('canvas-iframe').contentDocument?.getElementById('fw-pages-css');
       if (entry.block && style) {
         style.textContent=css;
@@ -264,22 +286,27 @@ function ruleSources(entry) {
   }
   if (!entry.block) {
     // Read positions again after HTML inspector changes shift the source.
+    let lastHTML,locations;
     function embeddedStyles() {
+      if (locations && page.codeHTML===lastHTML) return locations;
       const styles=[];
       function visit(node) {
         if (node.tagName==='style' && node.sourceCodeLocation?.endTag) styles.push(node.sourceCodeLocation);
         for (const child of node.childNodes || []) visit(child);
       }
-      visit(htmlTree(page.codeHTML,true).tree);
+      lastHTML=page.codeHTML;
+      visit(htmlTree(lastHTML,true).tree);
+      locations=styles;
       return styles;
     }
     embeddedStyles().forEach((_,i)=>{
       scan('<style> '+(i+1),()=>{
         const loc=embeddedStyles()[i];
         return page.codeHTML.slice(loc.startTag.endOffset,loc.endTag.startOffset);
-      },css=>{
+      },(css,defer)=>{
         const loc=embeddedStyles()[i];
         page.codeHTML=patchSource(page.codeHTML,[{from:loc.startTag.endOffset,to:loc.endTag.startOffset,value:css.replace(/<\/style/gi,'<\\/style')}]);
+        if (defer) return;
         renderHTMLLayers();
         renderCanvas();
       },()=>embeddedStyles()[i].startTag.endOffset);
@@ -289,17 +316,17 @@ function ruleSources(entry) {
   }
   for (const path of links) {
     if (!path?.endsWith('.css') || !Object.hasOwn(_projectData.sourceFiles?.added || {},path)) continue;
-    scan(path,()=>_projectData.sourceFiles.added[path],css=>{
+    scan(path,()=>_projectData.sourceFiles.added[path],(css,defer)=>{
       _projectData.sourceFiles.added[path]=css;
-      renderCanvas();
+      if (!defer) renderCanvas();
     });
   }
   for (const key of Object.keys(_projectData.sourceFiles?.edits || {})) {
     const path=sourcePath(_projectData,key);
     if (!path?.endsWith('.css') || (!entry.block && !links.has(path))) continue;
-    scan(path,()=>_projectData.sourceFiles.edits[key],css=>{
+    scan(path,()=>_projectData.sourceFiles.edits[key],(css,defer)=>{
       _projectData.sourceFiles.edits[key]=css;
-      renderCanvas();
+      if (!defer) renderCanvas();
     });
   }
   return sources;
@@ -331,7 +358,11 @@ function renderStyleInspector(form,entry) {
   function refreshSources(event) {
     const previous=source.value;
     const firstLoad=!source.options.length;
-    rules=ruleSources(currentLayer() || entry);
+    const selected=currentLayer() || entry;
+    const sheets=[];
+    rules=ruleSources(selected,sheet=>sheets.push(sheet));
+    const motion=form.querySelector('.motion-open');
+    if (motion) animationEditor.offer(motion,selected,sheets);
     source.replaceChildren(new Option('Inline CSS',''));
     rules.forEach(rule=>source.append(new Option(rule.label,rule.key)));
     source.hidden=!rules.length;
@@ -378,10 +409,15 @@ function renderStyleInspector(form,entry) {
     const current=currentLayer();
     if (current?.id!==entry.id) return;
     const value=css.value;
+    const previous=active ? active.read() : current.node.attrs.style;
     if (active) active.write(value);
     else {
       const edit=attributeChange(current.source,current.node,'style',value || null);
       commitLayer(current,patchSource(current.source,[edit]),current.node.index,true,{style:value});
+    }
+    if (/animation/i.test(previous || '') || /animation/i.test(value)) {
+      const row=form.querySelector('.motion-open');
+      if (row) animationEditor.offer(row,currentLayer());
     }
     syncFields();
   }
@@ -407,7 +443,7 @@ function renderStyleInspector(form,entry) {
 }
 
 // Shared by element properties and the stylesheet rule editor.
-function styleControls(group,tag,read,write,related=()=>[]) {
+function styleControls(group,tag,read,write,related=()=>[],keyframe=false) {
   const notice=inspectorControl(group,'small','');
   notice.setAttribute('role','status');
   const controls=[];
@@ -576,6 +612,15 @@ function styleControls(group,tag,read,write,related=()=>[]) {
   const padding=parent=>control(parent,'Padding','padding',160);
   const decoration=parent=>choice(parent,'Text decoration','text-decoration-line',['none','underline','line-through','overline']);
 
+  if (keyframe) {
+    for (const property of ['translate','rotate','scale','opacity']) standard.add(property);
+    color(group);
+    control(group,'Background color','background-color');
+    radius(group);
+    control(group,'Width','width',1600);
+    control(group,'Height','height',1000);
+    return syncFields;
+  }
   if (text) align(group);
   if (text || inline) {
     size(group);

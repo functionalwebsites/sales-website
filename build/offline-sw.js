@@ -1,4 +1,4 @@
-const FW_BUILDER_CACHE = 'fw-builder-offline-2027-01-01-select';
+const FW_BUILDER_CACHE = 'fw-builder-offline-2027-01-01-motion';
 const FW_IS_ROOT_WORKER = new URL(self.location.href).pathname === '/sw.js';
 
 const FW_APP_ASSETS = [
@@ -35,6 +35,7 @@ const FW_APP_ASSETS = [
   '/build/js/live-source.js',
   '/build/js/selection.js',
   '/build/js/svg-editor.js',
+  '/build/js/animation-editor.js',
   '/build/learn.css',
   '/qr/vendor/qrcode.js',
   '/build/js/project-versions.js',
